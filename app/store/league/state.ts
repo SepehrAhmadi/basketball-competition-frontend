@@ -3,19 +3,42 @@ import { ref } from "vue";
 export function useLeagueState() {
   const loading = ref<boolean>(false);
 
-  const leagueList = ref<any[]>([]);
-  const leagueListMeta = ref<any>(null);
+  // Public registration editions slider
+  const registrationList = ref<any[]>([]);
+  const registrationListMeta = ref<any>(null);
+  const registrationLoading = ref<boolean>(false);
+  const registrationLoadingMore = ref<boolean>(false);
+  const registrationInitialized = ref<boolean>(false);
 
-  const myLeagueList = ref<any[]>([]);
-  const myLeagueListMeta = ref<any>(null);
+  // Public league series list & detail
+  const seriesList = ref<any[]>([]);
+  const seriesListMeta = ref<any>(null);
+  const seriesLatestSeason = ref<{ id: number; name: string } | null>(null);
+  const seriesLoading = ref<boolean>(false);
 
+  const seriesDetail = ref<any>(null);
+  const seriesDetailLoading = ref<boolean>(false);
+
+  // Profile: My series & My editions
+  const mySeriesList = ref<any[]>([]);
+  const mySeriesListMeta = ref<any>(null);
+  const mySeriesLoading = ref<boolean>(false);
+
+  const myEditions = ref<any[]>([]);
+  const myEditionsMeta = ref<any>(null);
+  const myEditionsLoading = ref<boolean>(false);
+
+  // Edition detail
   const leagueDetail = ref<any>(null);
+  const leagueDetailLoading = ref<boolean>(false);
 
+  // Edition team & roster
   const leagueTeamDetail = ref<any>(null);
 
   const myTeams = ref<any[]>([]);
-  const myTeamsLeague = ref<any>(null);
+  const myTeamsEdition = ref<any>(null);
   const myTeamsMeta = ref<any>(null);
+  const myTeamsLoading = ref<boolean>(false);
 
   const leagueTeams = ref<any[]>([]);
   const leagueTeamsMeta = ref<any>(null);
@@ -30,22 +53,32 @@ export function useLeagueState() {
   const memberCandidates = ref<any[]>([]);
   const memberCandidatesMeta = ref<any>(null);
 
-  const competitionList = ref<any[]>([]);
-  const competitionListMeta = ref<any>(null);
-  const competitionLoading = ref<boolean>(false);
-  const competitionLoadingMore = ref<boolean>(false);
-
   return {
     loading,
-    leagueList,
-    leagueListMeta,
-    myLeagueList,
-    myLeagueListMeta,
+    registrationList,
+    registrationListMeta,
+    registrationLoading,
+    registrationLoadingMore,
+    registrationInitialized,
+    seriesList,
+    seriesListMeta,
+    seriesLatestSeason,
+    seriesLoading,
+    seriesDetail,
+    seriesDetailLoading,
+    mySeriesList,
+    mySeriesListMeta,
+    mySeriesLoading,
+    myEditions,
+    myEditionsMeta,
+    myEditionsLoading,
     leagueDetail,
+    leagueDetailLoading,
     leagueTeamDetail,
     myTeams,
-    myTeamsLeague,
+    myTeamsEdition,
     myTeamsMeta,
+    myTeamsLoading,
     leagueTeams,
     leagueTeamsMeta,
     leagueMembers,
@@ -55,9 +88,5 @@ export function useLeagueState() {
     eligibleTeamsMeta,
     memberCandidates,
     memberCandidatesMeta,
-    competitionList,
-    competitionListMeta,
-    competitionLoading,
-    competitionLoadingMore,
   };
 }

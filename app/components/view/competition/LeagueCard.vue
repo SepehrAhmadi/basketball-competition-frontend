@@ -2,15 +2,21 @@
   <Card class="w-full shadow-xs! rounded-4xl py-5 gap-4 h-full">
     <CardContent class="tw-py-2 flex flex-col gap-3 h-full">
       <div class="flex justify-between items-start gap-2">
-        <div class="flex justify-start items-center gap-3">
+        <div class="flex justify-start items-center gap-3 min-w-0">
           <div
-            class="shrink-0 w-20 h-20 rounded-full bg-primary flex justify-center items-center"
+            class="shrink-0 w-20 h-20 rounded-full bg-primary flex justify-center items-center overflow-hidden border border-gray-200 dark:border-gray-700"
           >
-            <icon-cup class="size-9 text-white" />
+            <img
+              v-if="league?.series?.logoUrl"
+              :src="league.series.logoUrl"
+              :alt="league?.series?.name ?? 'لوگوی لیگ'"
+              class="w-full h-full object-cover"
+            />
+            <icon-cup v-else class="size-9 text-white" />
           </div>
-          <div class="flex flex-col gap-1">
-            <div class="text-[14px] font-semibold">
-              {{ league?.name ?? "—" }}
+          <div class="flex flex-col gap-1 min-w-0">
+            <div class="text-[14px] font-semibold truncate">
+              {{ league?.series?.name ?? league?.name ?? "—" }}
             </div>
             <div
               class="flex justify-start items-center gap-1 text-[12px] text-gray-600 dark:text-gray-300"
@@ -25,11 +31,11 @@
           :class="
             cn(
               'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
-              getStatusClass(league?.status ?? ''),
+              getLeagueStatusClass(league?.status),
             )
           "
         >
-          {{ getStatusLabel(league?.status ?? "") }}
+          {{ getLeagueStatusLabel(league?.status) }}
         </span>
       </div>
 
@@ -75,14 +81,39 @@
         </div>
       </div>
 
-      <Button
-        size="sm"
-        class="w-full mt-auto dark:text-gray-300"
-        aria-label="مشاهده لیگ"
-        @click="goToLeague"
+      <div
+        :class="
+          cn(
+            'mt-auto grid gap-2',
+            league?.can?.registerTeam ? 'grid-cols-2' : 'grid-cols-1',
+          )
+        "
       >
-        مشاهده
-      </Button>
+        <Button
+          v-if="league?.can?.registerTeam"
+          size="sm"
+          class="w-full dark:text-gray-300"
+          aria-label="ثبت تیم در لیگ"
+          @click="emit('register', league.id)"
+        >
+          <icon-plus class="size-4" />
+          ثبت تیم
+        </Button>
+        <Button
+          size="sm"
+          :variant="league?.can?.registerTeam ? 'outline' : 'default'"
+          :class="
+            cn(
+              'w-full',
+              !league?.can?.registerTeam && 'dark:text-gray-300',
+            )
+          "
+          aria-label="مشاهده لیگ"
+          @click="goToLeague"
+        >
+          مشاهده
+        </Button>
+      </div>
     </CardContent>
   </Card>
 </template>
@@ -94,33 +125,19 @@ const props = defineProps<{
   league: any;
 }>();
 
+const emit = defineEmits<{
+  (e: "register", editionId: number | string): void;
+}>();
+
 const router = useRouter();
+const { getLeagueStatusLabel, getLeagueStatusClass } = useLeagueFormatters();
 
 const goToLeague = () => {
-  if (props.league?.id == null) return;
-  router.push(`/competitions/${props.league.id}`);
-};
-
-const statusLabels: Record<string, string> = {
-  REGISTRATION: "در حال ثبت‌نام",
-  ACTIVE: "در جریان",
-  FINISHED: "تمام‌شده",
-};
-
-const getStatusLabel = (status: string): string => {
-  return statusLabels[status] ?? status;
-};
-
-const getStatusClass = (status: string): string => {
-  switch (status) {
-    case "REGISTRATION":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
-    case "ACTIVE":
-      return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400";
-    case "FINISHED":
-      return "bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400";
-    default:
-      return "bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400";
-  }
+  const seriesId = props.league?.series?.id;
+  if (seriesId == null) return;
+  router.push({
+    path: `/competitions/${seriesId}`,
+    query: props.league?.id != null ? { editionId: String(props.league.id) } : {},
+  });
 };
 </script>

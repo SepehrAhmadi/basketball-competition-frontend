@@ -31,25 +31,34 @@ export function useCompetitionActions(state: StateType) {
 
   // ─── Groups ────────────────────────────────────────────────────────────
 
-  const getPublicGroups = (leagueId: number | string) => {
+  let latestGroupsRequest = 0;
+
+  const getPublicGroups = (editionId: number | string) => {
     const axios = useApi();
+    const requestId = ++latestGroupsRequest;
     state.groupsLoading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/groups`)
+      .get(`/league-editions/${editionId}/groups`)
       .then((res) => {
+        if (requestId !== latestGroupsRequest) return res.data.data;
         const data = res.data.data;
-        state.groupsFormat.value = data?.format ?? null;
+        state.groupsFormat.value = data?.edition?.format ?? data?.format ?? null;
         state.groups.value = data?.groups ?? [];
         return data;
       })
       .catch((err) => {
+        if (requestId !== latestGroupsRequest) return null;
+        state.groupsFormat.value = null;
+        state.groups.value = [];
         console.log(err);
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.groupsLoading.value = false;
+        if (requestId === latestGroupsRequest) {
+          state.groupsLoading.value = false;
+        }
       });
   };
 
@@ -58,7 +67,7 @@ export function useCompetitionActions(state: StateType) {
   let latestRequest = 0;
 
   const getPublicGames = (
-    leagueId: number | string,
+    editionId: number | string,
     query: GamesQuery = {},
     append = false,
   ) => {
@@ -67,7 +76,7 @@ export function useCompetitionActions(state: StateType) {
     state.gamesLoading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/games`, { params: cleanQuery(query) })
+      .get(`/league-editions/${editionId}/games`, { params: cleanQuery(query) })
       .then((res) => {
         if (requestId !== latestRequest) return res.data.data;
 
@@ -101,23 +110,32 @@ export function useCompetitionActions(state: StateType) {
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.gamesLoading.value = false;
+        if (requestId === latestRequest) {
+          state.gamesLoading.value = false;
+        }
       });
   };
 
   const resetGames = () => {
     state.games.value = [];
     state.gamesMeta.value = null;
+    state.teamOptions.value = [];
+  };
+
+  const resetCompetition = () => {
+    state.groups.value = [];
+    state.groupsFormat.value = null;
+    resetGames();
   };
 
   // ─── League teams (filter options) ─────────────────────────────────────
 
-  const getPublicLeagueTeams = (leagueId: number | string) => {
+  const getPublicLeagueTeams = (editionId: number | string) => {
     const axios = useApi();
     state.teamOptionsLoading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/teams`, {
+      .get(`/league-editions/${editionId}/teams`, {
         params: { page: 1, pageSize: 100 },
       })
       .then((res) => {
@@ -143,5 +161,6 @@ export function useCompetitionActions(state: StateType) {
     getPublicGames,
     getPublicLeagueTeams,
     resetGames,
+    resetCompetition,
   };
 }

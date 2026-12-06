@@ -45,15 +45,15 @@
                   {{ teamDetail?.team?.name ?? "—" }}
                 </div>
                 <span
-                  v-if="leagueDetail?.status"
+                  v-if="effectiveLeagueStatus"
                   :class="
                     cn(
                       'w-fit text-[10px] font-semibold rounded-full px-2 py-0.5',
-                      getStatusClass(leagueDetail.status),
+                      getLeagueStatusClass(effectiveLeagueStatus),
                     )
                   "
                 >
-                  {{ getStatusLabel(leagueDetail.status) }}
+                  {{ getLeagueStatusLabel(effectiveLeagueStatus) }}
                 </span>
               </div>
 
@@ -278,29 +278,12 @@ const sections = computed(() => [
   },
 ]);
 
-const statusLabels: Record<string, string> = {
-  REGISTRATION: "در حال ثبت‌نام",
-  ACTIVE: "در جریان",
-  FINISHED: "تمام‌شده",
-  INACTIVE: "غیرفعال",
-};
-const getStatusLabel = (status: string): string =>
-  statusLabels[status] ?? status;
-const getStatusClass = (status: string): string => {
-  switch (status) {
-    case "REGISTRATION":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
-    case "ACTIVE":
-      return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400";
-    default:
-      return "bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400";
-  }
-};
+const { getLeagueStatusLabel, getLeagueStatusClass } = useLeagueFormatters();
 
-// Manage mode: league in REGISTRATION + backend allows roster management.
-// Status source is teamDetail.league.status with leagueDetail.status fallback.
+// Manage mode: edition in REGISTRATION + backend allows roster management.
+// Status source is teamDetail.edition.status with leagueDetail.status fallback.
 const effectiveLeagueStatus = computed(
-  () => teamDetail.value?.league?.status ?? leagueDetail.value?.status ?? null,
+  () => teamDetail.value?.edition?.status ?? leagueDetail.value?.status ?? null,
 );
 const isManageMode = computed(
   () =>
@@ -378,9 +361,18 @@ const toggle = async (person: any) => {
 };
 
 const confirmDelete = async () => {
+  const seriesId =
+    teamDetail.value?.edition?.series?.id ?? leagueDetail.value?.series?.id;
   await leagueStore.unregisterTeam(leagueId.value, leagueTeamId.value);
   if (handlerStore.checkAlert !== 2) {
-    navigateTo(`/profile/league/${leagueId.value}`);
+    if (seriesId != null) {
+      navigateTo({
+        path: `/profile/league/${seriesId}`,
+        query: { editionId: leagueId.value },
+      });
+    } else {
+      navigateTo("/profile");
+    }
   }
 };
 
