@@ -23,7 +23,7 @@
         </div>
 
         <div class="flex flex-col gap-1">
-          <CustomLabel label="وضعیت" />
+          <CustomLabel label="وضعیت در آخرین فصل" />
           <Select v-model="draft.status" dir="rtl">
             <SelectTrigger class="w-full" aria-label="انتخاب وضعیت">
               <SelectValue placeholder="همه" />
@@ -32,31 +32,9 @@
               <SelectGroup>
                 <SelectItem value="all" class="px-3"> همه </SelectItem>
                 <SelectItem
-                  v-for="option in statusOptions"
+                  v-for="option in seriesStatusOptions"
                   :key="option.value"
                   :value="option.value"
-                  class="px-3"
-                >
-                  {{ option.label }}
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <CustomLabel label="فصل" />
-          <Select v-model="draft.seasonId" dir="rtl">
-            <SelectTrigger class="w-full" aria-label="انتخاب فصل">
-              <SelectValue placeholder="همه" />
-            </SelectTrigger>
-            <SelectContent dir="rtl">
-              <SelectGroup>
-                <SelectItem value="all" class="px-3"> همه </SelectItem>
-                <SelectItem
-                  v-for="option in seasonOptions"
-                  :key="option.value"
-                  :value="String(option.value)"
                   class="px-3"
                 >
                   {{ option.label }}
@@ -110,43 +88,31 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useDropdownStore } from "~/store/dropdown";
+import type { LeagueSeriesLatestStatus } from "~/composables/useLeagueFormatters";
+
+export interface SeriesFilterValue {
+  search: string | null;
+  status: LeagueSeriesLatestStatus | null;
+  ageCategoryId: number | string | null;
+}
 
 const props = defineProps<{
   open: boolean;
-  modelValue: {
-    search?: string | null;
-    status?: "REGISTRATION" | "ACTIVE" | "FINISHED" | null;
-    seasonId?: number | string | null;
-    ageCategoryId?: number | string | null;
-  };
+  modelValue: SeriesFilterValue;
 }>();
 
 const emit = defineEmits<{
   (e: "update:open", value: boolean): void;
-  (
-    e: "apply",
-    value: {
-      search: string | null;
-      status: "REGISTRATION" | "ACTIVE" | "FINISHED" | null;
-      seasonId: number | string | null;
-      ageCategoryId: number | string | null;
-    },
-  ): void;
+  (e: "apply", value: SeriesFilterValue): void;
 }>();
 
 const dropdownStore = useDropdownStore();
-const { seasonOptions, ageCategoryOptions } = storeToRefs(dropdownStore);
-
-const statusOptions = [
-  { value: "REGISTRATION", label: "در حال ثبت‌نام" },
-  { value: "ACTIVE", label: "در جریان" },
-  { value: "FINISHED", label: "تمام‌شده" },
-];
+const { ageCategoryOptions } = storeToRefs(dropdownStore);
+const { seriesStatusOptions } = useLeagueFormatters();
 
 const emptyFilters = {
   search: "",
   status: "all",
-  seasonId: "all",
   ageCategoryId: "all",
 };
 
@@ -161,12 +127,10 @@ watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen) return;
-    dropdownStore.getSeasonOptions();
     dropdownStore.getAgeCategoryOptions();
     draft.value = {
       search: props.modelValue?.search ?? "",
       status: toDraftValue(props.modelValue?.status),
-      seasonId: toDraftValue(props.modelValue?.seasonId),
       ageCategoryId: toDraftValue(props.modelValue?.ageCategoryId),
     };
   },
@@ -186,8 +150,7 @@ const applyFilters = () => {
     status:
       statusValue === "all"
         ? null
-        : (statusValue as "REGISTRATION" | "ACTIVE" | "FINISHED"),
-    seasonId: normalizeId(draft.value.seasonId),
+        : (statusValue as LeagueSeriesLatestStatus),
     ageCategoryId: normalizeId(draft.value.ageCategoryId),
   });
 };
@@ -197,7 +160,6 @@ const clearFilters = () => {
   emit("apply", {
     search: null,
     status: null,
-    seasonId: null,
     ageCategoryId: null,
   });
 };

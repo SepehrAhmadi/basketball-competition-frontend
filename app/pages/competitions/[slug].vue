@@ -1,7 +1,56 @@
 <template>
   <div class="mt-2 px-3">
+    <!-- Season chips bar -->
+    <div v-if="seriesDetailLoading" class="flex items-center gap-2 mb-3 overflow-x-auto pb-1" aria-hidden="true">
+      <Skeleton
+        v-for="n in 4"
+        :key="`season-chip-skeleton-${n}`"
+        class="h-8 w-20 rounded-full shrink-0"
+      />
+    </div>
+
+    <ScrollAdaptive
+      v-else-if="seasonEntries.length > 0"
+      v-slot="{ scrolled }"
+      class="flex items-center gap-2 mb-3 overflow-x-auto pb-1 no-scrollbar"
+    >
+      <button
+        v-for="entry in seasonEntries"
+        :key="entry.season.id"
+        type="button"
+        :disabled="!entry.edition"
+        :aria-disabled="!entry.edition"
+        :aria-pressed="isSeasonSelected(entry)"
+        :aria-label="
+          entry.edition
+            ? `فصل ${entry.season.name}`
+            : `فصل ${entry.season.name} (برگزار نشده)`
+        "
+        :class="
+          cn(
+            'shrink-0 rounded-full px-3.5 py-1.5 text-[12px] transition-colors whitespace-nowrap',
+            !entry.edition
+              ? scrolled
+                ? 'bg-gray-100 text-gray-400 dark:bg-gray-800/60 dark:text-gray-500 opacity-60 cursor-not-allowed'
+                : 'bg-white/10 text-white/50 cursor-not-allowed'
+              : isSeasonSelected(entry)
+                ? scrolled
+                  ? 'bg-primary text-white font-semibold'
+                  : 'bg-white text-gray-900 font-semibold shadow-xs'
+                : scrolled
+                  ? 'bg-card border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  : 'bg-white/20 text-white hover:bg-white/30',
+          )
+        "
+        @click="selectSeason(entry)"
+      >
+        {{ entry.season.name }}
+      </button>
+    </ScrollAdaptive>
+
+    <!-- Main loading state -->
     <Card
-      v-if="isLoading"
+      v-if="isInitialLoading"
       class="w-full shadow-xs! rounded-4xl py-5 gap-4"
       aria-hidden="true"
     >
@@ -26,8 +75,9 @@
       </CardContent>
     </Card>
 
+    <!-- Series not found -->
     <Card
-      v-else-if="!leagueDetail"
+      v-else-if="!seriesDetail"
       class="w-full shadow-xs! rounded-4xl"
     >
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
@@ -38,25 +88,31 @@
       </CardContent>
     </Card>
 
-    <Card v-else class="w-full shadow-xs! rounded-4xl py-5 gap-4">
-      <CardContent class="px-0 tw-py-2 flex flex-col gap-3">
-        <div class="flex justify-between items-start gap-2 px-6">
-          <div class="flex justify-start items-center gap-3">
+    <!-- Series exists but has never had a visible edition -->
+    <Card
+      v-else-if="selectedEditionId === null"
+      class="w-full shadow-xs! rounded-4xl py-5 gap-4"
+    >
+      <CardContent class="flex flex-col gap-4">
+        <div class="flex justify-between items-start gap-2">
+          <div class="flex justify-start items-center gap-3 min-w-0">
             <div
-              class="shrink-0 w-20 h-20 rounded-full bg-primary flex justify-center items-center"
+              class="shrink-0 w-20 h-20 rounded-full bg-primary flex justify-center items-center overflow-hidden border border-gray-200 dark:border-gray-700"
             >
-              <icon-cup class="size-9 text-white" />
+              <img
+                v-if="seriesDetail?.logoUrl"
+                :src="seriesDetail.logoUrl"
+                :alt="seriesDetail?.name ?? 'لوگوی لیگ'"
+                class="w-full h-full object-cover"
+              />
+              <icon-cup v-else class="size-9 text-white" />
             </div>
-            <div class="flex flex-col gap-1">
-              <div class="text-[14px] font-semibold">
-                {{ leagueDetail?.name ?? "—" }}
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="text-[14px] font-semibold truncate">
+                {{ seriesDetail?.name ?? "—" }}
               </div>
-              <div
-                class="flex justify-start items-center gap-1 text-[12px] text-gray-600 dark:text-gray-300"
-              >
-                <span>{{ leagueDetail?.season?.name ?? "—" }}</span>
-                <span>|</span>
-                <span>{{ leagueDetail?.ageCategory?.name ?? "—" }}</span>
+              <div class="text-[12px] text-gray-600 dark:text-gray-300">
+                {{ seriesDetail?.ageCategory?.name ?? "—" }}
               </div>
             </div>
           </div>
@@ -64,37 +120,145 @@
             :class="
               cn(
                 'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
-                getStatusClass(leagueDetail?.status ?? ''),
+                getLeagueStatusClass('NOT_HELD'),
               )
             "
           >
-            {{ getStatusLabel(leagueDetail?.status ?? "") }}
+            {{ getLeagueStatusLabel("NOT_HELD") }}
           </span>
         </div>
-        
-        <div class="flex flex-col divide-y divide-gray-200 dark:divide-gray-700">
-          <div
-            v-for="item in infoItems"
-            :key="item.label"
-            class="flex justify-start items-center gap-1.5 py-2.75 text-[12px] px-6"
-          >
-            <component
-              :is="item.icon"
-              class="size-4.5 shrink-0 text-gray-500 dark:text-gray-300"
-            />
-            <span class="text-gray-600 dark:text-gray-300">
-              {{ item.label }} :
-            </span>
-            <span class="font-semibold">
-              {{ item.value }}
-            </span>
-          </div>
+
+        <div
+          class="flex flex-col justify-center items-center gap-2 py-4 border-t border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-300 text-[13px]"
+        >
+          هنوز دوره‌ای برای این لیگ برگزار نشده است.
         </div>
       </CardContent>
     </Card>
 
-    <ViewCompetitionLeagueGroupSlider :league-id="leagueId" class="mt-4" />
-    <ViewCompetitionLeagueGameList :league-id="leagueId" class="mt-4" />
+    <!-- Edition detail card -->
+    <template v-else>
+      <Card
+        v-if="leagueDetailLoading && !leagueDetail"
+        class="w-full shadow-xs! rounded-4xl py-5 gap-4"
+        aria-hidden="true"
+      >
+        <CardContent class="tw-py-2 flex flex-col gap-3">
+          <div class="flex justify-between items-start gap-2">
+            <div class="flex justify-start items-center gap-3">
+              <Skeleton class="shrink-0 w-20 h-20 rounded-full" />
+              <div class="flex flex-col gap-1">
+                <Skeleton class="h-5.75 w-36 rounded-md" />
+                <Skeleton class="h-5 w-24 rounded-md" />
+              </div>
+            </div>
+            <Skeleton class="h-5 w-16 rounded-full" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <Skeleton
+              v-for="n in 8"
+              :key="`edition-skeleton-${n}`"
+              class="w-full h-10 rounded-lg"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-else-if="leagueDetail" class="w-full shadow-xs! rounded-4xl py-5 gap-4">
+        <CardContent class="px-0 tw-py-2 flex flex-col gap-3">
+          <div class="flex justify-between items-start gap-2 px-6">
+            <div class="flex justify-start items-center gap-3 min-w-0">
+              <div
+                class="shrink-0 w-20 h-20 rounded-full bg-primary flex justify-center items-center overflow-hidden border border-gray-200 dark:border-gray-700"
+              >
+                <img
+                  v-if="leagueDetail?.series?.logoUrl || seriesDetail?.logoUrl"
+                  :src="leagueDetail?.series?.logoUrl || seriesDetail?.logoUrl"
+                  :alt="leagueDetail?.series?.name ?? seriesDetail?.name ?? 'لوگوی لیگ'"
+                  class="w-full h-full object-cover"
+                />
+                <icon-cup v-else class="size-9 text-white" />
+              </div>
+              <div class="flex flex-col gap-1 min-w-0">
+                <div class="text-[14px] font-semibold truncate">
+                  {{ leagueDetail?.series?.name ?? seriesDetail?.name ?? "—" }}
+                </div>
+                <div
+                  class="flex justify-start items-center gap-1 text-[12px] text-gray-600 dark:text-gray-300"
+                >
+                  <span>{{ leagueDetail?.season?.name ?? "—" }}</span>
+                  <span>|</span>
+                  <span>{{ leagueDetail?.ageCategory?.name ?? "—" }}</span>
+                </div>
+              </div>
+            </div>
+            <span
+              :class="
+                cn(
+                  'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                  getLeagueStatusClass(leagueDetail?.status),
+                )
+              "
+            >
+              {{ getLeagueStatusLabel(leagueDetail?.status) }}
+            </span>
+          </div>
+
+          <div
+            v-if="leagueDetail?.description"
+            class="px-6 text-[13px] text-gray-600 dark:text-gray-300 text-justify"
+          >
+            {{ leagueDetail.description }}
+          </div>
+
+          <div class="flex flex-col divide-y divide-gray-200 dark:divide-gray-700">
+            <div
+              v-for="item in infoItems"
+              :key="item.label"
+              class="flex justify-start items-center gap-1.5 py-2.75 text-[12px] px-6"
+            >
+              <component
+                :is="item.icon"
+                class="size-4.5 shrink-0 text-gray-500 dark:text-gray-300"
+              />
+              <span class="text-gray-600 dark:text-gray-300">
+                {{ item.label }} :
+              </span>
+              <span class="font-semibold">
+                {{ item.value }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="leagueDetail?.can?.registerTeam" class="px-6 pt-1">
+            <Button
+              class="w-full px-4 text-[13px] dark:text-gray-300"
+              size="sm"
+              aria-label="ثبت تیم در لیگ"
+              @click="registerOpen = true"
+            >
+              <icon-plus class="size-5" />
+              ثبت تیم در لیگ
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <ViewCompetitionLeagueGroupSlider
+        :league-id="selectedEditionId"
+        class="mt-4"
+      />
+      <ViewCompetitionLeagueGameList
+        :league-id="selectedEditionId"
+        class="mt-4"
+      />
+    </template>
+
+    <ViewLeagueRegisterTeamDrawer
+      v-model:open="registerOpen"
+      :edition-id="selectedEditionId"
+      @registered="onTeamRegistered"
+    />
   </div>
 </template>
 
@@ -109,64 +273,119 @@ import IconDate from "~/components/icon/date.vue";
 import IconDocument from "~/components/icon/document.vue";
 import IconCheckCircle from "~/components/icon/checkCircle.vue";
 import IconCloseCircle from "~/components/icon/closeCircle.vue";
-import IconCup from "~/components/icon/cup.vue";
 import IconRefresh from "~/components/icon/refresh.vue";
 
 const route = useRoute();
-const leagueId = computed(() => String(route.params.slug));
+const router = useRouter();
+const seriesId = computed(() => String(route.params.slug));
 
 const leagueStore = useLeagueStore();
 const competitionStore = useCompetitionStore();
-const { leagueDetail, loading: leagueLoading } = storeToRefs(leagueStore);
-const isLoading = computed(
-  () => leagueLoading.value && !leagueDetail.value,
+const {
+  seriesDetail,
+  seriesDetailLoading,
+  leagueDetail,
+  leagueDetailLoading,
+} = storeToRefs(leagueStore);
+
+const {
+  getLeagueStatusLabel,
+  getLeagueStatusClass,
+  getLeagueFormatLabel,
+  getGroupRoundTypeLabel,
+} = useLeagueFormatters();
+
+const selectedEditionId = ref<number | null>(null);
+const registerOpen = ref(false);
+
+const seasonEntries = computed<any[]>(() => seriesDetail.value?.seasons ?? []);
+
+const isInitialLoading = computed(
+  () => seriesDetailLoading.value && !seriesDetail.value,
 );
 
-const statusLabels: Record<string, string> = {
-  REGISTRATION: "در حال ثبت‌نام",
-  ACTIVE: "در جریان",
-  FINISHED: "تمام‌شده",
-  INACTIVE: "غیرفعال",
+const isSeasonSelected = (entry: any): boolean => {
+  if (!entry?.edition || selectedEditionId.value == null) return false;
+  return Number(entry.edition.id) === Number(selectedEditionId.value);
 };
 
-const formatLabels: Record<string, string> = {
-  GROUPS_KNOCKOUT: "گروهی + حذفی",
-  SINGLE_GROUP_KNOCKOUT: "تک‌گروه + حذفی",
-  KNOCKOUT_ONLY: "فقط حذفی",
-};
+const resolveDefaultEditionId = (series: any): number | null => {
+  if (!series) return null;
+  const seasons: any[] = series.seasons ?? [];
 
-const groupRoundTypeLabels: Record<string, string> = {
-  ONE_ROUND: "یک‌دوره (همه با همه)",
-  DOUBLE_ROUND: "رفت و برگشت",
-};
-
-const getStatusLabel = (status: string): string => {
-  return statusLabels[status] ?? status;
-};
-
-const getStatusClass = (status: string): string => {
-  switch (status) {
-    case "REGISTRATION":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
-    case "ACTIVE":
-      return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400";
-    case "FINISHED":
-      return "bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400";
-    default:
-      return "bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400";
+  // 1. Honor explicit ?editionId query if it belongs to this series' seasons
+  const queryEditionRaw = route.query.editionId;
+  const queryEditionId =
+    typeof queryEditionRaw === "string" ? Number(queryEditionRaw) : NaN;
+  if (!Number.isNaN(queryEditionId)) {
+    const match = seasons.find(
+      (entry) =>
+        entry.edition && Number(entry.edition.id) === queryEditionId,
+    );
+    if (match?.edition) return Number(match.edition.id);
   }
+
+  // 2. Latest active season if this league was held in it
+  if (series.latestSeasonEdition?.id != null) {
+    return Number(series.latestSeasonEdition.id);
+  }
+
+  // 3. Otherwise, the most recent edition in which it was held
+  if (series.defaultEdition?.id != null) {
+    return Number(series.defaultEdition.id);
+  }
+
+  return null;
 };
 
-const getFormatLabel = (format: string | null | undefined): string => {
-  if (!format) return "—";
-  return formatLabels[format] ?? format;
+const loadEditionData = (editionId: number) => {
+  leagueDetail.value = null;
+  leagueStore.getLeagueById(editionId);
+  competitionStore.getPublicGroups(editionId);
 };
 
-const getGroupRoundTypeLabel = (
-  groupRoundType: string | null | undefined,
-): string => {
-  if (!groupRoundType) return "—";
-  return groupRoundTypeLabels[groupRoundType] ?? groupRoundType;
+const selectSeason = (entry: any) => {
+  if (!entry?.edition) return;
+  const nextId = Number(entry.edition.id);
+  if (nextId === selectedEditionId.value) return;
+  selectedEditionId.value = nextId;
+  router.replace({
+    query: { ...route.query, editionId: String(nextId) },
+  });
+};
+
+const loadSeries = async (id: string) => {
+  seriesDetail.value = null;
+  leagueDetail.value = null;
+  selectedEditionId.value = null;
+  competitionStore.resetCompetition();
+
+  const data = await leagueStore.getPublicSeriesById(id);
+  const initialEditionId = resolveDefaultEditionId(data);
+  selectedEditionId.value = initialEditionId;
+};
+
+watch(selectedEditionId, (nextId) => {
+  if (nextId == null) {
+    leagueDetail.value = null;
+    competitionStore.resetCompetition();
+    return;
+  }
+  loadEditionData(nextId);
+});
+
+watch(seriesId, (nextSeriesId) => {
+  loadSeries(nextSeriesId);
+});
+
+onMounted(() => {
+  loadSeries(seriesId.value);
+});
+
+const onTeamRegistered = () => {
+  if (selectedEditionId.value == null) return;
+  leagueStore.getLeagueById(selectedEditionId.value);
+  competitionStore.getPublicGroups(selectedEditionId.value);
 };
 
 const infoItems = computed(() => [
@@ -192,7 +411,7 @@ const infoItems = computed(() => [
   },
   {
     label: "ساختار",
-    value: getFormatLabel(leagueDetail.value?.format),
+    value: getLeagueFormatLabel(leagueDetail.value?.format),
     icon: IconDocument,
   },
   {
@@ -211,16 +430,4 @@ const infoItems = computed(() => [
     icon: IconRefresh,
   },
 ]);
-
-onMounted(() => {
-  leagueStore.getLeagueById(leagueId.value);
-  competitionStore.getPublicGroups(leagueId.value);
-});
-
-watch(leagueId, (next) => {
-  leagueDetail.value = null;
-  leagueStore.getLeagueById(next);
-  competitionStore.getPublicGroups(next);
-});
 </script>
-

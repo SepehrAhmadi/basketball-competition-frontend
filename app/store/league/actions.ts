@@ -7,11 +7,21 @@ type StateType = ReturnType<typeof useLeagueState>;
 export function useLeagueActions(state: StateType) {
   const handlerStore = useHandlerStore();
 
+  const cleanParams = (query: Record<string, unknown>) => {
+    const cleaned: Record<string, unknown> = {};
+    Object.entries(query).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+      if (typeof value === "string" && value.trim() === "") return;
+      cleaned[key] = value;
+    });
+    return cleaned;
+  };
+
   const setListMeta = (
     metaRef: { value: any },
     listRef: { value: any[] },
     data: any,
-    query: { page?: number; pageSize?: number },
+    query: { page?: number | null; pageSize?: number | null },
   ) => {
     metaRef.value = data
       ? {
@@ -22,59 +32,51 @@ export function useLeagueActions(state: StateType) {
       : null;
   };
 
-  // ─── Read actions ──────────────────────────────────────────────────────
+  // ─── Public registration editions slider ───────────────────────────────
 
-  let competitionRequestId = 0;
+  let registrationRequestId = 0;
 
-  const getCompetitions = (
-    query: {
-      page?: number | null;
-      pageSize?: number | null;
-      status?: "REGISTRATION" | "ACTIVE" | "FINISHED" | null;
-      seasonId?: number | string | null;
-      ageCategoryId?: number | string | null;
-      search?: string | null;
-    } = {},
+  const getRegistrationEditions = (
+    query: { page?: number; pageSize?: number } = {},
     append = false,
   ) => {
     const axios = useApi();
-    const cleaned: Record<string, unknown> = {};
-    Object.entries(query).forEach(([key, value]) => {
-      if (value === undefined || value === null) return;
-      if (typeof value === "string" && value.trim() === "") return;
-      cleaned[key] = value;
-    });
-
-    const requestId = append ? competitionRequestId : ++competitionRequestId;
+    const requestId = append ? registrationRequestId : ++registrationRequestId;
     if (append) {
-      state.competitionLoadingMore.value = true;
+      state.registrationLoadingMore.value = true;
     } else {
-      state.competitionLoading.value = true;
+      state.registrationLoading.value = true;
     }
 
     return axios
-      .get("/leagues", { params: cleaned })
+      .get("/league-editions", {
+        params: cleanParams({
+          ...query,
+          status: "REGISTRATION",
+          openRegistration: "true",
+        }),
+      })
       .then((res) => {
-        if (!append && requestId !== competitionRequestId) {
+        if (!append && requestId !== registrationRequestId) {
           return res.data.data;
         }
         const data = res.data.data;
-        const items = data?.items ?? data ?? [];
+        const items = data?.items ?? [];
         if (append) {
           const existingIds = new Set(
-            state.competitionList.value.map((item: any) => Number(item.id)),
+            state.registrationList.value.map((item: any) => Number(item.id)),
           );
           items.forEach((item: any) => {
             if (!existingIds.has(Number(item.id))) {
-              state.competitionList.value.push(item);
+              state.registrationList.value.push(item);
             }
           });
         } else {
-          state.competitionList.value = items;
+          state.registrationList.value = items;
         }
         setListMeta(
-          state.competitionListMeta,
-          state.competitionList,
+          state.registrationListMeta,
+          state.registrationList,
           data,
           query,
         );
@@ -87,32 +89,42 @@ export function useLeagueActions(state: StateType) {
       })
       .finally(() => {
         if (append) {
-          state.competitionLoadingMore.value = false;
+          state.registrationLoadingMore.value = false;
         } else {
-          state.competitionLoading.value = false;
+          state.registrationLoading.value = false;
+          state.registrationInitialized.value = true;
         }
       });
   };
 
-  const getLeagues = (
+  // ─── Public league series list & detail ────────────────────────────────
+
+  let seriesListRequestId = 0;
+
+  const getPublicSeriesList = (
     query: {
-      page?: number;
-      pageSize?: number;
-      status?: "REGISTRATION" | "ACTIVE" | "FINISHED";
-      seasonId?: number | string;
-      ageCategoryId?: number | string;
-      search?: string;
+      page?: number | null;
+      pageSize?: number | null;
+      search?: string | null;
+      ageCategoryId?: number | string | null;
+      status?: "REGISTRATION" | "ACTIVE" | "FINISHED" | "NOT_HELD" | null;
     } = {},
   ) => {
     const axios = useApi();
-    state.loading.value = true;
+    const requestId = ++seriesListRequestId;
+    state.seriesLoading.value = true;
 
     return axios
-      .get("/leagues", { params: query })
+      .get("/league-series", { params: cleanParams(query) })
       .then((res) => {
+        if (requestId !== seriesListRequestId) return res.data.data;
         const data = res.data.data;
-        state.leagueList.value = data?.items ?? data ?? [];
-        setListMeta(state.leagueListMeta, state.leagueList, data, query);
+        const items = data?.items ?? [];
+        state.seriesList.value = items;
+        state.seriesLatestSeason.value =
+          data?.latestSeason ?? items[0]?.latestSeason ?? null;
+        setListMeta(state.seriesListMeta, state.seriesList, data, query);
+        return data;
       })
       .catch((err) => {
         console.log(err);
@@ -120,26 +132,54 @@ export function useLeagueActions(state: StateType) {
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.loading.value = false;
+        if (requestId === seriesListRequestId) {
+          state.seriesLoading.value = false;
+        }
       });
   };
 
-  const getMyLeagues = (
-    query: {
-      page?: number;
-      pageSize?: number;
-      status?: "REGISTRATION" | "ACTIVE" | "FINISHED";
-    } = {},
-  ) => {
+  let seriesDetailRequestId = 0;
+
+  const getPublicSeriesById = (seriesId: number | string) => {
     const axios = useApi();
-    state.loading.value = true;
+    const requestId = ++seriesDetailRequestId;
+    state.seriesDetailLoading.value = true;
 
     return axios
-      .get("/leagues/me", { params: query })
+      .get(`/league-series/${seriesId}`)
+      .then((res) => {
+        if (requestId !== seriesDetailRequestId) return res.data.data;
+        state.seriesDetail.value = res.data.data;
+        return res.data.data;
+      })
+      .catch((err) => {
+        if (requestId !== seriesDetailRequestId) return null;
+        state.seriesDetail.value = null;
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        if (requestId === seriesDetailRequestId) {
+          state.seriesDetailLoading.value = false;
+        }
+      });
+  };
+
+  // ─── Profile: My series & My editions ──────────────────────────────────
+
+  const getMySeries = (query: { page?: number; pageSize?: number } = {}) => {
+    const axios = useApi();
+    state.mySeriesLoading.value = true;
+
+    return axios
+      .get("/league-series/me", { params: cleanParams(query) })
       .then((res) => {
         const data = res.data.data;
-        state.myLeagueList.value = data?.items ?? data ?? [];
-        setListMeta(state.myLeagueListMeta, state.myLeagueList, data, query);
+        state.mySeriesList.value = data?.items ?? [];
+        setListMeta(state.mySeriesListMeta, state.mySeriesList, data, query);
+        return data;
       })
       .catch((err) => {
         console.log(err);
@@ -147,66 +187,91 @@ export function useLeagueActions(state: StateType) {
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.loading.value = false;
+        state.mySeriesLoading.value = false;
       });
   };
 
-  const getLeagueById = (leagueId: number | string) => {
+  let myEditionsRequestId = 0;
+
+  const getMyEditions = (
+    query: {
+      page?: number;
+      pageSize?: number;
+      status?: "REGISTRATION" | "ACTIVE" | "FINISHED";
+      seriesId?: number | string;
+    } = {},
+  ) => {
     const axios = useApi();
+    const requestId = ++myEditionsRequestId;
+    state.myEditionsLoading.value = true;
+
+    return axios
+      .get("/league-editions/me", { params: cleanParams(query) })
+      .then((res) => {
+        if (requestId !== myEditionsRequestId) return res.data.data;
+        const data = res.data.data;
+        state.myEditions.value = data?.items ?? [];
+        setListMeta(state.myEditionsMeta, state.myEditions, data, query);
+        return data;
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+      })
+      .finally(() => {
+        if (requestId === myEditionsRequestId) {
+          state.myEditionsLoading.value = false;
+        }
+      });
+  };
+
+  // ─── Edition detail & team/roster reads ────────────────────────────────
+
+  let leagueDetailRequestId = 0;
+
+  const getLeagueById = (editionId: number | string) => {
+    const axios = useApi();
+    const requestId = ++leagueDetailRequestId;
+    state.leagueDetailLoading.value = true;
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}`)
+      .get(`/league-editions/${editionId}`)
       .then((res) => {
+        if (requestId !== leagueDetailRequestId) return res.data.data;
         state.leagueDetail.value = res.data.data;
+        return res.data.data;
       })
       .catch((err) => {
+        if (requestId !== leagueDetailRequestId) return null;
+        state.leagueDetail.value = null;
         console.log(err);
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
+        return null;
       })
       .finally(() => {
-        state.loading.value = false;
+        if (requestId === leagueDetailRequestId) {
+          state.leagueDetailLoading.value = false;
+          state.loading.value = false;
+        }
       });
   };
 
   const getLeagueTeams = (
-    leagueId: number | string,
+    editionId: number | string,
     query: { page?: number; pageSize?: number; search?: string } = {},
   ) => {
     const axios = useApi();
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/teams`, { params: query })
+      .get(`/league-editions/${editionId}/teams`, { params: cleanParams(query) })
       .then((res) => {
         const data = res.data.data;
         state.leagueTeams.value = data?.items ?? data ?? [];
         setListMeta(state.leagueTeamsMeta, state.leagueTeams, data, query);
-      })
-      .catch((err) => {
-        console.log(err);
-        const message = err.response?.data?.message || "خطای سرور";
-        handlerStore.setError(message);
-      })
-      .finally(() => {
-        state.loading.value = false;
-      });
-  };
-
-  const getMyLeagueTeams = (leagueId: number | string) => {
-    const axios = useApi();
-    state.loading.value = true;
-
-    return axios
-      .get(`/leagues/${leagueId}/my-teams`)
-      .then((res) => {
-        const data = res.data.data;
-        state.myTeams.value = data?.items ?? [];
-        state.myTeamsLeague.value = data?.league ?? null;
-        state.myTeamsMeta.value = data
-          ? { total: data.total ?? state.myTeams.value.length }
-          : null;
         return data;
       })
       .catch((err) => {
@@ -219,16 +284,46 @@ export function useLeagueActions(state: StateType) {
       });
   };
 
-  // GET /leagues/:leagueId/teams/:leagueTeamId (public, optional token for `can`/`myRoles`)
+  let myTeamsRequestId = 0;
+
+  const getMyLeagueTeams = (editionId: number | string) => {
+    const axios = useApi();
+    const requestId = ++myTeamsRequestId;
+    state.myTeamsLoading.value = true;
+
+    return axios
+      .get(`/league-editions/${editionId}/my-teams`)
+      .then((res) => {
+        if (requestId !== myTeamsRequestId) return res.data.data;
+        const data = res.data.data;
+        state.myTeams.value = data?.items ?? [];
+        state.myTeamsEdition.value = data?.edition ?? null;
+        state.myTeamsMeta.value = data
+          ? { total: data.total ?? state.myTeams.value.length }
+          : null;
+        return data;
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+      })
+      .finally(() => {
+        if (requestId === myTeamsRequestId) {
+          state.myTeamsLoading.value = false;
+        }
+      });
+  };
+
   const getLeagueTeamById = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
   ) => {
     const axios = useApi();
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/teams/${leagueTeamId}`)
+      .get(`/league-editions/${editionId}/teams/${leagueTeamId}`)
       .then((res) => {
         state.leagueTeamDetail.value = res.data.data;
         return res.data.data;
@@ -244,7 +339,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const getLeagueTeamMembers = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
     query: {
       page?: number;
@@ -256,8 +351,8 @@ export function useLeagueActions(state: StateType) {
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/teams/${leagueTeamId}/members`, {
-        params: query,
+      .get(`/league-editions/${editionId}/teams/${leagueTeamId}/members`, {
+        params: cleanParams(query),
       })
       .then((res) => {
         const data = res.data.data;
@@ -277,7 +372,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const getEligibleTeams = (
-    leagueId: number | string,
+    editionId: number | string,
     query: {
       page?: number;
       pageSize?: number;
@@ -289,11 +384,14 @@ export function useLeagueActions(state: StateType) {
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/eligible-teams`, { params: query })
+      .get(`/league-editions/${editionId}/eligible-teams`, {
+        params: cleanParams(query),
+      })
       .then((res) => {
         const data = res.data.data;
         state.eligibleTeams.value = data?.items ?? data ?? [];
         setListMeta(state.eligibleTeamsMeta, state.eligibleTeams, data, query);
+        return data;
       })
       .catch((err) => {
         console.log(err);
@@ -306,7 +404,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const getMemberCandidates = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
     query: {
       page?: number;
@@ -319,9 +417,12 @@ export function useLeagueActions(state: StateType) {
     state.loading.value = true;
 
     return axios
-      .get(`/leagues/${leagueId}/teams/${leagueTeamId}/members/candidates`, {
-        params: query,
-      })
+      .get(
+        `/league-editions/${editionId}/teams/${leagueTeamId}/members/candidates`,
+        {
+          params: cleanParams(query),
+        },
+      )
       .then((res) => {
         const data = res.data.data;
         state.memberCandidates.value = data?.items ?? data ?? [];
@@ -346,14 +447,14 @@ export function useLeagueActions(state: StateType) {
   // ─── Mutation actions ──────────────────────────────────────────────────
 
   const registerTeam = (
-    leagueId: number | string,
+    editionId: number | string,
     data: { teamId: number | string },
   ) => {
     const axios = useApi();
     handlerStore.loadingBtn = true;
 
     return axios
-      .post(`/leagues/${leagueId}/teams`, data)
+      .post(`/league-editions/${editionId}/teams`, data)
       .then((res) => {
         handlerStore.setSuccess(res.data.message);
         return res.data.data;
@@ -362,6 +463,7 @@ export function useLeagueActions(state: StateType) {
         console.log(err);
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
+        throw err;
       })
       .finally(() => {
         handlerStore.loadingBtn = false;
@@ -369,7 +471,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const unregisterTeam = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
   ) => {
     const axios = useApi();
@@ -377,7 +479,7 @@ export function useLeagueActions(state: StateType) {
     handlerStore.postCheck = true;
 
     return axios
-      .delete(`/leagues/${leagueId}/teams/${leagueTeamId}`)
+      .delete(`/league-editions/${editionId}/teams/${leagueTeamId}`)
       .then((res) => {
         state.leagueTeams.value = state.leagueTeams.value.filter(
           (team: any) => Number(team.id) !== Number(leagueTeamId),
@@ -398,7 +500,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const addMembers = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
     data: { teamSeasonMemberIds: (number | string)[] },
   ) => {
@@ -406,7 +508,7 @@ export function useLeagueActions(state: StateType) {
     handlerStore.loadingBtn = true;
 
     return axios
-      .post(`/leagues/${leagueId}/teams/${leagueTeamId}/members`, data)
+      .post(`/league-editions/${editionId}/teams/${leagueTeamId}/members`, data)
       .then((res) => {
         handlerStore.setSuccess(res.data.message);
         return res.data.data;
@@ -422,7 +524,7 @@ export function useLeagueActions(state: StateType) {
   };
 
   const removeMember = (
-    leagueId: number | string,
+    editionId: number | string,
     leagueTeamId: number | string,
     memberId: number | string,
   ) => {
@@ -431,7 +533,9 @@ export function useLeagueActions(state: StateType) {
     handlerStore.postCheck = true;
 
     return axios
-      .delete(`/leagues/${leagueId}/teams/${leagueTeamId}/members/${memberId}`)
+      .delete(
+        `/league-editions/${editionId}/teams/${leagueTeamId}/members/${memberId}`,
+      )
       .then((res) => {
         state.leagueMembers.value = state.leagueMembers.value.filter(
           (member: any) => Number(member.id) !== Number(memberId),
@@ -452,9 +556,11 @@ export function useLeagueActions(state: StateType) {
   };
 
   return {
-    getCompetitions,
-    getLeagues,
-    getMyLeagues,
+    getRegistrationEditions,
+    getPublicSeriesList,
+    getPublicSeriesById,
+    getMySeries,
+    getMyEditions,
     getLeagueById,
     getMyLeagueTeams,
     getLeagueTeamById,
