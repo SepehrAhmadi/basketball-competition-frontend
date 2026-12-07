@@ -122,10 +122,83 @@ export function useCompetitionActions(state: StateType) {
     state.teamOptions.value = [];
   };
 
+  const resetBracket = () => {
+    state.bracket.value = null;
+    state.seriesGames.value = [];
+  };
+
   const resetCompetition = () => {
     state.groups.value = [];
     state.groupsFormat.value = null;
     resetGames();
+    resetBracket();
+  };
+
+  // ─── Bracket ───────────────────────────────────────────────────────────
+
+  let latestBracketRequest = 0;
+
+  const getPublicBracket = (editionId: number | string) => {
+    const axios = useApi();
+    const requestId = ++latestBracketRequest;
+    state.bracketLoading.value = true;
+
+    return axios
+      .get(`/league-editions/${editionId}/bracket`)
+      .then((res) => {
+        if (requestId !== latestBracketRequest) return res.data.data;
+        const data = res.data.data;
+        state.bracket.value = data?.bracket ?? null;
+        return data;
+      })
+      .catch((err) => {
+        if (requestId !== latestBracketRequest) return null;
+        state.bracket.value = null;
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        if (requestId === latestBracketRequest) {
+          state.bracketLoading.value = false;
+        }
+      });
+  };
+
+  let latestSeriesGamesRequest = 0;
+
+  const getPublicSeriesGames = (
+    editionId: number | string,
+    seriesId: number | string,
+  ) => {
+    const axios = useApi();
+    const requestId = ++latestSeriesGamesRequest;
+    state.seriesGamesLoading.value = true;
+
+    return axios
+      .get(`/league-editions/${editionId}/games`, {
+        params: { bracketSeriesId: seriesId, page: 1, pageSize: 100 },
+      })
+      .then((res) => {
+        if (requestId !== latestSeriesGamesRequest) return res.data.data;
+        const data = res.data.data;
+        state.seriesGames.value = data?.items ?? [];
+        return data;
+      })
+      .catch((err) => {
+        if (requestId !== latestSeriesGamesRequest) return null;
+        state.seriesGames.value = [];
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        if (requestId === latestSeriesGamesRequest) {
+          state.seriesGamesLoading.value = false;
+        }
+      });
   };
 
   // ─── League teams (filter options) ─────────────────────────────────────
@@ -160,7 +233,10 @@ export function useCompetitionActions(state: StateType) {
     getPublicGroups,
     getPublicGames,
     getPublicLeagueTeams,
+    getPublicBracket,
+    getPublicSeriesGames,
     resetGames,
+    resetBracket,
     resetCompetition,
   };
 }

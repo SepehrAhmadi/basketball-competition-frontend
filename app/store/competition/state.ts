@@ -12,6 +12,12 @@ export function useCompetitionState() {
   const teamOptions = ref<any[]>([]);
   const teamOptionsLoading = ref<boolean>(false);
 
+  const bracketLoading = ref<boolean>(false);
+  const bracket = ref<any | null>(null);
+
+  const seriesGamesLoading = ref<boolean>(false);
+  const seriesGames = ref<any[]>([]);
+
   return {
     groupsLoading,
     groupsFormat,
@@ -21,5 +27,9 @@ export function useCompetitionState() {
     gamesMeta,
     teamOptions,
     teamOptionsLoading,
+    bracketLoading,
+    bracket,
+    seriesGamesLoading,
+    seriesGames,
   };
 }
