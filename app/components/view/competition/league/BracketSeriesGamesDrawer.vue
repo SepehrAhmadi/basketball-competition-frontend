@@ -24,15 +24,20 @@
         <!-- Series summary -->
         <Card
           v-if="series"
-          class="w-full shadow-xs! rounded-3xl py-4 gap-3"
+          class="w-full shadow-xs! rounded-3xl py-4 gap-3 bg-muted/60 dark:bg-muted/30 border-2 border-gray-200 dark:border-gray-700"
         >
           <CardContent class="px-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
-              <span
-                class="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
-              >
-                {{ bestOfShort(series.bestOf) }}
-              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                  نتیجه سری
+                </span>
+                <span
+                  class="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-background text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
+                >
+                  {{ bestOfShort(series.bestOf) }}
+                </span>
+              </div>
               <span
                 :class="
                   cn(
@@ -48,7 +53,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
                 <div
-                  class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                  class="shrink-0 w-10 h-10 rounded-full border border-gray-300 bg-primary overflow-hidden"
                 >
                   <img
                     v-if="series.teamA?.team?.logoUrl"
@@ -70,13 +75,13 @@
 
               <div class="flex items-center gap-1.5 shrink-0">
                 <span
-                  class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[14px] font-bold"
+                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[16px] font-bold"
                 >
                   {{ series.winsA ?? 0 }}
                 </span>
                 <span class="text-gray-400 text-[12px]">-</span>
                 <span
-                  class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[14px] font-bold"
+                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[16px] font-bold"
                 >
                   {{ series.winsB ?? 0 }}
                 </span>
@@ -84,7 +89,7 @@
 
               <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
                 <div
-                  class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                  class="shrink-0 w-10 h-10 rounded-full border border-gray-300 bg-primary overflow-hidden"
                 >
                   <img
                     v-if="series.teamB?.team?.logoUrl"
@@ -106,6 +111,13 @@
             </div>
           </CardContent>
         </Card>
+
+        <div class="flex items-center gap-2 pt-1">
+          <icon-cup class="size-3.75 text-gray-500 dark:text-gray-300" />
+          <span class="text-[12px] text-gray-500 dark:text-gray-300">
+            بازی‌های این سری
+          </span>
+        </div>
 
         <!-- Loading -->
         <div v-if="loading" class="flex flex-col gap-2" aria-hidden="true">
@@ -148,22 +160,15 @@
           >
             <CardContent class="px-4 flex flex-col gap-3">
               <div
-                class="flex justify-between items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400"
+                class="flex justify-between items-center gap-2 text-[12px] text-gray-600 dark:text-gray-300"
               >
-                <div class="flex items-center gap-1.5">
+                <div class="flex justify-start items-center gap-1">
                   <span
                     v-if="game.bracketSeries?.gameNumberInSeries"
-                    class="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+                    class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
                   >
                     بازی {{ game.bracketSeries.gameNumberInSeries }}
                   </span>
-                  <span v-if="game.scheduledDate">
-                    {{ game.scheduledDate }}
-                    <template v-if="game.scheduledTime">
-                      · {{ game.scheduledTime }}
-                    </template>
-                  </span>
-                  <span v-else>تاریخ نامشخص</span>
                 </div>
                 <span
                   :class="
@@ -180,7 +185,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
                   <div
-                    class="shrink-0 w-8 h-8 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                    class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
                   >
                     <img
                       v-if="game.homeTeam?.team?.logoUrl"
@@ -200,45 +205,69 @@
                       cn(
                         'text-[12px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
+                        game.winnerLeagueTeamId ===
+                          game.homeTeam?.leagueTeamId && 'font-bold',
                       )
                     "
                   >
                     {{ game.homeTeam?.team?.name ?? "—" }}
                   </span>
+                  <span
+                    v-if="game.homeTeam?.organization"
+                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                  >
+                    {{ game.homeTeam.organization.name }}
+                  </span>
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <template v-if="hasScore(game)">
+                <div
+                  class="flex flex-col items-center gap-1 shrink-0 min-w-[80px]"
+                >
+                  <div v-if="hasScore(game)" class="flex items-center gap-1">
                     <span
                       :class="
                         cn(
-                          'px-2 py-0.5 rounded-md text-[13px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
                           getScoreClass(game, 'home'),
                         )
                       "
                     >
                       {{ game.homeScore }}
                     </span>
-                    <span class="text-gray-400 text-[12px]">-</span>
+                    <span class="text-[12px] text-gray-400">-</span>
                     <span
                       :class="
                         cn(
-                          'px-2 py-0.5 rounded-md text-[13px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
                           getScoreClass(game, 'away'),
                         )
                       "
                     >
                       {{ game.awayScore }}
                     </span>
-                  </template>
-                  <span v-else class="text-[12px] text-gray-400 font-medium">
+                  </div>
+                  <span
+                    v-else
+                    class="text-[16px] font-bold leading-none text-gray-700 dark:text-gray-200"
+                  >
                     VS
                   </span>
+                  <div
+                    class="flex flex-col items-center leading-tight text-[11px] text-gray-500 dark:text-gray-400"
+                  >
+                    <span v-if="game.scheduledDate">
+                      {{ game.scheduledDate }}
+                    </span>
+                    <span v-else>تاریخ نامشخص</span>
+                    <span v-if="game.scheduledTime">
+                      {{ game.scheduledTime }}
+                    </span>
+                  </div>
                 </div>
 
                 <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
                   <div
-                    class="shrink-0 w-8 h-8 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                    class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
                   >
                     <img
                       v-if="game.awayTeam?.team?.logoUrl"
@@ -258,10 +287,18 @@
                       cn(
                         'text-[12px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
+                        game.winnerLeagueTeamId ===
+                          game.awayTeam?.leagueTeamId && 'font-bold',
                       )
                     "
                   >
                     {{ game.awayTeam?.team?.name ?? "—" }}
+                  </span>
+                  <span
+                    v-if="game.awayTeam?.organization"
+                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                  >
+                    {{ game.awayTeam.organization.name }}
                   </span>
                 </div>
               </div>
