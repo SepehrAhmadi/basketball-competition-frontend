@@ -244,14 +244,50 @@
         </CardContent>
       </Card>
 
-      <ViewCompetitionLeagueGroupSlider
-        :league-id="selectedEditionId"
-        class="mt-4"
-      />
-      <ViewCompetitionLeagueGameList
-        :league-id="selectedEditionId"
-        class="mt-4"
-      />
+      <Tabs
+        v-model="activeTab"
+        dir="rtl"
+        class="mt-4 w-full"
+      >
+        <TabsList
+          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+        >
+          <TabsTrigger
+            v-if="showGroupsTab"
+            value="groups"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-users class="size-4" />
+            گروه‌ها
+          </TabsTrigger>
+          <TabsTrigger
+            value="games"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-date class="size-4" />
+            مسابقات
+          </TabsTrigger>
+          <TabsTrigger
+            value="bracket"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-cup class="size-4" />
+            براکت
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent v-if="showGroupsTab" value="groups" class="mt-3">
+          <ViewCompetitionLeagueGroupList :league-id="selectedEditionId" />
+        </TabsContent>
+
+        <TabsContent value="games" class="mt-3">
+          <ViewCompetitionLeagueGameList :league-id="selectedEditionId" />
+        </TabsContent>
+
+        <TabsContent value="bracket" class="mt-3">
+          <ViewCompetitionLeagueBracketView :league-id="selectedEditionId" />
+        </TabsContent>
+      </Tabs>
     </template>
 
     <ViewLeagueRegisterTeamDrawer
@@ -265,6 +301,7 @@
 <script setup lang="ts">
 import { cn } from "~/lib/utils";
 import { Skeleton } from "~/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
 import { useCompetitionStore } from "~/store/competition";
 import IconDateNumber from "~/components/icon/date-number.vue";
@@ -297,6 +334,33 @@ const {
 
 const selectedEditionId = ref<number | null>(null);
 const registerOpen = ref(false);
+
+type CompetitionTab = "groups" | "games" | "bracket";
+
+const resolveInitialTab = (): CompetitionTab => {
+  const raw = route.query.tab;
+  if (raw === "groups" || raw === "games" || raw === "bracket") return raw;
+  return "groups";
+};
+
+const activeTab = ref<CompetitionTab>(resolveInitialTab());
+
+const showGroupsTab = computed(
+  () => leagueDetail.value?.format !== "KNOCKOUT_ONLY",
+);
+
+watch(showGroupsTab, (canShow) => {
+  if (!canShow && activeTab.value === "groups") {
+    activeTab.value = "games";
+  }
+});
+
+watch(activeTab, (tab) => {
+  if (route.query.tab === tab) return;
+  router.replace({
+    query: { ...route.query, tab },
+  });
+});
 
 const seasonEntries = computed<any[]>(() => seriesDetail.value?.seasons ?? []);
 
@@ -342,6 +406,7 @@ const loadEditionData = (editionId: number) => {
   leagueDetail.value = null;
   leagueStore.getLeagueById(editionId);
   competitionStore.getPublicGroups(editionId);
+  competitionStore.getPublicBracket(editionId);
 };
 
 const selectSeason = (entry: any) => {

@@ -55,7 +55,12 @@
         </CardContent>
       </Card>
 
-      <template v-else>
+      <InfiniteScroll
+        v-else
+        :has-more="hasMore"
+        :loading="gamesLoading"
+        @load-more="loadMoreGames"
+      >
         <div class="flex flex-col">
           <Card
             v-for="game in games"
@@ -77,6 +82,15 @@
                     class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
                   >
                     {{ game.group.name }}
+                  </span>
+                  <span
+                    v-else-if="game.bracketSeries"
+                    class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
+                  >
+                    حذفی · دور {{ game.bracketSeries.roundNumber }}
+                    <template v-if="game.bracketSeries.gameNumberInSeries">
+                      (بازی {{ game.bracketSeries.gameNumberInSeries }})
+                    </template>
                   </span>
                 </div>
                 <div class="flex justify-end items-center gap-1">
@@ -227,33 +241,7 @@
             </CardContent>
           </Card>
         </div>
-
-        <Pagination
-          v-if="pageCount > 1"
-          v-model:page="page"
-          :items-per-page="pageSize"
-          :total="gamesMeta?.total ?? 0"
-          :sibling-count="1"
-          show-edges
-          :class="gamesLoading && 'pointer-events-none opacity-60'"
-          aria-label="صفحه‌بندی بازی‌ها"
-        >
-          <PaginationContent>
-            <PaginationPrevious aria-label="صفحه قبلی" />
-            <PaginationItem
-              v-for="pageNumber in pageCount"
-              :key="pageNumber"
-              :value="pageNumber"
-              :is-active="pageNumber === page"
-              :aria-label="`صفحه ${pageNumber}`"
-              class="w-7! h-7! p-1! text-[14px]!"
-            >
-              {{ pageNumber }}
-            </PaginationItem>
-            <PaginationNext aria-label="صفحه بعدی" />
-          </PaginationContent>
-        </Pagination>
-      </template>
+      </InfiniteScroll>
     </template>
 
     <Drawer :open="filterOpen" @update:open="filterOpen = $event">
@@ -402,13 +390,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "~/components/ui/pagination";
 import { useCompetitionStore } from "~/store/competition";
 import teamLogo from "~/assets/img/icon/team.png";
 import { cn } from "~/lib/utils";
@@ -422,9 +403,9 @@ const { games, gamesMeta, gamesLoading, groups, teamOptions } =
   storeToRefs(competitionStore);
 
 const page = ref(1);
-const pageSize = 5;
-const pageCount = computed(() =>
-  Math.ceil((gamesMeta.value?.total ?? 0) / pageSize),
+const pageSize = 10;
+const hasMore = computed(
+  () => games.value.length < (gamesMeta.value?.total ?? 0),
 );
 
 const statusOptions = [
@@ -573,8 +554,18 @@ const buildQuery = (pageNumber: number) => {
   return query;
 };
 
-const loadGames = (targetPage: number) =>
-  competitionStore.getPublicGames(props.leagueId, buildQuery(targetPage));
+const loadGames = (targetPage: number, append = false) =>
+  competitionStore.getPublicGames(
+    props.leagueId,
+    buildQuery(targetPage),
+    append,
+  );
+
+const loadMoreGames = () => {
+  if (gamesLoading.value || !hasMore.value) return;
+  page.value += 1;
+  loadGames(page.value, true);
+};
 
 const applyFilters = () => {
   appliedFilters.value = { ...draft.value };
@@ -598,27 +589,14 @@ watch(
   },
 );
 
-watch(page, (newPage) => {
-  loadGames(newPage);
-});
-
-watch(pageCount, (totalPages) => {
-  if (totalPages > 0 && page.value > totalPages) {
-    page.value = totalPages;
-  }
-});
-
 let suppressFilterReload = false;
 
 watch(
   appliedFilters,
   () => {
     if (suppressFilterReload) return;
-    if (page.value === 1) {
-      loadGames(1);
-    } else {
-      page.value = 1;
-    }
+    page.value = 1;
+    loadGames(1, false);
   },
   { deep: true },
 );
@@ -630,11 +608,8 @@ watch(
     suppressFilterReload = true;
     appliedFilters.value = { ...emptyFilters };
     draft.value = { ...emptyFilters };
-    if (page.value === 1) {
-      loadGames(1);
-    } else {
-      page.value = 1;
-    }
+    page.value = 1;
+    loadGames(1, false);
     nextTick(() => {
       suppressFilterReload = false;
     });
@@ -642,7 +617,7 @@ watch(
 );
 
 onMounted(() => {
-  loadGames(1);
+  loadGames(1, false);
 });
 
 const hasScore = (game: any): boolean =>
