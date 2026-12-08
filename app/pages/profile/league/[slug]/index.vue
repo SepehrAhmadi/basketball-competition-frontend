@@ -25,7 +25,7 @@
         :aria-label="`فصل ${item.edition.season?.name ?? ''}`"
         :class="
           cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-[12px] transition-colors whitespace-nowrap',
+            'shrink-0 rounded-full px-3.5 py-1.5 text-[10px] transition-colors whitespace-nowrap',
             isEditionSelected(item.edition.id)
               ? 'bg-primary text-white font-semibold shadow-xs'
               : 'bg-card border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800',
@@ -43,7 +43,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
         <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
-        <div class="text-gray-500 dark:text-gray-300 text-[15px]">
+        <div class="text-gray-500 dark:text-gray-300 text-[13px]">
           در این لیگ دوره‌ای برای شما ثبت نشده است
         </div>
       </CardContent>

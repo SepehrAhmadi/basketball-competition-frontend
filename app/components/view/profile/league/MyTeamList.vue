@@ -3,7 +3,7 @@
     <div class="flex justify-start items-center gap-2 mb-2">
       <div class="flex items-center gap-2">
         <icon-users class="size-3.75 text-gray-500 dark:text-gray-300" />
-        <div class="text-[13px] text-gray-500 dark:text-gray-300">
+        <div class="text-[11px] text-gray-500 dark:text-gray-300">
           تیم‌های من در این دوره
         </div>
       </div>
@@ -44,7 +44,7 @@
           class="flex flex-col justify-center items-center gap-3 p-4"
         >
           <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
-          <div class="text-gray-500 dark:text-gray-300 text-[15px]">
+          <div class="text-gray-500 dark:text-gray-300 text-[13px]">
             در این دوره تیمی ندارید
           </div>
         </CardContent>
@@ -76,20 +76,20 @@
 
             <div class="flex-1 min-w-0 flex flex-col gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <div class="text-[14px] font-semibold truncate">
+                <div class="text-[12px] font-semibold truncate">
                   {{ item.team?.name ?? "—" }}
                 </div>
                 <span
                   v-for="role in item.myRoles ?? []"
                   :key="role"
-                  class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
                 >
                   {{ getLeagueRoleLabel(role) }}
                 </span>
               </div>
 
               <div
-                class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
+                class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
               >
                 {{ item.organization?.name ?? "—" }}
               </div>
@@ -97,7 +97,7 @@
 
             <NuxtLink
               :to="`/profile/league/${editionId}/team/${item.leagueTeamId}`"
-              class="flex items-center gap-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
+              class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
               aria-label="مشاهده تیم"
             >
               <div>مشاهده</div>

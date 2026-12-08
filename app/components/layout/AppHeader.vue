@@ -100,18 +100,18 @@ onMounted(() => {
         >
           <div class="flex justify-start items-center gap-2">
             <icon-user class="size-4" />
-            <div class="text-[13px]">سپهر احمدی</div>
+            <div class="text-[11px]">سپهر احمدی</div>
           </div>
           <button class="flex justify-start items-center gap-2">
             <icon-edit-box class="size-4" />
-            <div class="text-[13px]">ویرایش پروفایل</div>
+            <div class="text-[11px]">ویرایش پروفایل</div>
           </button>
           <button
             @click="handleLogout"
             class="flex justify-start items-center gap-2 text-red-700 dark:text-red-500"
           >
             <icon-logout class="size-4" />
-            <div class="text-[13px]">خروج</div>
+            <div class="text-[11px]">خروج</div>
           </button>
         </DropdownMenuContent>
       </DropdownMenu>

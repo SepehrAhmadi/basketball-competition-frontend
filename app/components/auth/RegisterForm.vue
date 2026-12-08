@@ -161,7 +161,7 @@ onMounted(() => {
                             >
                                 <span
                                     v-if="roles.length > 0"
-                                    class="truncate text-gray-700 text-[14px]"
+                                    class="truncate text-gray-700 text-[12px]"
                                 >
                                     {{
                                         roles
@@ -171,7 +171,7 @@ onMounted(() => {
                                 </span>
                                 <span
                                     v-if="roles.length <= 0"
-                                    class="truncate text-gray-700 text-[12px]"
+                                    class="truncate text-gray-700 text-[10px]"
                                 >
                                     انتخاب نقش
                                 </span>

@@ -95,7 +95,7 @@ watch(activeIndex, (next) => {
                     />
                 </Transition>
             </div>
-            <div class="text-[10px]">
+            <div class="text-[8px]">
                 {{ item.label }}
             </div>
         </NuxtLink>

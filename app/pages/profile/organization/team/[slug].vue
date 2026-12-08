@@ -54,31 +54,31 @@
             </div>
             <div class="w-full tw-flex-1 flex justify-between items-start">
               <div class="flex flex-col gap-1">
-                <div class="text-[16px]">
+                <div class="text-[14px]">
                   {{ teamDetail?.name ?? "—" }}
                 </div>
                 <div
                   v-if="teamDetail?.foundedDate || teamDetail?.founded_date"
-                  class="text-[14px] text-gray-600 dark:text-gray-300"
+                  class="text-[12px] text-gray-600 dark:text-gray-300"
                 >
                   تأسیس:
                   {{ teamDetail?.foundedDate ?? teamDetail?.founded_date }}
                 </div>
                 <div
                   v-if="teamOrganizationName"
-                  class="text-[14px] text-gray-600 dark:text-gray-300"
+                  class="text-[12px] text-gray-600 dark:text-gray-300"
                 >
                   سازمان : {{ teamOrganizationName }}
                 </div>
                 <div
                   v-if="teamDetail?.ageCategory?.name"
-                  class="text-[14px] text-gray-600 dark:text-gray-300"
+                  class="text-[12px] text-gray-600 dark:text-gray-300"
                 >
                   رده سنی : {{ teamDetail.ageCategory.name }}
                 </div>
                 <div
                   v-if="teamDetail?.description"
-                  class="text-[14px] text-gray-600 dark:text-gray-300 line-clamp-1"
+                  class="text-[12px] text-gray-600 dark:text-gray-300 line-clamp-1"
                 >
                   {{ teamDetail.description }}
                 </div>
@@ -87,7 +87,7 @@
                 <AlertDialog v-if="teamDetail?.can?.delete">
                   <AlertDialogTrigger as-child>
                     <Button
-                      class="text-[12px]"
+                      class="text-[10px]"
                       size="sm"
                       variant="outline"
                       aria-label="حذف تیم"
@@ -116,7 +116,7 @@
                 </AlertDialog>
                 <Button
                   v-if="teamDetail?.can?.edit"
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   variant="outline"
                   aria-label="ویرایش تیم"
@@ -152,7 +152,7 @@
           </Select>
           <div class="flex items-center gap-2 ms-1">
             <div class="bg-cyan-500 dark:bg-gray-400 w-0.75 h-0.75"></div>
-            <p class="text-primary dark:text-gray-400 text-[11px]">
+            <p class="text-primary dark:text-gray-400 text-[9px]">
               برای مشاهده اعضا ابتدا فصل را انتخاب کنید
             </p>
           </div>
@@ -165,7 +165,7 @@
       v-if="selectedSeason && hasSeasonAccess && isSelectedSeasonEnded"
       class="w-full shadow-xs! rounded-4xl py-3 mt-4 border-amber-200 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30"
     >
-      <CardContent class="px-4 py-0 flex items-center gap-2 text-[13px] text-amber-800 dark:text-amber-200">
+      <CardContent class="px-4 py-0 flex items-center gap-2 text-[11px] text-amber-800 dark:text-amber-200">
         <icon-date class="size-4 shrink-0" />
         <span>این فصل به پایان رسیده است و فقط امکان مشاهده اعضا وجود دارد.</span>
       </CardContent>
@@ -178,7 +178,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
         <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
-        <p class="text-gray-500 dark:text-gray-300 text-[15px] text-center">
+        <p class="text-gray-500 dark:text-gray-300 text-[13px] text-center">
           شما در این فصل در این تیم حضور نداشته‌اید
         </p>
       </CardContent>
@@ -192,14 +192,14 @@
         >
           <TabsTrigger
             value="coaches"
-            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
           >
             <icon-users class="size-4" />
             مربیان
           </TabsTrigger>
           <TabsTrigger
             value="players"
-            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
           >
             <icon-user class="size-4" />
             بازیکنان
@@ -220,10 +220,10 @@
     <div v-if="!selectedSeason" class="mt-8">
       <div class="flex flex-col justify-center items-center gap-1">
         <icon-date class="w-8 h-8 text-gray-500 dark:text-gray-300 mb-1" />
-        <p class="text-gray-500 dark:text-gray-300 text-[15px]">
+        <p class="text-gray-500 dark:text-gray-300 text-[13px]">
           فصل را انتخاب کنید
         </p>
-        <p class="text-gray-500 dark:text-gray-300 text-[13px]">
+        <p class="text-gray-500 dark:text-gray-300 text-[11px]">
           برای مشاهده اعضای تیم ابتدا فصل مور دنظر را انتخاب کنید
         </p>
       </div>
@@ -274,7 +274,7 @@
               />
               <div class="flex items-center gap-2">
                 <Button
-                  class="text-[12px] dark:text-gray-300"
+                  class="text-[10px] dark:text-gray-300"
                   size="sm"
                   aria-label="انتخاب لوگوی تیم"
                   @click="triggerFileInput"
@@ -283,7 +283,7 @@
                 </Button>
                 <Button
                   v-if="hasLogo"
-                  class="text-[12px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
+                  class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی تیم"
                   @click="removeLogo"
@@ -301,7 +301,7 @@
               id="team-name"
               type="text"
               aria-label="نام تیم"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -342,7 +342,7 @@
               id="team-foundedDate"
               format="jYYYY/jMM/jDD"
               display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[14px]! tw:text-center!"
+              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
               color="#1d202e"
             />
           </div>

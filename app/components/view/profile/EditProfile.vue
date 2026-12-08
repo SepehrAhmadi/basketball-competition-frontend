@@ -37,15 +37,15 @@
                             />
                         </div>
                     </div>
-                    <div class="text-[16px]">
+                    <div class="text-[14px]">
                         {{ userProfile?.fullName || "نام کاربر" }}
                     </div>
-                    <div class="text-[14px] text-gray-600 dark:text-gray-300">
+                    <div class="text-[12px] text-gray-600 dark:text-gray-300">
                         {{ userProfile?.phone || "-" }}
                     </div>
                     <div class="flex justify-center items-center gap-2 mt-2">
                         <Button
-                            class="px-4 text-[13px] dark:text-gray-300"
+                            class="px-4 text-[11px] dark:text-gray-300"
                             size="sm"
                             aria-label="ویرایش پروفایل"
                             @click="openEditDrawer"
@@ -54,7 +54,7 @@
                             ویرایش پروفایل
                         </Button>
                         <Button
-                            class="px-4 text-[13px]"
+                            class="px-4 text-[11px]"
                             size="sm"
                             variant="outline"
                             aria-label="تغییر رمز عبور"
@@ -117,7 +117,7 @@
                             />
                             <div class="flex items-center gap-2">
                                 <Button
-                                    class="text-[12px] dark:text-gray-300"
+                                    class="text-[10px] dark:text-gray-300"
                                     size="sm"
                                     aria-label="انتخاب تصویر پروفایل"
                                     :disabled="handlerStore.loadingBtn"
@@ -127,7 +127,7 @@
                                 </Button>
                                 <Button
                                     v-if="hasAvatar"
-                                    class="text-[12px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
+                                    class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                                     size="sm"
                                     aria-label="حذف تصویر پروفایل"
                                     :disabled="handlerStore.loadingBtn"
@@ -149,7 +149,7 @@
                             id="profile-fullName"
                             type="text"
                             aria-label="نام و نام خانوادگی"
-                            class="custom-input-focus text-[14px]"
+                            class="custom-input-focus text-[12px]"
                         />
                     </div>
 
@@ -161,7 +161,7 @@
                             type="tel"
                             inputmode="tel"
                             aria-label="تلفن همراه"
-                            class="custom-input-focus text-[14px]"
+                            class="custom-input-focus text-[12px]"
                             dir="rtl"
                         />
                     </div>
@@ -174,7 +174,7 @@
                             type="email"
                             inputmode="email"
                             aria-label="ایمیل"
-                            class="custom-input-focus text-[14px]"
+                            class="custom-input-focus text-[12px]"
                         />
                     </div>
 
@@ -186,7 +186,7 @@
                             id="profile-birthDate"
                             format="jYYYY/jMM/jDD"
                             display-format="jYYYY/jMM/jDD"
-                            class="default-scroll tw:text-gray-300! tw:text-[14px]! tw:text-center!"
+                            class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
                             color="#1d202e"
                         />
                     </div>
@@ -200,7 +200,7 @@
                             inputmode="numeric"
                             aria-label="کد ملی"
                             maxlength="10"
-                            class="custom-input-focus text-[14px]"
+                            class="custom-input-focus text-[12px]"
                             dir="rtl"
                         />
                     </div>
@@ -223,7 +223,7 @@
                                     >
                                         <span
                                             v-if="selectedRoles.length > 0"
-                                            class="truncate text-gray-700 text-[14px]"
+                                            class="truncate text-gray-700 text-[12px]"
                                         >
                                             {{
                                                 selectedRoles
@@ -236,7 +236,7 @@
                                         </span>
                                         <span
                                             v-if="selectedRoles.length <= 0"
-                                            class="truncate text-gray-700 text-[12px]"
+                                            class="truncate text-gray-700 text-[10px]"
                                         >
                                             انتخاب نقش
                                         </span>
@@ -280,7 +280,7 @@
                         <AlertDialog>
                             <AlertDialogTrigger as-child>
                                 <Button
-                                    class="w-full text-[13px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                    class="w-full text-[11px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
                                     size="sm"
                                     variant="outline"
                                     aria-label="حذف حساب کاربری"

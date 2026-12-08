@@ -44,13 +44,13 @@
           </div>
           <div class="flex flex-col gap-1 min-w-0 flex-1">
             <div class="flex justify-start items-center gap-2 min-w-0">
-              <div class="text-[14px] font-semibold truncate">
+              <div class="text-[12px] font-semibold truncate">
                 {{ leagueDetail?.series?.name ?? "—" }}
               </div>
               <span
                 :class="
                   cn(
-                    'w-fit shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5',
+                    'w-fit shrink-0 text-[8px] font-semibold rounded-full px-2 py-0.5',
                     getLeagueStatusClass(leagueDetail?.status),
                   )
                 "
@@ -59,7 +59,7 @@
               </span>
             </div>
             <div
-              class="flex flex-wrap justify-start items-center gap-1.5 mt-0.5 text-[12px] text-gray-600 dark:text-gray-300"
+              class="flex flex-wrap justify-start items-center gap-1.5 mt-0.5 text-[10px] text-gray-600 dark:text-gray-300"
             >
               <span v-if="leagueDetail?.season?.name">
                 {{ leagueDetail.season.name }}
@@ -95,8 +95,8 @@
             <div
               class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
             >
-              <div class="text-[11px]">تاریخ شروع</div>
-              <div class="text-[14px]">
+              <div class="text-[9px]">تاریخ شروع</div>
+              <div class="text-[12px]">
                 {{ leagueDetail.startDate }}
               </div>
             </div>
@@ -109,8 +109,8 @@
             <div
               class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
             >
-              <div class="text-[11px]">تاریخ پایان</div>
-              <div class="text-[14px]">
+              <div class="text-[9px]">تاریخ پایان</div>
+              <div class="text-[12px]">
                 {{ leagueDetail.endDate }}
               </div>
             </div>
@@ -123,8 +123,8 @@
             <div
               class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
             >
-              <div class="text-[11px]">مهلت ثبت‌نام</div>
-              <div class="text-[14px]">
+              <div class="text-[9px]">مهلت ثبت‌نام</div>
+              <div class="text-[12px]">
                 {{ leagueDetail.rosterDeadline }}
               </div>
             </div>
@@ -133,7 +133,7 @@
 
         <div
           v-if="leagueDetail?.description"
-          class="w-full text-[13px] text-gray-600 dark:text-gray-300 text-justify mt-3"
+          class="w-full text-[11px] text-gray-600 dark:text-gray-300 text-justify mt-3"
         >
           {{ leagueDetail.description }}
         </div>
@@ -141,7 +141,7 @@
         <div class="w-full mt-3 flex flex-col gap-2">
           <Button
             v-if="leagueDetail?.can?.registerTeam"
-            class="w-full px-4 text-[13px] dark:text-gray-300"
+            class="w-full px-4 text-[11px] dark:text-gray-300"
             size="sm"
             aria-label="ثبت تیم در لیگ"
             @click="registerDrawerOpen = true"
@@ -154,7 +154,7 @@
             as-child
             variant="outline"
             size="sm"
-            class="w-full text-[13px]"
+            class="w-full text-[11px]"
           >
             <NuxtLink
               :to="publicCompetitionRoute"

@@ -22,7 +22,7 @@
                     :value="pageNumber"
                     :is-active="pageNumber === page"
                     :aria-label="`صفحه ${pageNumber}`"
-                    class="w-7! h-7! p-1! text-[14px]!"
+                    class="w-7! h-7! p-1! text-[12px]!"
                 >
                     {{ pageNumber }}
                 </PaginationItem>

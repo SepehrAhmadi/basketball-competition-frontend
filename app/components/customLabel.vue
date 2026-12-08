@@ -4,7 +4,7 @@
             <span class="text-gray-600 dark:text-gray-300 text-xs">{{ label }}</span>
             <span
                 v-if="isRequired"
-                class="text-red-500 dark:text-red-600 text-[10px]"
+                class="text-red-500 dark:text-red-600 text-[8px]"
                 >(الزامی)</span
             >
         </Label>

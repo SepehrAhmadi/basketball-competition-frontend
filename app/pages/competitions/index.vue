@@ -7,7 +7,7 @@
       >
         <div class="flex items-center gap-2">
           <icon-cup class="size-3.75" />
-          <div class="text-[13px] font-medium">در حال ثبت‌نام</div>
+          <div class="text-[11px] font-medium">در حال ثبت‌نام</div>
           <span
             class="size-2 rounded-full bg-sport-accent animate-pulse shrink-0"
             aria-hidden="true"
@@ -23,13 +23,13 @@
 
     <!-- Section 2: All active league series (latest season status) -->
     <section>
-      <div class="flex justify-between items-center gap-2 mb-2 px-3!">
+      <div class="flex justify-between items-center gap-2 mb-4 px-3!">
         <div class="flex items-center gap-2 min-w-0 text-gray-600 dark:text-gray-300">
           <icon-cup class="size-3.75 shrink-0" />
-          <div class="text-[13px] font-medium truncate">لیگ‌ها</div>
+          <div class="text-[11px] font-medium truncate">لیگ‌ها</div>
           <span
             v-if="seriesLatestSeason?.name"
-            class="text-[11px] rounded-full px-2 py-0.5 shrink-0 bg-card border border-border/70 text-gray-600 dark:text-gray-300"
+            class="text-[9px] rounded-full px-2 py-0.5 shrink-0 bg-card border border-border/70 text-gray-600 dark:text-gray-300"
           >
             {{ seriesLatestSeason.name }}
           </span>

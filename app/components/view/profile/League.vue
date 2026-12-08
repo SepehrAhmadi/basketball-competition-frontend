@@ -43,7 +43,7 @@
           class="flex flex-col justify-center items-center gap-3 p-4"
         >
           <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
-          <div class="text-gray-500 dark:text-gray-300 text-[15px]">
+          <div class="text-gray-500 dark:text-gray-300 text-[13px]">
             در حال حاضر در هیچ لیگی حضور ندارید
           </div>
         </CardContent>
@@ -54,7 +54,7 @@
         <div class="flex justify-between items-center gap-2 mb-2">
           <div class="flex items-center gap-2">
             <icon-cup class="size-3.75 text-gray-500 dark:text-gray-300" />
-            <div class="text-[13px] text-gray-500 dark:text-gray-300">
+            <div class="text-[11px] text-gray-500 dark:text-gray-300">
               لیگ‌ها
             </div>
           </div>
@@ -87,14 +87,14 @@
 
                 <div class="flex-1 min-w-0 flex flex-col gap-1">
                   <div class="flex items-center gap-2 min-w-0">
-                    <div class="text-[14px] font-semibold truncate">
+                    <div class="text-[12px] font-semibold truncate">
                       {{ item.series?.name ?? "—" }}
                     </div>
                     <span
                       v-if="item.latestMyEdition?.status"
                       :class="
                         cn(
-                          'w-fit shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5',
+                          'w-fit shrink-0 text-[8px] font-semibold rounded-full px-2 py-0.5',
                           getLeagueStatusClass(item.latestMyEdition.status),
                         )
                       "
@@ -104,7 +104,7 @@
                   </div>
 
                   <div
-                    class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-300"
+                    class="flex flex-wrap items-center gap-1.5 text-[9px] text-gray-600 dark:text-gray-300"
                   >
                     <span v-if="item.latestMyEdition?.season?.name">
                       {{ item.latestMyEdition.season.name }}
@@ -133,7 +133,7 @@
                     <span
                       v-for="role in item.myRoles"
                       :key="role"
-                      class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+                      class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
                     >
                       {{ getLeagueRoleLabel(role) }}
                     </span>
@@ -142,7 +142,7 @@
 
                 <NuxtLink
                   :to="`/profile/league/${item.series.id}`"
-                  class="flex items-center gap-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
+                  class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
                   :aria-label="`مشاهده ${item.series?.name ?? 'لیگ'}`"
                 >
                   <div>مشاهده</div>

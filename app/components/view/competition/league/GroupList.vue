@@ -32,7 +32,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
         <icon-document class="size-9 text-gray-500 dark:text-gray-300" />
-        <div class="text-gray-500 dark:text-gray-300 text-[14px] text-center">
+        <div class="text-gray-500 dark:text-gray-300 text-[12px] text-center">
           هنوز گروهی برای این لیگ ثبت نشده است.
         </div>
       </CardContent>
@@ -52,11 +52,11 @@
         >
           <CardContent class="flex flex-col gap-3">
             <div class="flex justify-between items-center gap-2">
-              <div class="text-[13px] font-semibold">
+              <div class="text-[11px] font-semibold">
                 {{ group.name }}
               </div>
               <span
-                class="w-fit text-[9px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                class="w-fit text-[7px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
               >
                 {{ group.teams.length }} تیم
               </span>
@@ -70,7 +70,7 @@
                 </caption>
                 <thead>
                   <tr
-                    class="text-[12px] text-gray-500 dark:text-gray-400 font-normal"
+                    class="text-[10px] text-gray-500 dark:text-gray-400 font-normal"
                   >
                     <th class="py-2 font-normal">تیم</th>
                     <th class="py-2 font-normal text-center w-10">بازی</th>
@@ -84,7 +84,7 @@
                   <tr
                     v-for="(row, index) in groupRows(group)"
                     :key="row.leagueTeamId"
-                    class="text-[13px] border-t border-gray-100 dark:border-gray-800"
+                    class="text-[11px] border-t border-gray-100 dark:border-gray-800"
                   >
                     <TooltipProvider :delay-duration="0">
                       <td class="py-2 ps-1">
@@ -130,7 +130,7 @@
                             </TooltipTrigger>
                             <TooltipContent class="flex items-center gap-2 p-2">
                               <span
-                                class="text-[13px] font-semibold whitespace-normal"
+                                class="text-[11px] font-semibold whitespace-normal"
                               >
                                 {{ row.team?.name ?? "—" }}
                               </span>
@@ -177,7 +177,7 @@
               v-if="
                 group.qualifiers !== null && group.qualifiers !== undefined
               "
-              class="text-[11px] text-gray-500 dark:text-gray-400"
+              class="text-[9px] text-gray-500 dark:text-gray-400"
             >
               {{ group.qualifiers }} تیم اول صعود می‌کنند
             </div>

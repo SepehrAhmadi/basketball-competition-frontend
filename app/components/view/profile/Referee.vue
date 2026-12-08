@@ -37,10 +37,10 @@
             <div
               class="shrink w-full flex-1 flex justify-between items-center gap-4"
             >
-              <div class="text-[14px] font-semibold">اطلاعات داور</div>
+              <div class="text-[12px] font-semibold">اطلاعات داور</div>
               <button
                 type="button"
-                class="flex items-center gap-1 text-[14px] font-semibold text-primar dark:text-gray-300"
+                class="flex items-center gap-1 text-[12px] font-semibold text-primar dark:text-gray-300"
                 @click="openDrawer"
               >
                 <div>مشاهده</div>

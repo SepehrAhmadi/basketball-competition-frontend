@@ -9,7 +9,7 @@
     >
       <div
         v-if="loading"
-        class="flex items-center gap-2 text-[12px] text-gray-500 dark:text-gray-400"
+        class="flex items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400"
       >
         <Spinner class="size-4" />
         <span>{{ loadingText }}</span>
@@ -17,7 +17,7 @@
 
       <div
         v-else-if="!hasMore && showEndMessage && endText"
-        class="text-[11px] text-gray-400 dark:text-gray-500"
+        class="text-[9px] text-gray-400 dark:text-gray-500"
       >
         {{ endText }}
       </div>

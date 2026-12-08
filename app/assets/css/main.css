@@ -8,6 +8,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --text-xs: 0.625rem;
+    --text-sm: 0.75rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.75rem;
+    --text-4xl: 2.125rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -128,6 +139,7 @@ html {
 
 body {
     font-family: "iranyekan", system-ui, sans-serif;
+    font-size: 14px;
 }
 
 @layer base {
