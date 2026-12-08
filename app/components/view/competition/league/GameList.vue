@@ -14,10 +14,10 @@
     </div>
 
     <template v-else>
-      <div class="flex justify-between items-center gap-2">
+      <div class="flex justify-between items-center gap-2 mb-1">
         <div class="flex items-center gap-2">
           <icon-cup class="size-3.75" />
-          <div class="text-[13px]">بازی‌ها</div>
+          <div class="text-[11px]">بازی‌ها</div>
         </div>
         <Button
           size="sm"
@@ -39,7 +39,7 @@
         <CardContent class="flex flex-col justify-center items-center gap-3 p-4">
           <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
           <div
-            class="text-gray-500 dark:text-gray-300 text-[15px] text-center"
+            class="text-gray-500 dark:text-gray-300 text-[13px] text-center"
           >
             {{ emptyMessage }}
           </div>
@@ -74,18 +74,18 @@
           >
             <CardContent class="px-4 flex flex-col gap-3">
               <div
-                class="flex justify-between items-center gap-2 text-[12px] text-gray-600 dark:text-gray-300"
+                class="flex justify-between items-center gap-2 text-[10px] text-gray-600 dark:text-gray-300"
               >
                 <div class="flex justify-start items-center gap-1">
                   <span
                     v-if="game.group"
-                    class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                    class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
                   >
                     {{ game.group.name }}
                   </span>
                   <span
                     v-else-if="game.bracketSeries"
-                    class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
+                    class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
                   >
                     حذفی · دور {{ game.bracketSeries.roundNumber }}
                     <template v-if="game.bracketSeries.gameNumberInSeries">
@@ -97,7 +97,7 @@
                   <span
                     :class="
                       cn(
-                        'inline-flex items-center gap-1 w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                        'inline-flex items-center gap-1 w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
                         getStatusClass(game.status),
                       )
                     "
@@ -133,7 +133,7 @@
                   <span
                     :class="
                       cn(
-                        'text-[12px] font-semibold truncate max-w-full',
+                        'text-[10px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
                         game.winnerLeagueTeamId ===
                           game.homeTeam?.leagueTeamId && 'font-bold',
@@ -145,7 +145,7 @@
                   </span>
                   <span
                     v-if="game.homeTeam?.organization"
-                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                    class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
                   >
                     {{ game.homeTeam.organization.name }}
                   </span>
@@ -158,18 +158,18 @@
                     <span
                       :class="
                         cn(
-                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[14px] font-bold',
                           getScoreClass(game, 'home'),
                         )
                       "
                     >
                       {{ game.homeScore }}
                     </span>
-                    <span class="text-[12px] text-gray-400">-</span>
+                    <span class="text-[10px] text-gray-400">-</span>
                     <span
                       :class="
                         cn(
-                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[14px] font-bold',
                           getScoreClass(game, 'away'),
                         )
                       "
@@ -179,12 +179,12 @@
                   </div>
                   <span
                     v-else
-                    class="text-[16px] font-bold leading-none text-gray-700 dark:text-gray-200"
+                    class="text-[14px] font-bold leading-none text-gray-700 dark:text-gray-200"
                   >
                     VS
                   </span>
                   <div
-                    class="flex flex-col items-center leading-tight text-[11px] text-gray-500 dark:text-gray-400"
+                    class="flex flex-col items-center leading-tight text-[9px] text-gray-500 dark:text-gray-400"
                   >
                     <span v-if="game.scheduledDate">
                       {{ game.scheduledDate }}
@@ -216,7 +216,7 @@
                   <span
                     :class="
                       cn(
-                        'text-[12px] font-semibold truncate max-w-full',
+                        'text-[10px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
                         game.winnerLeagueTeamId ===
                           game.awayTeam?.leagueTeamId && 'font-bold',
@@ -228,7 +228,7 @@
                   </span>
                   <span
                     v-if="game.awayTeam?.organization"
-                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                    class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
                   >
                     {{ game.awayTeam.organization.name }}
                   </span>
@@ -237,7 +237,7 @@
 
               <div
                 v-if="getGameNotes(game).length > 0"
-                class="flex flex-col gap-1 text-[12px] text-gray-600 dark:text-gray-300"
+                class="flex flex-col gap-1 text-[10px] text-gray-600 dark:text-gray-300"
               >
                 <span v-for="note in getGameNotes(game)" :key="note">
                   {{ note }}
@@ -349,7 +349,7 @@
               id="game-filter-dateFrom"
               format="jYYYY/jMM/jDD"
               display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[14px]! tw:text-center!"
+              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
               color="#1d202e"
               aria-label="از تاریخ"
             />
@@ -366,7 +366,7 @@
               id="game-filter-dateTo"
               format="jYYYY/jMM/jDD"
               display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[14px]! tw:text-center!"
+              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
               color="#1d202e"
               aria-label="تا تاریخ"
             />

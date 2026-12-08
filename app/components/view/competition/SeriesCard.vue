@@ -23,13 +23,13 @@
 
           <div class="flex-1 min-w-0 flex flex-col gap-1">
             <div class="flex items-center gap-2 min-w-0">
-              <div class="text-[14px] font-semibold truncate">
+              <div class="text-[12px] font-semibold truncate">
                 {{ series?.name ?? "—" }}
               </div>
               <span
                 :class="
                   cn(
-                    'w-fit shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5',
+                    'w-fit shrink-0 text-[8px] font-semibold rounded-full px-2 py-0.5',
                     getLeagueStatusClass(effectiveStatus),
                   )
                 "
@@ -39,7 +39,7 @@
             </div>
 
             <div
-              class="flex flex-wrap items-center gap-1.5 text-[12px] text-gray-600 dark:text-gray-300"
+              class="flex flex-wrap items-center gap-1.5 text-[10px] text-gray-600 dark:text-gray-300"
             >
               <span>{{ series?.ageCategory?.name ?? "—" }}</span>
               <template v-if="metaText">
@@ -52,7 +52,7 @@
           </div>
 
           <div
-            class="flex items-center gap-1 text-[13px] font-semibold text-gray-600 dark:text-gray-300 shrink-0"
+            class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 dark:text-gray-300 shrink-0"
           >
             <span>مشاهده</span>
             <icon-arrow-left class="size-4" />

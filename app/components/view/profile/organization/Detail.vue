@@ -55,16 +55,16 @@
                 />
               </div>
               <div class="flex flex-col gap-1">
-                <div class="text-[15px]">
+                <div class="text-[13px]">
                   {{ organizationDetail?.name }}
                 </div>
-                <div class="text-[13px] text-gray-600 dark:text-gray-300">
+                <div class="text-[11px] text-gray-600 dark:text-gray-300">
                   {{ organizationDetail?.city }}
                 </div>
-                <div class="text-[13px] text-gray-600 dark:text-gray-300">
+                <div class="text-[11px] text-gray-600 dark:text-gray-300">
                   {{ organizationDetail?.email }}
                 </div>
-                <div class="text-[13px] text-gray-600 dark:text-gray-300">
+                <div class="text-[11px] text-gray-600 dark:text-gray-300">
                   {{ organizationDetail?.phone }}
                 </div>
               </div>
@@ -74,7 +74,7 @@
                 <AlertDialog v-if="organizationDetail?.can?.delete">
                   <AlertDialogTrigger as-child>
                     <Button
-                      class="text-[12px]"
+                      class="text-[10px]"
                       size="sm"
                       variant="outline"
                       aria-label="حذف سازمان"
@@ -103,7 +103,7 @@
                 </AlertDialog>
                 <Button
                   v-if="organizationDetail?.can?.edit"
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   variant="outline"
                   aria-label="ویرایش سازمان"
@@ -117,14 +117,14 @@
         </div>
         <div
           v-if="organizationDetail?.description"
-          class="w-full text-[13px] text-gray-600 dark:text-gray-300 mt-2 text-justify"
+          class="w-full text-[11px] text-gray-600 dark:text-gray-300 mt-2 text-justify"
         >
           {{ organizationDetail.description }}
         </div>
         <div class="w-full mt-4">
           <Button
             v-if="organizationDetail?.can?.createTeam"
-            class="w-full px-4 text-[13px] dark:text-gray-300"
+            class="w-full px-4 text-[11px] dark:text-gray-300"
             size="sm"
             aria-label="ثبت تیم"
             @click="openTeamDrawer"
@@ -171,7 +171,7 @@
               />
               <div class="flex items-center gap-2">
                 <Button
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   aria-label="انتخاب لوگوی سازمان"
                   @click="triggerFileInput"
@@ -180,7 +180,7 @@
                 </Button>
                 <Button
                   v-if="hasLogo"
-                  class="text-[12px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
+                  class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی سازمان"
                   @click="removeLogo"
@@ -198,7 +198,7 @@
               id="org-name"
               type="text"
               aria-label="نام سازمان"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -209,7 +209,7 @@
               id="org-city"
               type="text"
               aria-label="شهر"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -221,7 +221,7 @@
               type="number"
               inputmode="tel"
               aria-label="تلفن"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
               dir="rtl"
             />
           </div>
@@ -234,7 +234,7 @@
               type="email"
               inputmode="email"
               aria-label="ایمیل"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -243,7 +243,7 @@
             <Textarea
               v-model="description"
               aria-label="توضیحات سازمان"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
         </div>
@@ -289,7 +289,7 @@
               />
               <div class="flex items-center gap-2">
                 <Button
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   aria-label="انتخاب لوگوی تیم"
                   @click="teamFileInputRef?.click()"
@@ -298,7 +298,7 @@
                 </Button>
                 <Button
                   v-if="teamHasLogo"
-                  class="text-[12px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
+                  class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی تیم"
                   @click="removeTeamLogo"
@@ -316,7 +316,7 @@
               id="team-name"
               type="text"
               aria-label="نام تیم"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -357,7 +357,7 @@
               id="team-foundedYear"
               format="jYYYY/jMM/jDD"
               display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[14px]! tw:text-center!"
+              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
               color="#1d202e"
             />
           </div>

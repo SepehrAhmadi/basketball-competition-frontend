@@ -5,7 +5,7 @@
                 <icon-users
                     class="size-3.75 text-gray-500 dark:text-gray-300"
                 />
-                <div class="text-[13px] text-gray-500 dark:text-gray-300">
+                <div class="text-[11px] text-gray-500 dark:text-gray-300">
                     تیم ها
                 </div>
             </div>
@@ -66,25 +66,25 @@
                             class="shrink w-full flex-1 flex justify-between items-center gap-4"
                         >
                             <div>
-                                <div class="text-[14px] font-semibold">
+                                <div class="text-[12px] font-semibold">
                                     {{ team.name }}
                                 </div>
                                 <div
                                     v-if="team.ageCategory?.name"
-                                    class="inline-flex items-center mt-0.5 rounded-full bg-primary/10 text-primary dark:text-gray-200 px-2 py-0.5 text-[11px] font-medium"
+                                    class="inline-flex items-center mt-0.5 rounded-full bg-primary/10 text-primary dark:text-gray-200 px-2 py-0.5 text-[9px] font-medium"
                                 >
                                     رده سنی: {{ team.ageCategory.name }}
                                 </div>
                                 <div
                                     v-else-if="team.description"
-                                    class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
+                                    class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
                                 >
                                     {{ team.description }}
                                 </div>
                             </div>
                         </div>
                         <nuxt-link :to="`/profile/organization/team/${team.id}`">
-                            <div class="flex items-center gap-1 text-[14px] dark:text-gray-300 font-semibold text-primary">
+                            <div class="flex items-center gap-1 text-[12px] dark:text-gray-300 font-semibold text-primary">
                                 <div>مشاهده</div>
                                 <icon-arrow-left class="text-[17px]" />
                             </div>

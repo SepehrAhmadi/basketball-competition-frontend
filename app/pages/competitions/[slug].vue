@@ -27,7 +27,7 @@
         "
         :class="
           cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-[12px] transition-colors whitespace-nowrap',
+            'shrink-0 rounded-full px-3.5 py-1.5 text-[10px] transition-colors whitespace-nowrap',
             !entry.edition
               ? 'bg-gray-100 text-gray-400 dark:bg-gray-800/60 dark:text-gray-500 opacity-60 cursor-not-allowed'
               : isSeasonSelected(entry)
@@ -75,7 +75,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
         <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
-        <div class="text-gray-500 dark:text-gray-300 text-[15px]">
+        <div class="text-gray-500 dark:text-gray-300 text-[13px]">
           لیگ یافت نشد
         </div>
       </CardContent>
@@ -101,10 +101,10 @@
               <icon-cup v-else class="size-9 text-white" />
             </div>
             <div class="flex flex-col gap-1 min-w-0">
-              <div class="text-[14px] font-semibold truncate">
+              <div class="text-[12px] font-semibold truncate">
                 {{ seriesDetail?.name ?? "—" }}
               </div>
-              <div class="text-[12px] text-gray-600 dark:text-gray-300">
+              <div class="text-[10px] text-gray-600 dark:text-gray-300">
                 {{ seriesDetail?.ageCategory?.name ?? "—" }}
               </div>
             </div>
@@ -112,7 +112,7 @@
           <span
             :class="
               cn(
-                'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
                 getLeagueStatusClass('NOT_HELD'),
               )
             "
@@ -122,7 +122,7 @@
         </div>
 
         <div
-          class="flex flex-col justify-center items-center gap-2 py-4 border-t border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-300 text-[13px]"
+          class="flex flex-col justify-center items-center gap-2 py-4 border-t border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-300 text-[11px]"
         >
           هنوز دوره‌ای برای این لیگ برگزار نشده است.
         </div>
@@ -173,11 +173,11 @@
                 <icon-cup v-else class="size-9 text-white" />
               </div>
               <div class="flex flex-col gap-1 min-w-0">
-                <div class="text-[14px] font-semibold truncate">
+                <div class="text-[12px] font-semibold truncate">
                   {{ leagueDetail?.series?.name ?? seriesDetail?.name ?? "—" }}
                 </div>
                 <div
-                  class="flex justify-start items-center gap-1 text-[12px] text-gray-600 dark:text-gray-300"
+                  class="flex justify-start items-center gap-1 text-[10px] text-gray-600 dark:text-gray-300"
                 >
                   <span>{{ leagueDetail?.season?.name ?? "—" }}</span>
                   <span>|</span>
@@ -188,7 +188,7 @@
             <span
               :class="
                 cn(
-                  'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                  'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
                   getLeagueStatusClass(leagueDetail?.status),
                 )
               "
@@ -199,7 +199,7 @@
 
           <div
             v-if="leagueDetail?.description"
-            class="px-6 text-[13px] text-gray-600 dark:text-gray-300 text-justify"
+            class="px-6 text-[11px] text-gray-600 dark:text-gray-300 text-justify"
           >
             {{ leagueDetail.description }}
           </div>
@@ -208,7 +208,7 @@
             <div
               v-for="item in infoItems"
               :key="item.label"
-              class="flex justify-start items-center gap-1.5 py-2.75 text-[12px] px-6"
+              class="flex justify-start items-center gap-1.5 py-2.75 text-[10px] px-6"
             >
               <component
                 :is="item.icon"
@@ -225,7 +225,7 @@
 
           <div v-if="leagueDetail?.can?.registerTeam" class="px-6 pt-1">
             <Button
-              class="w-full px-4 text-[13px] dark:text-gray-300"
+              class="w-full px-4 text-[11px] dark:text-gray-300"
               size="sm"
               aria-label="ثبت تیم در لیگ"
               @click="registerOpen = true"
@@ -248,21 +248,21 @@
           <TabsTrigger
             v-if="showGroupsTab"
             value="groups"
-            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
           >
             <icon-users class="size-4" />
             گروه‌ها
           </TabsTrigger>
           <TabsTrigger
             value="games"
-            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
           >
             <icon-date class="size-4" />
             مسابقات
           </TabsTrigger>
           <TabsTrigger
             value="bracket"
-            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
           >
             <icon-cup class="size-4" />
             براکت

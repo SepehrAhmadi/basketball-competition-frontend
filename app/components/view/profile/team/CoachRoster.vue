@@ -1,15 +1,15 @@
 <template>
   <div class="mt-4">
     <!-- Section Header -->
-    <div class="flex justify-between items-center gap-2 mb-2">
+    <div class="flex justify-between items-center gap-2 mb-4">
       <div class="flex items-center gap-2">
         <icon-users class="size-3.75 text-gray-500 dark:text-gray-300" />
-        <div class="text-[13px] text-gray-500 dark:text-gray-300">مربیان</div>
+        <div class="text-[11px] text-gray-500 dark:text-gray-300">مربیان</div>
       </div>
       <div>
         <Button
           v-if="coachRoster?.can?.manageCoaches"
-          class="w-full text-[13px] dark:text-gray-300"
+          class="w-full text-[11px] dark:text-gray-300"
           size="sm"
           @click="openAddDrawer"
           aria-label="افزودن مربی"
@@ -55,7 +55,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
         <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
-        <p class="text-gray-500 dark:text-gray-300 text-[14px]">
+        <p class="text-gray-500 dark:text-gray-300 text-[12px]">
           هیچ مربی‌ای در این فصل ثبت نشده است
         </p>
       </CardContent>
@@ -96,11 +96,11 @@
                 class="shrink w-full flex-1 flex justify-between items-center gap-4"
               >
                 <div>
-                  <div class="text-[14px] font-semibold">
+                  <div class="text-[12px] font-semibold">
                     {{ member.user?.fullName ?? "—" }}
                   </div>
                   <div
-                    class="text-[12px] font-semibold"
+                    class="text-[10px] font-semibold"
                     :class="
                       member.isHeadCoach
                         ? 'text-primary dark:text-primary'
@@ -114,7 +114,7 @@
               <div class="flex items-center gap-1 shrink-0">
                 <Button
                   v-if="member?.can?.edit"
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   variant="ghost"
                   aria-label="ویرایش مربی"
@@ -125,7 +125,7 @@
                 <AlertDialog v-if="member?.can?.delete">
                   <AlertDialogTrigger as-child>
                     <Button
-                      class="text-[12px]"
+                      class="text-[10px]"
                       size="sm"
                       variant="ghost"
                       aria-label="حذف مربی"
@@ -186,7 +186,7 @@
               dir="rtl"
               placeholder="نام یا شماره موبایل مربی را تایپ کنید..."
               aria-label="جستجوی مربی"
-              class="custom-input-focus text-[13px] pr-9 pl-9"
+              class="custom-input-focus text-[11px] pr-9 pl-9"
             />
             <div class="absolute left-2.5 flex items-center gap-1">
               <Spinner
@@ -216,7 +216,7 @@
                 class="flex flex-col items-center justify-center gap-2 py-12 text-center"
               >
                 <icon-search class="size-8 text-gray-400 dark:text-gray-500" />
-                <p class="text-[13.5px] text-gray-500 dark:text-gray-400">
+                <p class="text-[11.5px] text-gray-500 dark:text-gray-400">
                   برای پیدا کردن مربی، نام یا شماره موبایل را بنویسید
                 </p>
               </div>
@@ -244,7 +244,7 @@
                 class="flex flex-col items-center justify-center gap-2 py-12 text-center"
               >
                 <icon-users class="size-8 text-gray-400 dark:text-gray-500" />
-                <p class="text-[14px] text-gray-500 dark:text-gray-400">
+                <p class="text-[12px] text-gray-500 dark:text-gray-400">
                   مربی‌ای یافت نشد
                 </p>
               </div>
@@ -286,12 +286,12 @@
                       />
                     </div>
                     <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-                      <span class="font-semibold text-[13.5px] truncate">
+                      <span class="font-semibold text-[11.5px] truncate">
                         {{ user.fullName }}
                       </span>
                       <span
                         v-if="user.phone"
-                        class="text-[12px] text-gray-500 dark:text-gray-400"
+                        class="text-[10px] text-gray-500 dark:text-gray-400"
                         dir="ltr"
                       >
                         {{ user.phone }}
@@ -301,13 +301,13 @@
 
                   <span
                     v-if="isAlreadyInRoster(user.id)"
-                    class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[10.5px] font-medium shrink-0"
+                    class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[8.5px] font-medium shrink-0"
                   >
                     در ترکیب فعلی
                   </span>
                   <span
                     v-else
-                    class="text-[12px] font-medium text-primary shrink-0"
+                    class="text-[10px] font-medium text-primary shrink-0"
                   >
                     انتخاب
                   </span>
@@ -339,11 +339,11 @@
                   </div>
                   <div class="flex flex-col gap-0.5 min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-[14px] font-semibold truncate">
+                      <span class="text-[12px] font-semibold truncate">
                         {{ selectedUser.fullName }}
                       </span>
                       <span
-                        class="inline-flex items-center gap-0.5 rounded-full bg-primary text-white px-2 py-0.5 text-[10px] font-medium shrink-0"
+                        class="inline-flex items-center gap-0.5 rounded-full bg-primary text-white px-2 py-0.5 text-[8px] font-medium shrink-0"
                       >
                         <icon-check class="size-3" />
                         انتخاب شد
@@ -351,7 +351,7 @@
                     </div>
                     <span
                       v-if="selectedUser.phone"
-                      class="text-[12px] text-gray-600 dark:text-gray-300"
+                      class="text-[10px] text-gray-600 dark:text-gray-300"
                     >
                       {{ selectedUser.phone }}
                     </span>
@@ -361,7 +361,7 @@
                   type="button"
                   variant="outline"
                   size="sm"
-                  class="text-[12px] shrink-0"
+                  class="text-[10px] shrink-0"
                   @click="clearSelectedUser"
                 >
                   تغییر
@@ -427,7 +427,7 @@
               />
             </div>
             <div>
-              <div class="text-[14px] font-semibold">
+              <div class="text-[12px] font-semibold">
                 {{ editingMember.user?.fullName }}
               </div>
             </div>

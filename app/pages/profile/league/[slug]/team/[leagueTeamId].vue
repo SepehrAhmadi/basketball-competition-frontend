@@ -41,14 +41,14 @@
           <div class="w-full flex-1 flex justify-between items-start gap-2">
             <div class="flex flex-col gap-1">
               <div class="flex justify-start items-center gap-2">
-                <div class="text-[16px]">
+                <div class="text-[14px]">
                   {{ teamDetail?.team?.name ?? "—" }}
                 </div>
                 <span
                   v-if="effectiveLeagueStatus"
                   :class="
                     cn(
-                      'w-fit text-[10px] font-semibold rounded-full px-2 py-0.5',
+                      'w-fit text-[8px] font-semibold rounded-full px-2 py-0.5',
                       getLeagueStatusClass(effectiveLeagueStatus),
                     )
                   "
@@ -59,7 +59,7 @@
 
               <div
                 v-if="teamDetail?.organization?.name"
-                class="text-[13px] text-gray-600 dark:text-gray-300"
+                class="text-[11px] text-gray-600 dark:text-gray-300"
               >
               {{ teamDetail.organization.name }}
               </div>
@@ -67,7 +67,7 @@
             <AlertDialog v-if="teamDetail?.can?.unregister">
               <AlertDialogTrigger as-child>
                 <Button
-                  class="text-[12px]"
+                  class="text-[10px]"
                   size="sm"
                   variant="outline"
                   aria-label="حذف تیم از لیگ"
@@ -106,14 +106,14 @@
       >
         <TabsTrigger
           value="COACH"
-          class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
         >
           <icon-users class="size-4" />
           مربیان
         </TabsTrigger>
         <TabsTrigger
           value="PLAYER"
-          class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
         >
           <icon-user class="size-4" />
           بازیکنان
@@ -151,7 +151,7 @@
         >
           <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
             <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
-            <p class="text-gray-500 dark:text-gray-300 text-[14px]">
+            <p class="text-gray-500 dark:text-gray-300 text-[12px]">
               {{ section.error ? "دسترسی به این بخش ندارید" : section.empty }}
             </p>
           </CardContent>
@@ -194,26 +194,26 @@
                   </div>
                   <span
                     v-if="person.role === 'PLAYER' && person.jerseyNumber != null"
-                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[11px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
+                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[9px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
                     dir="ltr"
                   >
                     {{ person.jerseyNumber }}
                   </span>
                 </div>
                 <div class="flex-1 min-w-0 flex flex-col gap-1">
-                  <div class="text-[14px] font-semibold truncate">
+                  <div class="text-[12px] font-semibold truncate">
                     {{ person.fullName ?? "—" }}
                   </div>
                   <div class="flex flex-wrap items-center gap-1">
                     <span
                       v-if="person.role === 'PLAYER'"
-                      class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold"
+                      class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold"
                     >
                       پیراهن: {{ person.jerseyNumber ?? "—" }}
                     </span>
                     <span
                       v-if="person.isHeadCoach"
-                      class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                      class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
                     >
                       سرمربی
                     </span>

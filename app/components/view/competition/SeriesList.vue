@@ -26,7 +26,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
         <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
-        <div class="text-gray-500 dark:text-gray-300 text-[15px]">
+        <div class="text-gray-500 dark:text-gray-300 text-[13px]">
           لیگی یافت نشد
         </div>
         <Button
@@ -67,7 +67,7 @@
           :value="pageNumber"
           :is-active="pageNumber === page"
           :aria-label="`صفحه ${pageNumber}`"
-          class="w-7! h-7! p-1! text-[14px]!"
+          class="w-7! h-7! p-1! text-[12px]!"
         >
           {{ pageNumber }}
         </PaginationItem>

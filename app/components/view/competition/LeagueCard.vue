@@ -15,11 +15,11 @@
             <icon-cup v-else class="size-9 text-white" />
           </div>
           <div class="flex flex-col gap-1 min-w-0">
-            <div class="text-[14px] font-semibold truncate">
+            <div class="text-[12px] font-semibold truncate">
               {{ league?.series?.name ?? league?.name ?? "—" }}
             </div>
             <div
-              class="flex justify-start items-center gap-1 text-[12px] text-gray-600 dark:text-gray-300"
+              class="flex justify-start items-center gap-1 text-[10px] text-gray-600 dark:text-gray-300"
             >
               <span>{{ league?.season?.name ?? "—" }}</span>
               <span>|</span>
@@ -30,7 +30,7 @@
         <span
           :class="
             cn(
-              'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+              'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
               getLeagueStatusClass(league?.status),
             )
           "
@@ -47,8 +47,8 @@
           <div
             class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
           >
-            <div class="text-[11px]">تاریخ شروع</div>
-            <div class="text-[14px]">
+            <div class="text-[9px]">تاریخ شروع</div>
+            <div class="text-[12px]">
               {{ league?.startDate ?? "—" }}
             </div>
           </div>
@@ -60,8 +60,8 @@
           <div
             class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
           >
-            <div class="text-[11px]">تاریخ پایان</div>
-            <div class="text-[14px]">
+            <div class="text-[9px]">تاریخ پایان</div>
+            <div class="text-[12px]">
               {{ league?.endDate ?? "—" }}
             </div>
           </div>
@@ -73,8 +73,8 @@
           <div
             class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
           >
-            <div class="text-[11px]">مهلت ثبت‌نام</div>
-            <div class="text-[14px]">
+            <div class="text-[9px]">مهلت ثبت‌نام</div>
+            <div class="text-[12px]">
               {{ league?.rosterDeadline ?? "—" }}
             </div>
           </div>

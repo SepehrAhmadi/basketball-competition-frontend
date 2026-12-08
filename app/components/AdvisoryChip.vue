@@ -28,8 +28,8 @@ const props = withDefaults(
 
 const shapeClass = computed(() =>
   props.shape === "chip"
-    ? "w-fit text-[10px] font-semibold rounded-full px-2 py-0.5"
-    : "text-[12px] font-semibold",
+    ? "w-fit text-[8px] font-semibold rounded-full px-2 py-0.5"
+    : "text-[10px] font-semibold",
 );
 
 const severityClass = computed(() => {

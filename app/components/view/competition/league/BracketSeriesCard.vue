@@ -12,11 +12,11 @@
     <!-- Header -->
     <div class="flex items-center justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-1.5">
-        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+        <span class="text-[9px] text-gray-500 dark:text-gray-400">
           بازی {{ series.slot }}
         </span>
         <span
-          class="text-[9px] font-semibold rounded-full px-1.5 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+          class="text-[7px] font-semibold rounded-full px-1.5 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
         >
           {{ bestOfShort(series.bestOf) }}
         </span>
@@ -24,7 +24,7 @@
       <span
         :class="
           cn(
-            'inline-flex items-center gap-1 text-[9px] font-semibold rounded-full px-2 py-0.5 shrink-0',
+            'inline-flex items-center gap-1 text-[7px] font-semibold rounded-full px-2 py-0.5 shrink-0',
             seriesStatusClass(series.status),
           )
         "
@@ -65,7 +65,7 @@
 
           <span
             v-if="side.slot?.seed != null"
-            class="text-[10px] text-gray-400 dark:text-gray-500 shrink-0"
+            class="text-[8px] text-gray-400 dark:text-gray-500 shrink-0"
           >
             #{{ side.slot.seed }}
           </span>
@@ -73,7 +73,7 @@
           <span
             :class="
               cn(
-                'text-[12px] truncate',
+                'text-[10px] truncate',
                 side.isWinner && 'font-bold',
                 !side.slot?.team && 'text-gray-400 dark:text-gray-500',
               )
@@ -89,7 +89,7 @@
         <span
           :class="
             cn(
-              'min-w-6 text-center text-[12px] font-semibold rounded-md px-1.5 py-0.5 shrink-0',
+              'min-w-6 text-center text-[10px] font-semibold rounded-md px-1.5 py-0.5 shrink-0',
               side.isWinner
                 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
                 : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',

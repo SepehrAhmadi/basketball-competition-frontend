@@ -2,7 +2,7 @@
   <div>
     <template v-if="isOrgLoading">
       <!-- Skeleton header -->
-      <div class="flex justify-between items-center gap-2 mb-2">
+      <div class="flex justify-between items-center gap-2 mb-4">
         <div class="flex items-center gap-2">
           <Skeleton class="size-3.75 rounded-md" aria-hidden="true" />
           <Skeleton class="h-5 w-16 rounded-md" aria-hidden="true" />
@@ -44,25 +44,25 @@
           class="flex flex-col justify-center items-center gap-3 p-4"
         >
           <icon-building class="size-9 text-gray-500 dark:text-gray-300" />
-          <div class="text-gray-500 dark:text-gray-300 text-[15px]">در حال حاضر در هیچ سازمانی شما حضور ندارید</div>
-          <Button class="w-full text-[13px] dark:text-gray-300" @click="openDrawer()">
+          <div class="text-gray-500 dark:text-gray-300 text-[13px]">در حال حاضر در هیچ سازمانی شما حضور ندارید</div>
+          <Button class="w-full text-[11px] dark:text-gray-300" @click="openDrawer()">
             ثبت سازمان
           </Button>
         </CardContent>
       </Card>
       <template v-else>
         <!-- header -->
-        <div class="flex justify-between items-center gap-2 mb-2">
+        <div class="flex justify-between items-center gap-2 mb-4">
           <div class="flex items-center gap-2">
             <icon-building class="size-3.75 text-gray-500 dark:text-gray-300" />
-            <div class="text-[13px] text-gray-500 dark:text-gray-300">
+            <div class="text-[11px] text-gray-500 dark:text-gray-300">
               سازمان ها
             </div>
           </div>
           <div class="flex items-center gap-2">
             <div>
               <Button
-                class="w-full text-[13px] dark:text-gray-300"
+                class="w-full text-[11px] dark:text-gray-300"
                 size="sm"
                 @click="openDrawer()"
               >
@@ -105,11 +105,11 @@
                     class="shrink w-full flex-1 flex justify-between items-center gap-4"
                   >
                     <div>
-                      <div class="text-[14px] font-semibold">
+                      <div class="text-[12px] font-semibold">
                         {{ organization.name }}
                       </div>
                       <div
-                        class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
+                        class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
                       >
                         {{ organization.description }}
                       </div>
@@ -117,7 +117,7 @@
                   </div>
                   <NuxtLink
                     :to="`/profile/organization/${organization.id}`"
-                    class="flex items-center gap-1 text-[14px] dark:text-gray-300 font-semibold text-primary shrink-0"
+                    class="flex items-center gap-1 text-[12px] dark:text-gray-300 font-semibold text-primary shrink-0"
                     aria-label="مشاهده سازمان"
                   >
                     <div>مشاهده</div>
@@ -168,7 +168,7 @@
               />
               <div class="flex items-center gap-2">
                 <Button
-                  class="text-[12px] dark:text-gray-300"
+                  class="text-[10px] dark:text-gray-300"
                   size="sm"
                   aria-label="انتخاب لوگوی سازمان"
                   @click="triggerFileInput"
@@ -177,7 +177,7 @@
                 </Button>
                 <Button
                   v-if="hasLogo"
-                  class="text-[12px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
+                  class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی سازمان"
                   @click="removeLogo"
@@ -195,7 +195,7 @@
               id="org-name"
               type="text"
               aria-label="نام سازمان"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -206,7 +206,7 @@
               id="org-city"
               type="text"
               aria-label="شهر"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -218,7 +218,7 @@
               type="number"
               inputmode="tel"
               aria-label="تلفن"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
               dir="rtl"
             />
           </div>
@@ -231,7 +231,7 @@
               type="email"
               inputmode="email"
               aria-label="ایمیل"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
 
@@ -240,7 +240,7 @@
             <Textarea
               v-model="description"
               aria-label="توضیحات سازمان"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
         </div>

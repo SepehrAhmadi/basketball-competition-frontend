@@ -28,7 +28,7 @@
     <Card v-else-if="!bracket" class="w-full shadow-xs! rounded-4xl">
       <CardContent class="flex flex-col justify-center items-center gap-3 p-6">
         <icon-cup class="size-9 text-gray-500 dark:text-gray-300" />
-        <div class="text-gray-500 dark:text-gray-300 text-[14px] text-center">
+        <div class="text-gray-500 dark:text-gray-300 text-[12px] text-center">
           براکت این لیگ هنوز منتشر نشده است.
         </div>
       </CardContent>
@@ -51,7 +51,7 @@
               :aria-label="`رفتن به ${roundLabel(round.roundNumber, totalRounds)}`"
               :class="
                 cn(
-                  'shrink-0 rounded-full px-3 py-1 text-[11px] font-medium transition-colors whitespace-nowrap border',
+                  'shrink-0 rounded-full px-3 py-1 text-[9px] font-medium transition-colors whitespace-nowrap border',
                   activeRound === round.roundNumber
                     ? 'bg-primary text-white border-transparent'
                     : 'bg-background text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700',
@@ -78,11 +78,11 @@
                 <div
                   class="flex items-center justify-between gap-2 px-3 py-2 mb-3 rounded-2xl bg-background border border-gray-200 dark:border-gray-700"
                 >
-                  <span class="text-[12px] font-semibold">
+                  <span class="text-[10px] font-semibold">
                     {{ roundLabel(round.roundNumber, totalRounds) }}
                   </span>
                   <span
-                    class="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+                    class="text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
                   >
                     {{ bestOfShort(round.bestOf) }}
                   </span>

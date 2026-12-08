@@ -1,15 +1,15 @@
 <template>
   <div class="mt-4">
     <!-- Section Header -->
-    <div class="flex justify-between items-center gap-2 mb-2">
+    <div class="flex justify-between items-center gap-2 mb-4">
       <div class="flex items-center gap-2">
         <icon-users class="size-3.75 text-gray-500 dark:text-gray-300" />
-        <div class="text-[13px] text-gray-500 dark:text-gray-300">بازیکنان</div>
+        <div class="text-[11px] text-gray-500 dark:text-gray-300">بازیکنان</div>
       </div>
       <div>
         <Button
           v-if="playerRoster?.can?.managePlayers"
-          class="w-full text-[13px] dark:text-gray-300"
+          class="w-full text-[11px] dark:text-gray-300"
           size="sm"
           @click="openAddDrawer"
           aria-label="افزودن بازیکن"
@@ -22,7 +22,7 @@
     <!-- Age category & cutoff info bar -->
     <div
       v-if="rosterAgeCategory"
-      class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-card px-3 py-2 mb-3 text-[12px]"
+      class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-card px-3 py-2 mb-3 text-[10px]"
     >
       <span class="font-medium text-gray-700 dark:text-gray-200">
         رده سنی: {{ rosterAgeCategory.name }}
@@ -74,7 +74,7 @@
     >
       <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
         <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
-        <p class="text-gray-500 dark:text-gray-300 text-[14px]">
+        <p class="text-gray-500 dark:text-gray-300 text-[12px]">
           هیچ بازیکنی در این فصل ثبت نشده است
         </p>
       </CardContent>
@@ -115,7 +115,7 @@
                   </div>
                   <span
                     v-if="member.jerseyNumber != null"
-                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[11px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
+                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[9px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
                     dir="ltr"
                   >
                     {{ member.jerseyNumber }}
@@ -125,11 +125,11 @@
                   class="shrink w-full flex-1 flex justify-between items-center gap-4"
                 >
                   <div>
-                    <div class="text-[14px] font-semibold">
+                    <div class="text-[12px] font-semibold">
                       {{ member.user?.fullName ?? "—" }}
                     </div>
                     <div
-                      class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold"
+                      class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold"
                     >
                       پیراهن: {{ member.jerseyNumber ?? "—" }}
                     </div>
@@ -138,7 +138,7 @@
                 <div class="flex items-center gap-1 shrink-0">
                   <Button
                     v-if="member?.can?.edit"
-                    class="text-[12px]"
+                    class="text-[10px]"
                     size="sm"
                     variant="ghost"
                     aria-label="ویرایش بازیکن"
@@ -149,7 +149,7 @@
                   <AlertDialog v-if="member?.can?.delete">
                     <AlertDialogTrigger as-child>
                       <Button
-                        class="text-[12px]"
+                        class="text-[10px]"
                         size="sm"
                         variant="ghost"
                         aria-label="حذف بازیکن"
@@ -186,7 +186,7 @@
           class="mx-4 -mt-3.5 pt-4.5 pb-1 px-3.5 rounded-b-2xl border border-t-0 border-amber-200/80 bg-amber-50/95 dark:border-amber-800/60 dark:bg-amber-950/45 flex items-center gap-1.5"
         >
           <span class="size-1.5 rounded-full bg-amber-500 shrink-0" />
-          <span class="text-[10.5px] leading-tight text-amber-800 dark:text-amber-200 truncate">
+          <span class="text-[8.5px] leading-tight text-amber-800 dark:text-amber-200 truncate">
             {{ member.ageAdvisory.message }}
           </span>
         </div>
@@ -216,7 +216,7 @@
             v-if="hasSeasonCutoff"
             class="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 px-3 py-2"
           >
-            <span class="text-[13px] font-medium">
+            <span class="text-[11px] font-medium">
               فقط بازیکنان واجد شرایط سنی
             </span>
             <Switch
@@ -235,7 +235,7 @@
               dir="rtl"
               placeholder="نام یا شماره موبایل بازیکن را تایپ کنید..."
               aria-label="جستجوی بازیکن"
-              class="custom-input-focus text-[13px] pr-9 pl-9"
+              class="custom-input-focus text-[11px] pr-9 pl-9"
             />
             <div class="absolute left-2.5 flex items-center gap-1">
               <Spinner
@@ -265,7 +265,7 @@
                 class="flex flex-col items-center justify-center gap-2 py-12 text-center"
               >
                 <icon-search class="size-8 text-gray-400 dark:text-gray-500" />
-                <p class="text-[13.5px] text-gray-500 dark:text-gray-400">
+                <p class="text-[11.5px] text-gray-500 dark:text-gray-400">
                   برای پیدا کردن بازیکن، نام یا شماره موبایل را بنویسید
                 </p>
               </div>
@@ -293,7 +293,7 @@
                 class="flex flex-col items-center justify-center gap-2 py-12 text-center"
               >
                 <icon-users class="size-8 text-gray-400 dark:text-gray-500" />
-                <p class="text-[14px] text-gray-500 dark:text-gray-400">
+                <p class="text-[12px] text-gray-500 dark:text-gray-400">
                   بازیکنی یافت نشد
                 </p>
               </div>
@@ -335,19 +335,19 @@
                       />
                     </div>
                     <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-                      <span class="font-semibold text-[13.5px] truncate">
+                      <span class="font-semibold text-[11.5px] truncate">
                         {{ user.fullName }}
                       </span>
                       <span
                         v-if="user.phone"
-                        class="text-[12px] text-gray-500 dark:text-gray-400"
+                        class="text-[10px] text-gray-500 dark:text-gray-400"
                         dir="ltr"
                       >
                         {{ user.phone }}
                       </span>
                       <span
                         v-if="user.ageAdvisory"
-                        class="text-[11px] text-amber-700 dark:text-amber-300 truncate"
+                        class="text-[9px] text-amber-700 dark:text-amber-300 truncate"
                       >
                         {{ user.ageAdvisory.message }}
                       </span>
@@ -356,13 +356,13 @@
 
                   <span
                     v-if="isAlreadyInRoster(user.id)"
-                    class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[10.5px] font-medium shrink-0"
+                    class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[8.5px] font-medium shrink-0"
                   >
                     در ترکیب فعلی
                   </span>
                   <span
                     v-else
-                    class="text-[12px] font-medium text-primary shrink-0"
+                    class="text-[10px] font-medium text-primary shrink-0"
                   >
                     انتخاب
                   </span>
@@ -394,11 +394,11 @@
                   </div>
                   <div class="flex flex-col gap-0.5 min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-[14px] font-semibold truncate">
+                      <span class="text-[12px] font-semibold truncate">
                         {{ selectedUser.fullName }}
                       </span>
                       <span
-                        class="inline-flex items-center gap-0.5 rounded-full bg-primary text-white px-2 py-0.5 text-[10px] font-medium shrink-0"
+                        class="inline-flex items-center gap-0.5 rounded-full bg-primary text-white px-2 py-0.5 text-[8px] font-medium shrink-0"
                       >
                         <icon-check class="size-3" />
                         انتخاب شد
@@ -406,7 +406,7 @@
                     </div>
                     <span
                       v-if="selectedUser.phone"
-                      class="text-[12px] text-gray-600 dark:text-gray-300"
+                      class="text-[10px] text-gray-600 dark:text-gray-300"
                     >
                       {{ selectedUser.phone }}
                     </span>
@@ -416,7 +416,7 @@
                   type="button"
                   variant="outline"
                   size="sm"
-                  class="text-[12px] shrink-0"
+                  class="text-[10px] shrink-0"
                   @click="clearSelectedUser"
                 >
                   تغییر
@@ -426,7 +426,7 @@
               <!-- Soft age advisory for selected user -->
               <div
                 v-if="selectedUser.ageAdvisory"
-                class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+                class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
               >
                 {{ selectedUser.ageAdvisory.message }}
               </div>
@@ -440,7 +440,7 @@
                   type="number"
                   inputmode="numeric"
                   aria-label="شماره پیراهن"
-                  class="custom-input-focus text-[13px] text-gray-700 dark:text-gray-300"
+                  class="custom-input-focus text-[11px] text-gray-700 dark:text-gray-300"
                   placeholder="شماره پیراهن را وارد کنید"
                 />
               </div>
@@ -497,7 +497,7 @@
               />
             </div>
             <div>
-              <div class="text-[14px] font-semibold">
+              <div class="text-[12px] font-semibold">
                 {{ editingMember.user?.fullName }}
               </div>
             </div>
@@ -510,7 +510,7 @@
               type="number"
               inputmode="numeric"
               aria-label="شماره پیراهن"
-              class="custom-input-focus text-[14px]"
+              class="custom-input-focus text-[12px]"
             />
           </div>
         </div>

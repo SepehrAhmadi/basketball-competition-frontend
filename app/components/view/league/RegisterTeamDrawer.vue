@@ -13,7 +13,7 @@
         <div
           class="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 px-3 py-2"
         >
-          <span class="text-[13px] font-medium">فقط تیم‌های هم‌رده</span>
+          <span class="text-[11px] font-medium">فقط تیم‌های هم‌رده</span>
           <Switch
             v-model="sameAgeCategoryOnly"
             aria-label="فقط تیم‌های هم‌رده"
@@ -29,7 +29,7 @@
             dir="rtl"
             placeholder="جستجوی نام تیم..."
             aria-label="جستجوی نام تیم"
-            class="custom-input-focus text-[13px] pr-9 pl-9"
+            class="custom-input-focus text-[11px] pr-9 pl-9"
           />
           <div class="absolute left-2.5 flex items-center gap-1">
             <Spinner
@@ -74,12 +74,12 @@
           class="flex flex-col items-center justify-center gap-2 py-12 text-center"
         >
           <icon-users class="size-9 text-gray-400 dark:text-gray-500" />
-          <p class="text-[14px] text-gray-500 dark:text-gray-400">
+          <p class="text-[12px] text-gray-500 dark:text-gray-400">
             تیم واجد شرایطی یافت نشد
           </p>
           <p
             v-if="sameAgeCategoryOnly"
-            class="text-[12px] text-gray-400 dark:text-gray-500"
+            class="text-[10px] text-gray-400 dark:text-gray-500"
           >
             می‌توانید فیلتر «فقط تیم‌های هم‌رده» را خاموش کنید
           </p>
@@ -130,12 +130,12 @@
                 </div>
                 <div class="flex flex-col gap-0.5 min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-semibold text-[13.5px] truncate">
+                    <span class="font-semibold text-[11.5px] truncate">
                       {{ item.team?.name }}
                     </span>
                     <span
                       v-if="item.team?.ageCategory?.name"
-                      class="rounded-full px-2 py-0.5 text-[10px] font-medium shrink-0"
+                      class="rounded-full px-2 py-0.5 text-[8px] font-medium shrink-0"
                       :class="
                         item.matchesAgeCategory
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
@@ -146,7 +146,7 @@
                       {{ item.matchesAgeCategory ? "(هم‌رده)" : "" }}
                     </span>
                   </div>
-                  <span class="text-[12px] text-gray-500 dark:text-gray-400 truncate">
+                  <span class="text-[10px] text-gray-500 dark:text-gray-400 truncate">
                     {{ item.organization?.name }}
                     <template
                       v-if="
@@ -163,7 +163,7 @@
               <div class="shrink-0 flex items-center">
                 <span
                   v-if="item.alreadyRegistered"
-                  class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[10.5px] font-medium"
+                  class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[8.5px] font-medium"
                 >
                   ثبت شده
                 </span>

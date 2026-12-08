@@ -3,7 +3,7 @@
     <div class="flex justify-start items-center gap-2 mb-2">
       <div class="flex items-center gap-2">
         <icon-users class="size-3.75 text-gray-500 dark:text-gray-300" />
-        <div class="text-[13px] text-gray-500 dark:text-gray-300">
+        <div class="text-[11px] text-gray-500 dark:text-gray-300">
           عضویت‌های من در این سازمان
         </div>
       </div>
@@ -31,7 +31,7 @@
           <div
             v-for="(membership, index) in memberships"
             :key="`${membership.teamId}-${membership.seasonId}-${membership.role}-${index}`"
-            class="flex items-center gap-2 py-1.75 text-[13px]"
+            class="flex items-center gap-2 py-1.75 text-[11px]"
             :class="
               index !== memberships.length - 1
                 ? 'border-b border-gray-100 dark:border-gray-800'

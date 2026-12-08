@@ -3,10 +3,10 @@
     <DrawerContent class="h-screen max-h-screen mt-0 rounded-none" dir="rtl">
       <DrawerHeader class="flex flex-row items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800">
         <div class="flex flex-col gap-0.5 text-right min-w-0">
-          <DrawerTitle class="text-[14px] font-semibold truncate">
+          <DrawerTitle class="text-[12px] font-semibold truncate">
             {{ seriesTitle }}
           </DrawerTitle>
-          <DrawerDescription class="text-[12px]">
+          <DrawerDescription class="text-[10px]">
             بازی‌های ثبت‌شده در این سری
           </DrawerDescription>
         </div>
@@ -29,11 +29,11 @@
           <CardContent class="px-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-semibold text-gray-600 dark:text-gray-300">
+                <span class="text-[9px] font-semibold text-gray-600 dark:text-gray-300">
                   نتیجه سری
                 </span>
                 <span
-                  class="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-background text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
+                  class="text-[8px] font-semibold rounded-full px-2 py-0.5 bg-background text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
                 >
                   {{ bestOfShort(series.bestOf) }}
                 </span>
@@ -41,7 +41,7 @@
               <span
                 :class="
                   cn(
-                    'text-[10px] font-semibold rounded-full px-2 py-0.5',
+                    'text-[8px] font-semibold rounded-full px-2 py-0.5',
                     seriesStatusClass(series.status),
                   )
                 "
@@ -68,20 +68,20 @@
                     class="w-full h-full object-cover p-1"
                   />
                 </div>
-                <span class="text-[12px] font-semibold truncate max-w-full">
+                <span class="text-[10px] font-semibold truncate max-w-full">
                   {{ series.teamA?.team?.name ?? "تعیین نشده" }}
                 </span>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
                 <span
-                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[16px] font-bold"
+                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[14px] font-bold"
                 >
                   {{ series.winsA ?? 0 }}
                 </span>
-                <span class="text-gray-400 text-[12px]">-</span>
+                <span class="text-gray-400 text-[10px]">-</span>
                 <span
-                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[16px] font-bold"
+                  class="min-w-9 text-center px-2.5 py-1 rounded-lg bg-background border border-gray-200 dark:border-gray-700 text-[14px] font-bold"
                 >
                   {{ series.winsB ?? 0 }}
                 </span>
@@ -104,7 +104,7 @@
                     class="w-full h-full object-cover p-1"
                   />
                 </div>
-                <span class="text-[12px] font-semibold truncate max-w-full">
+                <span class="text-[10px] font-semibold truncate max-w-full">
                   {{ series.teamB?.team?.name ?? "تعیین نشده" }}
                 </span>
               </div>
@@ -114,7 +114,7 @@
 
         <div class="flex items-center gap-2 pt-1">
           <icon-cup class="size-3.75 text-gray-500 dark:text-gray-300" />
-          <span class="text-[12px] text-gray-500 dark:text-gray-300">
+          <span class="text-[10px] text-gray-500 dark:text-gray-300">
             بازی‌های این سری
           </span>
         </div>
@@ -140,7 +140,7 @@
         >
           <CardContent class="flex flex-col items-center justify-center gap-2 p-6">
             <icon-cup class="size-8 text-gray-500 dark:text-gray-300" />
-            <div class="text-[13px] text-gray-500 dark:text-gray-300 text-center">
+            <div class="text-[11px] text-gray-500 dark:text-gray-300 text-center">
               هنوز بازی‌ای برای این سری ثبت نشده است.
             </div>
           </CardContent>
@@ -160,12 +160,12 @@
           >
             <CardContent class="px-4 flex flex-col gap-3">
               <div
-                class="flex justify-between items-center gap-2 text-[12px] text-gray-600 dark:text-gray-300"
+                class="flex justify-between items-center gap-2 text-[10px] text-gray-600 dark:text-gray-300"
               >
                 <div class="flex justify-start items-center gap-1">
                   <span
                     v-if="game.bracketSeries?.gameNumberInSeries"
-                    class="w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                    class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
                   >
                     بازی {{ game.bracketSeries.gameNumberInSeries }}
                   </span>
@@ -173,7 +173,7 @@
                 <span
                   :class="
                     cn(
-                      'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                      'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
                       getStatusClass(game.status),
                     )
                   "
@@ -203,7 +203,7 @@
                   <span
                     :class="
                       cn(
-                        'text-[12px] font-semibold truncate max-w-full',
+                        'text-[10px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
                         game.winnerLeagueTeamId ===
                           game.homeTeam?.leagueTeamId && 'font-bold',
@@ -214,7 +214,7 @@
                   </span>
                   <span
                     v-if="game.homeTeam?.organization"
-                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                    class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
                   >
                     {{ game.homeTeam.organization.name }}
                   </span>
@@ -227,18 +227,18 @@
                     <span
                       :class="
                         cn(
-                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[14px] font-bold',
                           getScoreClass(game, 'home'),
                         )
                       "
                     >
                       {{ game.homeScore }}
                     </span>
-                    <span class="text-[12px] text-gray-400">-</span>
+                    <span class="text-[10px] text-gray-400">-</span>
                     <span
                       :class="
                         cn(
-                          'min-w-10 text-center rounded-lg px-2 py-1 text-[16px] font-bold',
+                          'min-w-10 text-center rounded-lg px-2 py-1 text-[14px] font-bold',
                           getScoreClass(game, 'away'),
                         )
                       "
@@ -248,12 +248,12 @@
                   </div>
                   <span
                     v-else
-                    class="text-[16px] font-bold leading-none text-gray-700 dark:text-gray-200"
+                    class="text-[14px] font-bold leading-none text-gray-700 dark:text-gray-200"
                   >
                     VS
                   </span>
                   <div
-                    class="flex flex-col items-center leading-tight text-[11px] text-gray-500 dark:text-gray-400"
+                    class="flex flex-col items-center leading-tight text-[9px] text-gray-500 dark:text-gray-400"
                   >
                     <span v-if="game.scheduledDate">
                       {{ game.scheduledDate }}
@@ -285,7 +285,7 @@
                   <span
                     :class="
                       cn(
-                        'text-[12px] font-semibold truncate max-w-full',
+                        'text-[10px] font-semibold truncate max-w-full',
                         game.status === 'CANCELED' && 'line-through',
                         game.winnerLeagueTeamId ===
                           game.awayTeam?.leagueTeamId && 'font-bold',
@@ -296,7 +296,7 @@
                   </span>
                   <span
                     v-if="game.awayTeam?.organization"
-                    class="text-[10px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+                    class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
                   >
                     {{ game.awayTeam.organization.name }}
                   </span>
