@@ -154,15 +154,41 @@
       </CardContent>
     </Card>
 
+    <!-- Ended season read-only notice -->
+    <Card
+      v-if="selectedSeason && hasSeasonAccess && isSelectedSeasonEnded"
+      class="w-full shadow-xs! rounded-4xl py-3 mt-4 border-amber-200 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30"
+    >
+      <CardContent class="px-4 py-0 flex items-center gap-2 text-[13px] text-amber-800 dark:text-amber-200">
+        <icon-date class="size-4 shrink-0" />
+        <span>این فصل به پایان رسیده است و فقط امکان مشاهده اعضا وجود دارد.</span>
+      </CardContent>
+    </Card>
+
+    <!-- No access to selected season -->
+    <Card
+      v-if="selectedSeason && !hasSeasonAccess"
+      class="w-full shadow-xs! rounded-4xl mt-4"
+    >
+      <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
+        <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
+        <p class="text-gray-500 dark:text-gray-300 text-[15px] text-center">
+          شما در این فصل در این تیم حضور نداشته‌اید
+        </p>
+      </CardContent>
+    </Card>
+
     <!-- Player Roster -->
     <view-profile-team-player-roster
       v-if="selectedSeason"
+      v-show="hasSeasonAccess"
       :season-id="selectedSeason"
     />
 
     <!-- Coach Roster -->
     <view-profile-team-coach-roster
       v-if="selectedSeason"
+      v-show="hasSeasonAccess"
       :season-id="selectedSeason"
     />
 
@@ -299,7 +325,12 @@ definePageMeta({
 
 import { useTeamStore } from "~/store/team";
 const teamStore = useTeamStore();
-const { teamDetail, loading: teamLoading } = storeToRefs(teamStore);
+const {
+  teamDetail,
+  loading: teamLoading,
+  playerRoster,
+  coachRoster,
+} = storeToRefs(teamStore);
 const isTeamDetailLoading = computed(
   () => teamLoading.value && !teamDetail.value,
 );
@@ -315,6 +346,33 @@ const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
 
 const selectedSeason = ref<number | null>(null);
+
+const matchingRostersForSeason = computed(() => {
+  if (selectedSeason.value == null) return [];
+  const targetId = Number(selectedSeason.value);
+  return [playerRoster.value, coachRoster.value].filter(
+    (r: any) => r && !Array.isArray(r) && Number(r?.season?.id) === targetId,
+  );
+});
+
+const hasSeasonAccess = computed(() => {
+  if (selectedSeason.value == null) return true;
+  return !matchingRostersForSeason.value.some(
+    (r: any) => r.hasAccess === false,
+  );
+});
+
+const isSelectedSeasonEnded = computed(() => {
+  if (selectedSeason.value == null || !hasSeasonAccess.value) return false;
+  return matchingRostersForSeason.value.some(
+    (r: any) => r.season?.isEditable === false,
+  );
+});
+
+watch(selectedSeason, () => {
+  playerRoster.value = [];
+  coachRoster.value = [];
+});
 
 const teamOrganizationName = computed(() => {
   const detail: any = teamDetail.value;
