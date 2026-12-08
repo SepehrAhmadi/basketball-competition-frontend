@@ -321,6 +321,34 @@
           </div>
 
           <div class="flex flex-col gap-1">
+            <CustomLabel label="رده سنی" />
+            <Select v-model="teamAgeCategoryId" dir="rtl">
+              <SelectTrigger
+                id="team-age-category"
+                class="w-full custom-input-focus px-2 shadow-xs"
+                aria-label="انتخاب رده سنی"
+              >
+                <SelectValue placeholder="بدون رده سنی" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectGroup>
+                  <SelectItem :value="NO_AGE_CATEGORY" class="px-3">
+                    بدون رده سنی
+                  </SelectItem>
+                  <SelectItem
+                    v-for="cat in ageCategories"
+                    :key="cat.value"
+                    :value="String(cat.value)"
+                    class="px-3"
+                  >
+                    {{ cat.label }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex flex-col gap-1">
             <CustomLabel label="سال تأسیس" />
             <date-picker
               v-model="teamFoundedDate"
@@ -370,6 +398,10 @@ const isOrgDetailLoading = computed(
 
 import { useTeamStore } from "~/store/team";
 const teamStore = useTeamStore();
+
+import { useBaseStore } from "~/store/base";
+const baseStore = useBaseStore();
+const { ageCategories } = storeToRefs(baseStore);
 
 import { useHandlerStore } from "~/store/handler";
 const handlerStore = useHandlerStore();
@@ -482,12 +514,17 @@ watch(organizationDetail, (newValue) => {
 
 onMounted(() => {
   organizationStore.getOrganizationById(organizationId.value);
+  if (!ageCategories.value?.length) {
+    baseStore.getAgeCategories();
+  }
 });
 
 // ─── Team creation ────────────────────────────────────────────────────
 
+const NO_AGE_CATEGORY = "NONE";
 const teamDrawerOpen = ref(false);
 const teamName = ref("");
+const teamAgeCategoryId = ref<string>(NO_AGE_CATEGORY);
 const teamFoundedDate = ref("");
 const teamFileInputRef = ref<HTMLInputElement | null>(null);
 const teamLogo = ref<File | null>(null);
@@ -502,6 +539,7 @@ const openTeamDrawer = () => {
 
 const resetTeamForm = () => {
   teamName.value = "";
+  teamAgeCategoryId.value = NO_AGE_CATEGORY;
   teamFoundedDate.value = "";
   teamLogo.value = null;
   teamLogoPreview.value = defaultAvatar;
@@ -535,6 +573,9 @@ const buildTeamFormData = () => {
   const formData = new FormData();
   formData.append("name", teamName.value);
   formData.append("organizationId", organizationId.value);
+  if (teamAgeCategoryId.value && teamAgeCategoryId.value !== NO_AGE_CATEGORY) {
+    formData.append("ageCategoryId", teamAgeCategoryId.value);
+  }
   if (teamFoundedDate.value) {
     formData.append("foundedDate", teamFoundedDate.value);
   }

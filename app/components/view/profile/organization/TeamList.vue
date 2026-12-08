@@ -70,6 +70,13 @@
                                     {{ team.name }}
                                 </div>
                                 <div
+                                    v-if="team.ageCategory?.name"
+                                    class="inline-flex items-center mt-0.5 rounded-full bg-primary/10 text-primary dark:text-gray-200 px-2 py-0.5 text-[11px] font-medium"
+                                >
+                                    رده سنی: {{ team.ageCategory.name }}
+                                </div>
+                                <div
+                                    v-else-if="team.description"
                                     class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
                                 >
                                     {{ team.description }}

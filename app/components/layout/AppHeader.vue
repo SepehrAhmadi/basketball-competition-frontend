@@ -51,36 +51,25 @@ onMounted(() => {
 
 <template>
   <header
-    class="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b px-4 transition-colors duration-500 sm:px-6"
+    class="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b px-4 transition-all duration-300 sm:px-6"
     :class="
       props.scrolled
-        ? 'border-white/20 bg-white/10 text-foreground shadow-2xl backdrop-blur-xl'
-        : 'border-transparent text-primary-foreground'
+        ? 'border-border/60 bg-background/80 text-foreground backdrop-blur-md shadow-[0_1px_12px_-4px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_14px_-4px_rgba(0,0,0,0.4)]'
+        : 'border-transparent bg-transparent text-foreground'
     "
   >
-    <!-- gradient layer: fades out when scrolled so the glass shows -->
-    <span
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--primary)_0,color-mix(in_oklab,var(--primary),black_25%)_120px)] transition-opacity duration-300"
-      :class="props.scrolled ? 'opacity-0' : 'opacity-100'"
-    />
     <img
-      :src="props.scrolled && theme === 'light' ? logoLight : logoDark"
+      :src="theme === 'dark' ? logoDark : logoLight"
       alt="Logo"
-      class="h-9 w-auto object-contain sm:h-10"
+      class="h-8.5 w-auto object-contain sm:h-9"
     />
 
-    <div class="flex items-center gap-2 sm:gap-3">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        class="cursor-pointer hover:bg-white/15 text-white"
-        :class="
-          props.scrolled && theme === 'light'
-            ? 'text-foreground hover:text-gray-700'
-            : 'text-white hover:text-gray-100 overflow-hidden rounded-full'
-        "
+        class="cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
         aria-label="Toggle theme"
         :aria-pressed="theme === 'dark'"
         @click="toggleTheme"
@@ -97,13 +86,8 @@ onMounted(() => {
             type="button"
             variant="ghost"
             size="icon-sm"
-            class="cursor-pointer hover:bg-white/15 overflow-hidden rounded-full text-white"
+            class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
             aria-label="User menu"
-            :class="
-              props.scrolled && theme === 'light'
-                ? 'text-foreground hover:text-gray-700'
-                : 'text-white hover:text-gray-100 overflow-hidden rounded-full'
-            "
           >
             <icon-user class="size-5" aria-hidden="true" />
           </Button>

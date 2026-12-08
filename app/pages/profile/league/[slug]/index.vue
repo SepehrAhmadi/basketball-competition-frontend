@@ -13,9 +13,8 @@
       />
     </div>
 
-    <ScrollAdaptive
+    <div
       v-else-if="myEditions.length > 0"
-      v-slot="{ scrolled }"
       class="flex items-center gap-2 mb-3 overflow-x-auto pb-1"
     >
       <button
@@ -28,19 +27,15 @@
           cn(
             'shrink-0 rounded-full px-3.5 py-1.5 text-[12px] transition-colors whitespace-nowrap',
             isEditionSelected(item.edition.id)
-              ? scrolled
-                ? 'bg-primary text-white font-semibold'
-                : 'bg-white text-gray-900 font-semibold shadow-xs'
-              : scrolled
-                ? 'bg-card border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                : 'bg-white/20 text-white hover:bg-white/30',
+              ? 'bg-primary text-white font-semibold shadow-xs'
+              : 'bg-card border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800',
           )
         "
         @click="selectEdition(item.edition.id)"
       >
         {{ item.edition.season?.name ?? "—" }}
       </button>
-    </ScrollAdaptive>
+    </div>
 
     <Card
       v-if="!myEditionsLoading && selectedEditionId === null"

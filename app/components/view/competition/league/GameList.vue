@@ -30,7 +30,7 @@
           فیلتر
           <span
             v-if="filtersActive"
-            class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-primary"
+            class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-sport-accent ring-2 ring-background"
           />
         </Button>
       </div>
@@ -97,11 +97,16 @@
                   <span
                     :class="
                       cn(
-                        'w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
+                        'inline-flex items-center gap-1 w-fit shrink-0 text-[9px] font-semibold rounded-full px-2 py-0.5',
                         getStatusClass(game.status),
                       )
                     "
                   >
+                    <span
+                      v-if="game.status === 'LIVE'"
+                      class="size-1.5 rounded-full bg-sport-accent animate-pulse"
+                      aria-hidden="true"
+                    />
                     {{ getStatusLabel(game.status) }}
                   </span>
                 </div>
@@ -429,7 +434,7 @@ const getStatusLabel = (status: string): string => {
 const getStatusClass = (status: string): string => {
   switch (status) {
     case "LIVE":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
+      return "bg-sport-accent/12 text-sport-accent ring-1 ring-inset ring-sport-accent/25 dark:bg-sport-accent/20 dark:text-orange-300 dark:ring-sport-accent/35";
     case "FINISHED":
       return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400";
     case "CANCELED":

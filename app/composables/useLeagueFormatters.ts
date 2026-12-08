@@ -55,7 +55,7 @@ export function useLeagueFormatters() {
   const getLeagueStatusClass = (status: string | null | undefined): string => {
     switch (status) {
       case "REGISTRATION":
-        return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
+        return "bg-sport-accent/12 text-sport-accent ring-1 ring-inset ring-sport-accent/25 dark:bg-sport-accent/20 dark:text-orange-300 dark:ring-sport-accent/35";
       case "ACTIVE":
         return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400";
       case "FINISHED":

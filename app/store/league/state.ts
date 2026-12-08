@@ -23,6 +23,7 @@ export function useLeagueState() {
   const mySeriesList = ref<any[]>([]);
   const mySeriesListMeta = ref<any>(null);
   const mySeriesLoading = ref<boolean>(false);
+  const mySeriesLoadingMore = ref<boolean>(false);
 
   const myEditions = ref<any[]>([]);
   const myEditionsMeta = ref<any>(null);
@@ -49,6 +50,8 @@ export function useLeagueState() {
 
   const eligibleTeams = ref<any[]>([]);
   const eligibleTeamsMeta = ref<any>(null);
+  const eligibleTeamsLoading = ref<boolean>(false);
+  const eligibleTeamsLoadingMore = ref<boolean>(false);
 
   const memberCandidates = ref<any[]>([]);
   const memberCandidatesMeta = ref<any>(null);
@@ -69,6 +72,7 @@ export function useLeagueState() {
     mySeriesList,
     mySeriesListMeta,
     mySeriesLoading,
+    mySeriesLoadingMore,
     myEditions,
     myEditionsMeta,
     myEditionsLoading,
@@ -86,6 +90,8 @@ export function useLeagueState() {
     leagueMembersCan,
     eligibleTeams,
     eligibleTeamsMeta,
+    eligibleTeamsLoading,
+    eligibleTeamsLoadingMore,
     memberCandidates,
     memberCandidatesMeta,
   };

@@ -71,6 +71,12 @@
                   سازمان : {{ teamOrganizationName }}
                 </div>
                 <div
+                  v-if="teamDetail?.ageCategory?.name"
+                  class="text-[14px] text-gray-600 dark:text-gray-300"
+                >
+                  رده سنی : {{ teamDetail.ageCategory.name }}
+                </div>
+                <div
                   v-if="teamDetail?.description"
                   class="text-[14px] text-gray-600 dark:text-gray-300 line-clamp-1"
                 >
@@ -154,17 +160,61 @@
       </CardContent>
     </Card>
 
-    <!-- Player Roster -->
-    <view-profile-team-player-roster
-      v-if="selectedSeason"
-      :season-id="selectedSeason"
-    />
+    <!-- Ended season read-only notice -->
+    <Card
+      v-if="selectedSeason && hasSeasonAccess && isSelectedSeasonEnded"
+      class="w-full shadow-xs! rounded-4xl py-3 mt-4 border-amber-200 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30"
+    >
+      <CardContent class="px-4 py-0 flex items-center gap-2 text-[13px] text-amber-800 dark:text-amber-200">
+        <icon-date class="size-4 shrink-0" />
+        <span>این فصل به پایان رسیده است و فقط امکان مشاهده اعضا وجود دارد.</span>
+      </CardContent>
+    </Card>
 
-    <!-- Coach Roster -->
-    <view-profile-team-coach-roster
-      v-if="selectedSeason"
-      :season-id="selectedSeason"
-    />
+    <!-- No access to selected season -->
+    <Card
+      v-if="selectedSeason && !hasSeasonAccess"
+      class="w-full shadow-xs! rounded-4xl mt-4"
+    >
+      <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
+        <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
+        <p class="text-gray-500 dark:text-gray-300 text-[15px] text-center">
+          شما در این فصل در این تیم حضور نداشته‌اید
+        </p>
+      </CardContent>
+    </Card>
+
+    <!-- Roster Tabs -->
+    <div v-if="selectedSeason" v-show="hasSeasonAccess" class="mt-4">
+      <Tabs v-model="activeRosterTab" dir="rtl" class="w-full">
+        <TabsList
+          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+        >
+          <TabsTrigger
+            value="coaches"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-users class="size-4" />
+            مربیان
+          </TabsTrigger>
+          <TabsTrigger
+            value="players"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-user class="size-4" />
+            بازیکنان
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="coaches" class="mt-3">
+          <view-profile-team-coach-roster :season-id="selectedSeason" />
+        </TabsContent>
+
+        <TabsContent value="players" class="mt-3">
+          <view-profile-team-player-roster :season-id="selectedSeason" />
+        </TabsContent>
+      </Tabs>
+    </div>
 
     <!-- No selected season -->
     <div v-if="!selectedSeason" class="mt-8">
@@ -256,6 +306,34 @@
           </div>
 
           <div class="flex flex-col gap-1">
+            <CustomLabel label="رده سنی" />
+            <Select v-model="ageCategoryId" dir="rtl">
+              <SelectTrigger
+                id="edit-team-age-category"
+                class="w-full custom-input-focus px-2 shadow-xs"
+                aria-label="انتخاب رده سنی"
+              >
+                <SelectValue placeholder="بدون رده سنی" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectGroup>
+                  <SelectItem :value="NO_AGE_CATEGORY" class="px-3">
+                    بدون رده سنی
+                  </SelectItem>
+                  <SelectItem
+                    v-for="cat in ageCategories"
+                    :key="cat.value"
+                    :value="String(cat.value)"
+                    class="px-3"
+                  >
+                    {{ cat.label }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex flex-col gap-1">
             <CustomLabel label="سال تأسیس" />
             <date-picker
               v-model="foundedDate"
@@ -281,6 +359,7 @@
 <script setup lang="ts">
 import defaultAvatar from "../../../../assets/img/icon/team.png";
 import teamAvatar from "../../../../assets/img/icon/team.png";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -299,7 +378,12 @@ definePageMeta({
 
 import { useTeamStore } from "~/store/team";
 const teamStore = useTeamStore();
-const { teamDetail, loading: teamLoading } = storeToRefs(teamStore);
+const {
+  teamDetail,
+  loading: teamLoading,
+  playerRoster,
+  coachRoster,
+} = storeToRefs(teamStore);
 const isTeamDetailLoading = computed(
   () => teamLoading.value && !teamDetail.value,
 );
@@ -309,12 +393,40 @@ const handlerStore = useHandlerStore();
 
 import { useBaseStore } from "~/store/base";
 const baseStore = useBaseStore();
-const { seasons } = storeToRefs(baseStore);
+const { seasons, ageCategories } = storeToRefs(baseStore);
 
 const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
 
 const selectedSeason = ref<number | null>(null);
+const activeRosterTab = ref<"coaches" | "players">("coaches");
+
+const matchingRostersForSeason = computed(() => {
+  if (selectedSeason.value == null) return [];
+  const targetId = Number(selectedSeason.value);
+  return [playerRoster.value, coachRoster.value].filter(
+    (r: any) => r && !Array.isArray(r) && Number(r?.season?.id) === targetId,
+  );
+});
+
+const hasSeasonAccess = computed(() => {
+  if (selectedSeason.value == null) return true;
+  return !matchingRostersForSeason.value.some(
+    (r: any) => r.hasAccess === false,
+  );
+});
+
+const isSelectedSeasonEnded = computed(() => {
+  if (selectedSeason.value == null || !hasSeasonAccess.value) return false;
+  return matchingRostersForSeason.value.some(
+    (r: any) => r.season?.isEditable === false,
+  );
+});
+
+watch(selectedSeason, () => {
+  playerRoster.value = null;
+  coachRoster.value = null;
+});
 
 const teamOrganizationName = computed(() => {
   const detail: any = teamDetail.value;
@@ -325,8 +437,10 @@ const teamOrganizationName = computed(() => {
 
 // ─── Edit drawer state ────────────────────────────────────────────────
 
+const NO_AGE_CATEGORY = "NONE";
 const open = ref(false);
 const teamName = ref("");
+const ageCategoryId = ref<string>(NO_AGE_CATEGORY);
 const foundedDate = ref("");
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const logo = ref<File | null>(null);
@@ -337,12 +451,19 @@ const organizationId = ref(null);
 
 const fillForm = (team: {
   name?: string;
+  ageCategoryId?: number | null;
+  ageCategory?: { id: number; name: string } | null;
   foundedDate?: string;
   founded_date?: string;
   logoUrl?: string;
   logo?: string;
 }) => {
   teamName.value = team.name ?? "";
+  ageCategoryId.value = team.ageCategory?.id
+    ? String(team.ageCategory.id)
+    : team.ageCategoryId
+      ? String(team.ageCategoryId)
+      : NO_AGE_CATEGORY;
   foundedDate.value = team.foundedDate ?? team.founded_date ?? "";
   logo.value = null;
   logoPreview.value = team.logoUrl ?? team.logo ?? defaultAvatar;
@@ -354,6 +475,7 @@ const fillForm = (team: {
 
 const resetForm = () => {
   teamName.value = "";
+  ageCategoryId.value = NO_AGE_CATEGORY;
   foundedDate.value = "";
   logo.value = null;
   logoPreview.value = defaultAvatar;
@@ -399,6 +521,10 @@ const removeLogo = () => {
 const buildFormData = () => {
   const formData = new FormData();
   formData.append("name", teamName.value);
+  formData.append(
+    "ageCategoryId",
+    ageCategoryId.value === NO_AGE_CATEGORY ? "" : ageCategoryId.value,
+  );
   if (foundedDate.value) {
     formData.append("foundedDate", foundedDate.value);
   }
@@ -437,6 +563,9 @@ watch(teamDetail, (newValue) => {
 
 onMounted(() => {
   baseStore.getSeasons();
+  if (!ageCategories.value?.length) {
+    baseStore.getAgeCategories();
+  }
   teamStore.getTeamById(teamId.value);
 });
 </script>

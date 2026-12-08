@@ -61,165 +61,143 @@
         </div>
 
         <!-- Series cards -->
-        <Card
-          v-for="item in mySeriesList"
-          :key="item.series.id"
-          class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+        <InfiniteScroll
+          :has-more="hasMore"
+          :loading="mySeriesLoadingMore"
+          @load-more="loadMore"
         >
-          <CardContent class="px-3">
-            <div class="w-full flex justify-start items-center gap-3">
-              <div
-                class="w-15 h-15 bg-primary rounded-full border border-gray-200 dark:border-gray-700 flex justify-center items-center shrink-0 overflow-hidden"
-              >
-                <img
-                  v-if="item.series?.logoUrl"
-                  :src="item.series.logoUrl"
-                  :alt="item.series?.name ?? 'لوگوی لیگ'"
-                  class="w-full h-full object-cover"
-                />
-                <icon-cup v-else class="size-7 text-white" />
-              </div>
+          <Card
+            v-for="item in mySeriesList"
+            :key="item.series.id"
+            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+          >
+            <CardContent class="px-3">
+              <div class="w-full flex justify-start items-center gap-3">
+                <div
+                  class="w-15 h-15 bg-primary rounded-full border border-gray-200 dark:border-gray-700 flex justify-center items-center shrink-0 overflow-hidden"
+                >
+                  <img
+                    v-if="item.series?.logoUrl"
+                    :src="item.series.logoUrl"
+                    :alt="item.series?.name ?? 'لوگوی لیگ'"
+                    class="w-full h-full object-cover"
+                  />
+                  <icon-cup v-else class="size-7 text-white" />
+                </div>
 
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div class="text-[14px] font-semibold truncate">
-                    {{ item.series?.name ?? "—" }}
+                <div class="flex-1 min-w-0 flex flex-col gap-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="text-[14px] font-semibold truncate">
+                      {{ item.series?.name ?? "—" }}
+                    </div>
+                    <span
+                      v-if="item.latestMyEdition?.status"
+                      :class="
+                        cn(
+                          'w-fit shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5',
+                          getLeagueStatusClass(item.latestMyEdition.status),
+                        )
+                      "
+                    >
+                      {{ getLeagueStatusLabel(item.latestMyEdition.status) }}
+                    </span>
                   </div>
-                  <span
-                    v-if="item.latestMyEdition?.status"
-                    :class="
-                      cn(
-                        'w-fit shrink-0 text-[10px] font-semibold rounded-full px-2 py-0.5',
-                        getLeagueStatusClass(item.latestMyEdition.status),
-                      )
-                    "
+
+                  <div
+                    class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-300"
                   >
-                    {{ getLeagueStatusLabel(item.latestMyEdition.status) }}
-                  </span>
+                    <span v-if="item.latestMyEdition?.season?.name">
+                      {{ item.latestMyEdition.season.name }}
+                    </span>
+                    <span
+                      v-if="
+                        item.latestMyEdition?.season?.name &&
+                        item.series?.ageCategory?.name
+                      "
+                    >
+                      |
+                    </span>
+                    <span v-if="item.series?.ageCategory?.name">
+                      {{ item.series.ageCategory.name }}
+                    </span>
+                    <template v-if="(item.myEditionsCount ?? 0) > 1">
+                      <span>|</span>
+                      <span>{{ item.myEditionsCount }} دوره</span>
+                    </template>
+                  </div>
+
+                  <div
+                    v-if="(item.myRoles ?? []).length > 0"
+                    class="flex flex-wrap items-center gap-1 mt-0.5"
+                  >
+                    <span
+                      v-for="role in item.myRoles"
+                      :key="role"
+                      class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
+                    >
+                      {{ getLeagueRoleLabel(role) }}
+                    </span>
+                  </div>
                 </div>
 
-                <div
-                  class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-300"
+                <NuxtLink
+                  :to="`/profile/league/${item.series.id}`"
+                  class="flex items-center gap-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
+                  :aria-label="`مشاهده ${item.series?.name ?? 'لیگ'}`"
                 >
-                  <span v-if="item.latestMyEdition?.season?.name">
-                    {{ item.latestMyEdition.season.name }}
-                  </span>
-                  <span
-                    v-if="
-                      item.latestMyEdition?.season?.name &&
-                      item.series?.ageCategory?.name
-                    "
-                  >
-                    |
-                  </span>
-                  <span v-if="item.series?.ageCategory?.name">
-                    {{ item.series.ageCategory.name }}
-                  </span>
-                  <template v-if="(item.myEditionsCount ?? 0) > 1">
-                    <span>|</span>
-                    <span>{{ item.myEditionsCount }} دوره</span>
-                  </template>
-                </div>
-
-                <div
-                  v-if="(item.myRoles ?? []).length > 0"
-                  class="flex flex-wrap items-center gap-1 mt-0.5"
-                >
-                  <span
-                    v-for="role in item.myRoles"
-                    :key="role"
-                    class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300"
-                  >
-                    {{ getLeagueRoleLabel(role) }}
-                  </span>
-                </div>
+                  <div>مشاهده</div>
+                  <icon-arrow-left class="size-4" />
+                </NuxtLink>
               </div>
-
-              <NuxtLink
-                :to="`/profile/league/${item.series.id}`"
-                class="flex items-center gap-1 text-[13px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
-                :aria-label="`مشاهده ${item.series?.name ?? 'لیگ'}`"
-              >
-                <div>مشاهده</div>
-                <icon-arrow-left class="size-4" />
-              </NuxtLink>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </InfiniteScroll>
       </template>
     </template>
-
-    <Pagination
-      v-if="!mySeriesLoading && pageCount > 1"
-      v-model:page="page"
-      :items-per-page="pageSize"
-      :total="mySeriesListMeta?.total ?? 0"
-      :sibling-count="1"
-      show-edges
-      class="mt-4"
-      aria-label="صفحه‌بندی لیگ‌ها"
-    >
-      <PaginationContent>
-        <PaginationPrevious aria-label="صفحه قبلی" />
-        <PaginationItem
-          v-for="pageNumber in pageCount"
-          :key="pageNumber"
-          :value="pageNumber"
-          :is-active="pageNumber === page"
-          :aria-label="`صفحه ${pageNumber}`"
-          class="w-7! h-7! p-1! text-[14px]!"
-        >
-          {{ pageNumber }}
-        </PaginationItem>
-        <PaginationNext aria-label="صفحه بعدی" />
-      </PaginationContent>
-    </Pagination>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Skeleton } from "~/components/ui/skeleton";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "~/components/ui/pagination";
 import { cn } from "~/lib/utils";
 import { useLeagueStore } from "~/store/league";
 
 const leagueStore = useLeagueStore();
-const { mySeriesList, mySeriesListMeta, mySeriesLoading } =
-  storeToRefs(leagueStore);
+const {
+  mySeriesList,
+  mySeriesListMeta,
+  mySeriesLoading,
+  mySeriesLoadingMore,
+} = storeToRefs(leagueStore);
 
 const { getLeagueStatusLabel, getLeagueStatusClass, getLeagueRoleLabel } =
   useLeagueFormatters();
 
 const page = ref(1);
-const pageSize = 3;
-const pageCount = computed(() =>
-  Math.ceil((mySeriesListMeta.value?.total ?? 0) / pageSize),
+const pageSize = 10;
+const hasMore = computed(
+  () => mySeriesList.value.length < (mySeriesListMeta.value?.total ?? 0),
 );
 
-const loadMySeries = () => {
-  return leagueStore.getMySeries({
-    page: page.value,
-    pageSize,
-  });
+const loadMySeries = (append = false) => {
+  return leagueStore.getMySeries(
+    {
+      page: page.value,
+      pageSize,
+    },
+    append,
+  );
 };
 
-watch(page, () => {
-  loadMySeries();
-});
-
-watch(pageCount, (newPageCount) => {
-  if (newPageCount > 0 && page.value > newPageCount) {
-    page.value = newPageCount;
-  }
-});
+const loadMore = () => {
+  if (mySeriesLoading.value || mySeriesLoadingMore.value || !hasMore.value)
+    return;
+  page.value += 1;
+  loadMySeries(true);
+};
 
 onMounted(() => {
-  loadMySeries();
+  page.value = 1;
+  loadMySeries(false);
 });
 </script>

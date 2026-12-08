@@ -169,15 +169,36 @@ export function useLeagueActions(state: StateType) {
 
   // ─── Profile: My series & My editions ──────────────────────────────────
 
-  const getMySeries = (query: { page?: number; pageSize?: number } = {}) => {
+  const getMySeries = (
+    query: { page?: number; pageSize?: number } = {},
+    append = false,
+  ) => {
     const axios = useApi();
-    state.mySeriesLoading.value = true;
+    if (append) {
+      state.mySeriesLoadingMore.value = true;
+    } else {
+      state.mySeriesLoading.value = true;
+    }
 
     return axios
       .get("/league-series/me", { params: cleanParams(query) })
       .then((res) => {
         const data = res.data.data;
-        state.mySeriesList.value = data?.items ?? [];
+        const items = data?.items ?? [];
+        if (append) {
+          const existingIds = new Set(
+            state.mySeriesList.value.map((item: any) =>
+              Number(item.series?.id),
+            ),
+          );
+          items.forEach((item: any) => {
+            if (!existingIds.has(Number(item.series?.id))) {
+              state.mySeriesList.value.push(item);
+            }
+          });
+        } else {
+          state.mySeriesList.value = items;
+        }
         setListMeta(state.mySeriesListMeta, state.mySeriesList, data, query);
         return data;
       })
@@ -187,7 +208,11 @@ export function useLeagueActions(state: StateType) {
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.mySeriesLoading.value = false;
+        if (append) {
+          state.mySeriesLoadingMore.value = false;
+        } else {
+          state.mySeriesLoading.value = false;
+        }
       });
   };
 
@@ -371,6 +396,8 @@ export function useLeagueActions(state: StateType) {
       });
   };
 
+  let eligibleTeamsRequestId = 0;
+
   const getEligibleTeams = (
     editionId: number | string,
     query: {
@@ -378,28 +405,53 @@ export function useLeagueActions(state: StateType) {
       pageSize?: number;
       search?: string;
       organizationId?: number | string;
+      sameAgeCategoryOnly?: "true" | "false";
     } = {},
+    append = false,
   ) => {
     const axios = useApi();
-    state.loading.value = true;
+    const requestId = append ? eligibleTeamsRequestId : ++eligibleTeamsRequestId;
+    if (append) {
+      state.eligibleTeamsLoadingMore.value = true;
+    } else {
+      state.eligibleTeamsLoading.value = true;
+    }
 
     return axios
       .get(`/league-editions/${editionId}/eligible-teams`, {
         params: cleanParams(query),
       })
       .then((res) => {
+        if (requestId !== eligibleTeamsRequestId) return res.data.data;
         const data = res.data.data;
-        state.eligibleTeams.value = data?.items ?? data ?? [];
+        const items = data?.items ?? data ?? [];
+        if (append) {
+          const existingIds = new Set(
+            state.eligibleTeams.value.map((item: any) => Number(item.team?.id)),
+          );
+          items.forEach((item: any) => {
+            if (!existingIds.has(Number(item.team?.id))) {
+              state.eligibleTeams.value.push(item);
+            }
+          });
+        } else {
+          state.eligibleTeams.value = items;
+        }
         setListMeta(state.eligibleTeamsMeta, state.eligibleTeams, data, query);
         return data;
       })
       .catch((err) => {
+        if (requestId !== eligibleTeamsRequestId) return;
         console.log(err);
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.loading.value = false;
+        if (append) {
+          state.eligibleTeamsLoadingMore.value = false;
+        } else if (requestId === eligibleTeamsRequestId) {
+          state.eligibleTeamsLoading.value = false;
+        }
       });
   };
 

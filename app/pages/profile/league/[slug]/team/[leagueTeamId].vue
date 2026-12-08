@@ -100,128 +100,153 @@
     </Card>
 
     <!-- Rosters -->
-    <div v-for="section in sections" :key="section.role" class="mt-4">
-      <div class="flex items-center gap-2 mb-2">
-        <icon-users class="size-3.75 text-gray-500 dark:text-gray-300" />
-        <div class="text-[13px] text-gray-500 dark:text-gray-300">
-          {{ section.title }}
-        </div>
-      </div>
+    <Tabs v-model="activeTab" dir="rtl" class="mt-4 w-full">
+      <TabsList
+        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+      >
+        <TabsTrigger
+          value="COACH"
+          class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+        >
+          <icon-users class="size-4" />
+          مربیان
+        </TabsTrigger>
+        <TabsTrigger
+          value="PLAYER"
+          class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+        >
+          <icon-user class="size-4" />
+          بازیکنان
+        </TabsTrigger>
+      </TabsList>
 
-      <template v-if="isRosterLoading">
-        <Card
-          v-for="n in 3"
-          :key="`${section.role}-skeleton-${n}`"
-          class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
-          aria-hidden="true"
-        >
-          <CardContent class="px-3">
-            <div class="flex items-center gap-2">
-              <Skeleton class="w-15 h-15 rounded-full shrink-0" />
-              <div class="flex-1 flex flex-col gap-1">
-                <Skeleton class="h-5.25 w-28 rounded-md" />
-                <Skeleton class="h-4.5 w-24 rounded-md" />
+      <TabsContent
+        v-for="section in sections"
+        :key="section.role"
+        :value="section.role"
+        class="mt-3"
+      >
+        <template v-if="section.loading">
+          <Card
+            v-for="n in 3"
+            :key="`${section.role}-skeleton-${n}`"
+            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+            aria-hidden="true"
+          >
+            <CardContent class="px-3">
+              <div class="flex items-center gap-2">
+                <Skeleton class="w-15 h-15 rounded-full shrink-0" />
+                <div class="flex-1 flex flex-col gap-1">
+                  <Skeleton class="h-5.25 w-28 rounded-md" />
+                  <Skeleton class="h-4.5 w-24 rounded-md" />
+                </div>
+                <Skeleton class="size-8 rounded-full shrink-0" />
               </div>
-              <Skeleton class="size-8 rounded-full shrink-0" />
-            </div>
-          </CardContent>
-        </Card>
-      </template>
-      <template v-else>
+            </CardContent>
+          </Card>
+        </template>
         <Card
-          v-if="section.items.length === 0"
-          class="w-full shadow-xs! rounded-4xl py-6"
+          v-else-if="section.items.length === 0"
+          class="w-full shadow-xs! rounded-4xl"
         >
-          <CardContent class="flex justify-center">
+          <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
+            <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
             <p class="text-gray-500 dark:text-gray-300 text-[14px]">
-              {{ rosterError ? "دسترسی به این بخش ندارید" : section.empty }}
+              {{ section.error ? "دسترسی به این بخش ندارید" : section.empty }}
             </p>
           </CardContent>
         </Card>
-        <Card
-          v-for="person in section.items"
-          :key="person.teamSeasonMemberId"
-          :class="
-            cn(
-              'w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2 transition',
-              person.selected && 'border-gray-300',
-            )
-          "
+        <InfiniteScroll
+          v-else
+          :has-more="section.hasMore"
+          :loading="section.loadingMore"
+          @load-more="loadMore(section.role)"
         >
-          <CardContent class="px-3">
-            <div class="w-full flex items-center gap-2">
-              <div class="relative shrink-0">
-                <div
-                  class="w-15 h-15 rounded-full border border-gray-300"
-                  :class="person.avatarUrl ? '' : 'bg-primary'"
-                >
-                  <img
-                    v-if="person.avatarUrl && person.avatarUrl !== null"
-                    :src="person.avatarUrl"
-                    class="w-full h-full object-cover rounded-full"
-                    alt="آواتار"
-                  />
-                  <img
-                    v-else
-                    :src="defaultAvatar"
-                    class="w-full h-full object-cover rounded-full p-1.5"
-                    alt="آواتار"
-                  />
-                </div>
-                <span
-                  v-if="person.role === 'PLAYER' && person.jerseyNumber != null"
-                  class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[11px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
-                  dir="ltr"
-                >
-                  {{ person.jerseyNumber }}
-                </span>
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="text-[14px] font-semibold truncate">
-                  {{ person.fullName ?? "—" }}
-                </div>
-                <div class="flex flex-wrap items-center gap-1">
-                  <span
-                    v-if="person.role === 'PLAYER'"
-                    class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold"
+          <Card
+            v-for="person in section.items"
+            :key="person.teamSeasonMemberId"
+            :class="
+              cn(
+                'w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2 transition',
+                person.selected && 'border-gray-300',
+              )
+            "
+          >
+            <CardContent class="px-3">
+              <div class="w-full flex items-center gap-2">
+                <div class="relative shrink-0">
+                  <div
+                    class="w-15 h-15 rounded-full border border-gray-300"
+                    :class="person.avatarUrl ? '' : 'bg-primary'"
                   >
-                    پیراهن: {{ person.jerseyNumber ?? "—" }}
-                  </span>
+                    <img
+                      v-if="person.avatarUrl && person.avatarUrl !== null"
+                      :src="person.avatarUrl"
+                      class="w-full h-full object-cover rounded-full"
+                      alt="آواتار"
+                    />
+                    <img
+                      v-else
+                      :src="defaultAvatar"
+                      class="w-full h-full object-cover rounded-full p-1.5"
+                      alt="آواتار"
+                    />
+                  </div>
                   <span
-                    v-if="person.isHeadCoach"
-                    class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                    v-if="person.role === 'PLAYER' && person.jerseyNumber != null"
+                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[11px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
+                    dir="ltr"
                   >
-                    سرمربی
+                    {{ person.jerseyNumber }}
                   </span>
-                  <AdvisoryChip
-                    v-if="isManageMode && !person.eligible && !person.selected"
-                    :advisory="person.ineligibility"
-                  />
                 </div>
+                <div class="flex-1 min-w-0 flex flex-col gap-1">
+                  <div class="text-[14px] font-semibold truncate">
+                    {{ person.fullName ?? "—" }}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span
+                      v-if="person.role === 'PLAYER'"
+                      class="text-[12px] text-gray-600 dark:text-gray-400 font-semibold"
+                    >
+                      پیراهن: {{ person.jerseyNumber ?? "—" }}
+                    </span>
+                    <span
+                      v-if="person.isHeadCoach"
+                      class="w-fit text-[10px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                    >
+                      سرمربی
+                    </span>
+                    <AdvisoryChip
+                      v-if="isManageMode && !person.eligible && !person.selected"
+                      :advisory="person.ineligibility"
+                    />
+                  </div>
+                </div>
+                <Button
+                  v-if="!isLocked(person)"
+                  size="icon-sm"
+                  class="rounded-full! shrink-0 dark:text-gray-300"
+                  :variant="person.selected ? 'default' : 'outline'"
+                  :disabled="busyId !== null"
+                  :aria-label="
+                    person.selected ? 'حذف از ترکیب' : 'افزودن به ترکیب'
+                  "
+                  @click="toggle(person)"
+                >
+                  <icon-spinner
+                    v-if="busyId === person.teamSeasonMemberId"
+                    class="size-4 animate-spin"
+                  />
+                  <icon-check v-else-if="person.selected" class="size-4" />
+                  <icon-plus v-else class="size-4" />
+                </Button>
               </div>
-              <Button
-                v-if="!isLocked(person)"
-                size="icon-sm"
-                class="rounded-full! shrink-0 dark:text-gray-300"
-                :variant="person.selected ? 'default' : 'outline'"
-                :disabled="busyId !== null"
-                :aria-label="
-                  person.selected ? 'حذف از ترکیب' : 'افزودن به ترکیب'
-                "
-                @click="toggle(person)"
-              >
-                <icon-spinner
-                  v-if="busyId === person.teamSeasonMemberId"
-                  class="size-4 animate-spin"
-                />
-                <icon-check v-else-if="person.selected" class="size-4" />
-                <icon-plus v-else class="size-4" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </template>
-    </div>
+            </CardContent>
+          </Card>
+        </InfiniteScroll>
+      </TabsContent>
+    </Tabs>
   </div>
 </template>
 
@@ -240,6 +265,7 @@ import {
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
 import { cn } from "~/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
 import { useHandlerStore } from "~/store/handler";
 
@@ -255,26 +281,46 @@ const route = useRoute();
 const leagueId = computed(() => String(route.params.slug));
 const leagueTeamId = computed(() => String(route.params.leagueTeamId));
 
+const PAGE_SIZE = 15;
 const isDetailLoading = ref(true);
-const isRosterLoading = ref(true);
-const rosterError = ref(false);
 const busyId = ref<number | null>(null);
+const activeTab = ref<"COACH" | "PLAYER">("COACH");
 
-const coaches = ref<any[]>([]);
-const players = ref<any[]>([]);
+const createRoleState = () => ({
+  items: [] as any[],
+  total: 0,
+  page: 1,
+  loading: true,
+  loadingMore: false,
+  initialized: false,
+  error: false,
+});
+
+const roleState = reactive<Record<"COACH" | "PLAYER", ReturnType<typeof createRoleState>>>({
+  COACH: createRoleState(),
+  PLAYER: createRoleState(),
+});
 
 const sections = computed(() => [
   {
-    role: "COACH",
+    role: "COACH" as const,
     title: "مربیان",
     empty: "مربی‌ای برای این تیم ثبت نشده است",
-    items: coaches.value,
+    items: roleState.COACH.items,
+    loading: roleState.COACH.loading,
+    loadingMore: roleState.COACH.loadingMore,
+    error: roleState.COACH.error,
+    hasMore: roleState.COACH.items.length < roleState.COACH.total,
   },
   {
-    role: "PLAYER",
+    role: "PLAYER" as const,
     title: "بازیکنان",
     empty: "بازیکنی برای این تیم ثبت نشده است",
-    items: players.value,
+    items: roleState.PLAYER.items,
+    loading: roleState.PLAYER.loading,
+    loadingMore: roleState.PLAYER.loadingMore,
+    error: roleState.PLAYER.error,
+    hasMore: roleState.PLAYER.items.length < roleState.PLAYER.total,
   },
 ]);
 
@@ -299,47 +345,113 @@ const loadDetail = async () => {
   await leagueStore.getLeagueTeamById(leagueId.value, leagueTeamId.value);
 };
 
-const loadCandidates = async () => {
-  const [coachData, playerData] = await Promise.all([
-    leagueStore.getMemberCandidates(leagueId.value, leagueTeamId.value, {
-      role: "COACH",
-      pageSize: 100,
-    }),
-    leagueStore.getMemberCandidates(leagueId.value, leagueTeamId.value, {
-      role: "PLAYER",
-      pageSize: 100,
-    }),
-  ]);
-  rosterError.value = !coachData && !playerData;
-  coaches.value = coachData?.items ?? [];
-  players.value = playerData?.items ?? [];
+const fetchRoleRoster = async (
+  role: "COACH" | "PLAYER",
+  { page = 1, append = false }: { page?: number; append?: boolean } = {},
+) => {
+  const state = roleState[role];
+  if (append) {
+    state.loadingMore = true;
+  } else {
+    state.loading = true;
+  }
+
+  try {
+    const query = { role, page, pageSize: PAGE_SIZE };
+    const data = isManageMode.value
+      ? await leagueStore.getMemberCandidates(
+          leagueId.value,
+          leagueTeamId.value,
+          query,
+        )
+      : await leagueStore.getLeagueTeamMembers(
+          leagueId.value,
+          leagueTeamId.value,
+          query,
+        );
+
+    state.error = !data;
+    const incoming = data?.items ?? [];
+    if (append) {
+      const existingIds = new Set(
+        state.items.map((p: any) => Number(p.teamSeasonMemberId)),
+      );
+      incoming.forEach((p: any) => {
+        if (!existingIds.has(Number(p.teamSeasonMemberId))) {
+          state.items.push(p);
+        }
+      });
+    } else {
+      state.items = incoming;
+    }
+    state.total = data?.total ?? state.items.length;
+    state.initialized = true;
+  } finally {
+    if (append) {
+      state.loadingMore = false;
+    } else {
+      state.loading = false;
+    }
+  }
 };
 
-// Read-only mode: public members list, no per-row toggle flags.
-const loadMembers = async () => {
-  const [coachData, playerData] = await Promise.all([
-    leagueStore.getLeagueTeamMembers(leagueId.value, leagueTeamId.value, {
-      role: "COACH",
-      pageSize: 100,
-    }),
-    leagueStore.getLeagueTeamMembers(leagueId.value, leagueTeamId.value, {
-      role: "PLAYER",
-      pageSize: 100,
-    }),
-  ]);
-  rosterError.value = !coachData && !playerData;
-  coaches.value = coachData?.items ?? [];
-  players.value = playerData?.items ?? [];
+const loadMore = (role: "COACH" | "PLAYER") => {
+  const state = roleState[role];
+  if (state.loading || state.loadingMore || state.items.length >= state.total) {
+    return;
+  }
+  state.page += 1;
+  fetchRoleRoster(role, { page: state.page, append: true });
 };
 
-const loadRoster = async () => {
-  if (isManageMode.value) return loadCandidates();
-  return loadMembers();
+const refreshRole = async (role: "COACH" | "PLAYER") => {
+  const state = roleState[role];
+  const pagesToLoad = Math.max(1, state.page);
+  const fetcher = (p: number) =>
+    isManageMode.value
+      ? leagueStore.getMemberCandidates(leagueId.value, leagueTeamId.value, {
+          role,
+          page: p,
+          pageSize: PAGE_SIZE,
+        })
+      : leagueStore.getLeagueTeamMembers(leagueId.value, leagueTeamId.value, {
+          role,
+          page: p,
+          pageSize: PAGE_SIZE,
+        });
+
+  const results = await Promise.all(
+    Array.from({ length: pagesToLoad }, (_, idx) => fetcher(idx + 1)),
+  );
+  const merged: any[] = [];
+  const seen = new Set<number>();
+  let latestTotal = 0;
+  for (const data of results) {
+    if (!data) continue;
+    latestTotal = data.total ?? latestTotal;
+    for (const item of data.items ?? []) {
+      const id = Number(item.teamSeasonMemberId);
+      if (!seen.has(id)) {
+        seen.add(id);
+        merged.push(item);
+      }
+    }
+  }
+  state.items = merged;
+  state.total = latestTotal || merged.length;
 };
+
+watch(activeTab, (tab) => {
+  if (!isDetailLoading.value && !roleState[tab].initialized) {
+    fetchRoleRoster(tab);
+  }
+});
 
 const toggle = async (person: any) => {
   if (isLocked(person) || busyId.value !== null) return;
   busyId.value = person.teamSeasonMemberId;
+  const role: "COACH" | "PLAYER" =
+    person.role === "COACH" ? "COACH" : "PLAYER";
   try {
     if (person.selected) {
       if (person.leagueTeamMemberId == null) return;
@@ -354,7 +466,7 @@ const toggle = async (person: any) => {
       });
     }
     // Refresh rows (new member ids, lock state) and the member count.
-    await Promise.all([loadDetail(), loadRoster()]);
+    await Promise.all([loadDetail(), refreshRole(role)]);
   } finally {
     busyId.value = null;
   }
@@ -381,6 +493,6 @@ onMounted(async () => {
   leagueStore.getLeagueById(leagueId.value);
   // Detail first: roster mode depends on league status + can.manageRoster.
   await loadDetail().finally(() => (isDetailLoading.value = false));
-  await loadRoster().finally(() => (isRosterLoading.value = false));
+  await fetchRoleRoster(activeTab.value);
 });
 </script>

@@ -2,14 +2,18 @@
   <div class="mt-2">
     <!-- Section 1: Open-for-registration slider (hidden completely if empty) -->
     <section v-show="showRegistrationSection" class="mb-5">
-      <ScrollAdaptive
-        class="flex justify-between items-center gap-2 mb-2 px-3!"
+      <div
+        class="flex justify-between items-center gap-2 mb-2 px-3! text-gray-600 dark:text-gray-200"
       >
         <div class="flex items-center gap-2">
           <icon-cup class="size-3.75" />
           <div class="text-[13px] font-medium">در حال ثبت‌نام</div>
+          <span
+            class="size-2 rounded-full bg-sport-accent animate-pulse shrink-0"
+            aria-hidden="true"
+          />
         </div>
-      </ScrollAdaptive>
+      </div>
 
       <ViewCompetitionLeagueSlider
         ref="sliderRef"
@@ -19,24 +23,13 @@
 
     <!-- Section 2: All active league series (latest season status) -->
     <section>
-      <ScrollAdaptive
-        v-if="!showRegistrationSection"
-        v-slot="{ scrolled }"
-        class="flex justify-between items-center gap-2 mb-2 px-3!"
-      >
-        <div class="flex items-center gap-2 min-w-0">
+      <div class="flex justify-between items-center gap-2 mb-2 px-3!">
+        <div class="flex items-center gap-2 min-w-0 text-gray-600 dark:text-gray-300">
           <icon-cup class="size-3.75 shrink-0" />
           <div class="text-[13px] font-medium truncate">لیگ‌ها</div>
           <span
             v-if="seriesLatestSeason?.name"
-            :class="
-              cn(
-                'text-[11px] rounded-full px-2 py-0.5 shrink-0 transition-colors duration-300',
-                scrolled
-                  ? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
-                  : 'bg-white/20 text-white',
-              )
-            "
+            class="text-[11px] rounded-full px-2 py-0.5 shrink-0 bg-card border border-border/70 text-gray-600 dark:text-gray-300"
           >
             {{ seriesLatestSeason.name }}
           </span>
@@ -44,7 +37,7 @@
         <Button
           size="sm"
           variant="outline"
-          class="relative transition-colors duration-300 bg-white! text-gray-900! border-white!"
+          class="relative bg-card"
           aria-label="فیلتر لیگ‌ها"
           @click="filterOpen = true"
         >
@@ -52,37 +45,7 @@
           فیلتر
           <span
             v-if="hasActiveFilter"
-            class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-amber-400"
-          />
-        </Button>
-      </ScrollAdaptive>
-
-      <div
-        v-else
-        class="flex justify-between items-center gap-2 mb-2 px-3!"
-      >
-        <div class="flex items-center gap-2 min-w-0 text-gray-500 dark:text-gray-300">
-          <icon-cup class="size-3.75 shrink-0" />
-          <div class="text-[13px] font-medium truncate">لیگ‌ها</div>
-          <span
-            v-if="seriesLatestSeason?.name"
-            class="text-[11px] rounded-full px-2 py-0.5 shrink-0 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-          >
-            {{ seriesLatestSeason.name }}
-          </span>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
-          class="relative"
-          aria-label="فیلتر لیگ‌ها"
-          @click="filterOpen = true"
-        >
-          <icon-filter class="size-4" />
-          فیلتر
-          <span
-            v-if="hasActiveFilter"
-            class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-primary"
+            class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-sport-accent ring-2 ring-background"
           />
         </Button>
       </div>
@@ -109,7 +72,6 @@
 </template>
 
 <script setup lang="ts">
-import { cn } from "~/lib/utils";
 import { useLeagueStore } from "~/store/league";
 import type { SeriesFilterValue } from "~/components/view/competition/FilterDrawer.vue";
 

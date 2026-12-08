@@ -27,7 +27,7 @@ state.loading.value = false;
       });
   };
 
-  const updateUserMe = (value: any) => {
+  const updateUserMe = (value: any): Promise<boolean> => {
     const axios = useApi();
     handlerStore.loadingBtn = true;
 
@@ -36,12 +36,14 @@ state.loading.value = false;
       .then((res) => {
         state.userProfile.value = res.data.data;
         handlerStore.setSuccess(res.data.message);
+        return true;
       })
       .catch((err) => {
         console.log(err);
 
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
+        return false;
       })
       .finally(() => {
         handlerStore.loadingBtn = false;
@@ -144,30 +146,40 @@ state.loading.value = false;
       });
   };
 
+  let userSearchRequestId = 0;
+
   const getUserSearch = (
     query: {
       page?: number;
       pageSize?: number;
-      role?: ["COACH", "PLAYER", "REFEREE"];
+      role?: "COACH" | "PLAYER" | "REFEREE" | string | string[];
       query?: string;
+      ageCategoryId?: number;
+      seasonId?: number | string;
+      onlyEligible?: "true" | "false";
     } = {},
   ) => {
     const axios = useApi();
+    const requestId = ++userSearchRequestId;
     state.loading.value = true;
 
     return axios
       .get("/users/search", { params: query })
       .then((res) => {
+        if (requestId !== userSearchRequestId) return;
         state.usersSearchResult.value = res.data.data;
       })
       .catch((err) => {
+        if (requestId !== userSearchRequestId) return;
         console.log(err);
 
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
       })
       .finally(() => {
-state.loading.value = false;
+        if (requestId === userSearchRequestId) {
+          state.loading.value = false;
+        }
       });
   };
 

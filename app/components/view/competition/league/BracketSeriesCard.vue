@@ -24,11 +24,16 @@
       <span
         :class="
           cn(
-            'text-[9px] font-semibold rounded-full px-2 py-0.5 shrink-0',
+            'inline-flex items-center gap-1 text-[9px] font-semibold rounded-full px-2 py-0.5 shrink-0',
             seriesStatusClass(series.status),
           )
         "
       >
+        <span
+          v-if="series.status === 'IN_PROGRESS'"
+          class="size-1.5 rounded-full bg-sport-accent animate-pulse"
+          aria-hidden="true"
+        />
         {{ seriesStatusLabel(series.status) }}
       </span>
     </div>

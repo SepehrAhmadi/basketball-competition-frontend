@@ -87,10 +87,34 @@ state.loading.value = false;
       });
   };
 
+  const getAgeCategories = () => {
+    const axios = useApi();
+    state.loading.value = true;
+
+    return axios
+      .get("/dropdown/age-categories", {
+        params: { page: 1, pageSize: 100 },
+      })
+      .then((res) => {
+        const list = res.data.data?.items ?? [];
+        state.ageCategories.value = Array.isArray(list) ? list : [];
+      })
+      .catch((err) => {
+        console.log(err);
+
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+      })
+      .finally(() => {
+        state.loading.value = false;
+      });
+  };
+
   return {
     getRoles,
     getCoachDegree,
     getRefereeDegree,
-    getSeasons, 
+    getSeasons,
+    getAgeCategories,
   };
 }
