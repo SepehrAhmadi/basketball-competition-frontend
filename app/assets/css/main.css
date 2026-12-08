@@ -27,6 +27,8 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-sport-accent-foreground: var(--sport-accent-foreground);
+    --color-sport-accent: var(--sport-accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -49,7 +51,7 @@
 
 :root {
     --radius: 0.625rem;
-    --background: #ffffff;
+    --background: #f5f7f9;
     --foreground: #09090b;
     --card: #ffffff;
     --card-foreground: #09090b;
@@ -57,6 +59,8 @@
     --popover-foreground: #09090b;
     --primary: #005F78;
     --primary-foreground: #fafafa;
+    --sport-accent: #ec5600;
+    --sport-accent-foreground: #ffffff;
     --secondary: #f4f4f5;
     --secondary-foreground: #18181b;
     --muted: #f4f4f5;
@@ -91,6 +95,8 @@
     --popover-foreground: #fafafa;
     --primary: rgb(11, 61, 86);
     --primary-foreground: #18181b;
+    --sport-accent: #ff6b1a;
+    --sport-accent-foreground: #ffffff;
     --secondary: #27272a;
     --secondary-foreground: #fafafa;
     --muted: #27272a;
