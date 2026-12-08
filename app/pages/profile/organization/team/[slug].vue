@@ -178,19 +178,37 @@
       </CardContent>
     </Card>
 
-    <!-- Player Roster -->
-    <view-profile-team-player-roster
-      v-if="selectedSeason"
-      v-show="hasSeasonAccess"
-      :season-id="selectedSeason"
-    />
+    <!-- Roster Tabs -->
+    <div v-if="selectedSeason" v-show="hasSeasonAccess" class="mt-4">
+      <Tabs v-model="activeRosterTab" dir="rtl" class="w-full">
+        <TabsList
+          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+        >
+          <TabsTrigger
+            value="coaches"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-users class="size-4" />
+            مربیان
+          </TabsTrigger>
+          <TabsTrigger
+            value="players"
+            class="rounded-full text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          >
+            <icon-user class="size-4" />
+            بازیکنان
+          </TabsTrigger>
+        </TabsList>
 
-    <!-- Coach Roster -->
-    <view-profile-team-coach-roster
-      v-if="selectedSeason"
-      v-show="hasSeasonAccess"
-      :season-id="selectedSeason"
-    />
+        <TabsContent value="coaches" class="mt-3">
+          <view-profile-team-coach-roster :season-id="selectedSeason" />
+        </TabsContent>
+
+        <TabsContent value="players" class="mt-3">
+          <view-profile-team-player-roster :season-id="selectedSeason" />
+        </TabsContent>
+      </Tabs>
+    </div>
 
     <!-- No selected season -->
     <div v-if="!selectedSeason" class="mt-8">
@@ -307,6 +325,7 @@
 <script setup lang="ts">
 import defaultAvatar from "../../../../assets/img/icon/team.png";
 import teamAvatar from "../../../../assets/img/icon/team.png";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -346,6 +365,7 @@ const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
 
 const selectedSeason = ref<number | null>(null);
+const activeRosterTab = ref<"coaches" | "players">("coaches");
 
 const matchingRostersForSeason = computed(() => {
   if (selectedSeason.value == null) return [];
@@ -370,8 +390,8 @@ const isSelectedSeasonEnded = computed(() => {
 });
 
 watch(selectedSeason, () => {
-  playerRoster.value = [];
-  coachRoster.value = [];
+  playerRoster.value = null;
+  coachRoster.value = null;
 });
 
 const teamOrganizationName = computed(() => {

@@ -8,10 +8,14 @@ export function useTeamState() {
   const teamDetail = ref<any>(null);
 
   const roster = ref<any[]>([]);
-  const coachRoster = ref<any[]>([]);
+  const coachRoster = ref<any>(null);
   const coachRosterMeta = ref<any>(null);
-  const playerRoster = ref<any[]>([]);
+  const coachRosterLoading = ref<boolean>(false);
+  const coachRosterLoadingMore = ref<boolean>(false);
+  const playerRoster = ref<any>(null);
   const playerRosterMeta = ref<any>(null);
+  const playerRosterLoading = ref<boolean>(false);
+  const playerRosterLoadingMore = ref<boolean>(false);
 
   return {
     loading,
@@ -21,7 +25,11 @@ export function useTeamState() {
     roster,
     coachRoster,
     coachRosterMeta,
+    coachRosterLoading,
+    coachRosterLoadingMore,
     playerRoster,
     playerRosterMeta,
+    playerRosterLoading,
+    playerRosterLoadingMore,
   };
 }

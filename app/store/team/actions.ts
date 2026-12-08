@@ -70,38 +70,62 @@ state.loading.value = false;
       seasonId?: number | string;
       role?: string;
     } = {},
+    append = false,
   ) => {
     const axios = useApi();
-    state.loading.value = true;
+    const loadingRef =
+      query.role === "COACH"
+        ? append
+          ? state.coachRosterLoadingMore
+          : state.coachRosterLoading
+        : query.role === "PLAYER"
+          ? append
+            ? state.playerRosterLoadingMore
+            : state.playerRosterLoading
+          : state.loading;
+    loadingRef.value = true;
 
     return axios
       .get(`/teams/${teamId}/roster`, { params: query })
       .then((res) => {
         const data = res.data.data;
-        state.roster.value = data?.items ?? data ?? [];
+        const incomingItems = data?.items ?? data ?? [];
+        state.roster.value = incomingItems;
+
+        const mergeRosterData = (current: any) => {
+          if (!append || !current || Array.isArray(current)) return data;
+          const prevItems = current.items ?? [];
+          const existingIds = new Set(
+            prevItems.map((item: any) => Number(item.id)),
+          );
+          const merged = [
+            ...prevItems,
+            ...incomingItems.filter(
+              (item: any) => !existingIds.has(Number(item.id)),
+            ),
+          ];
+          return { ...data, items: merged };
+        };
+
         if (query.role === "COACH") {
-          state.coachRoster.value = data ?? data ?? [];
+          state.coachRoster.value = mergeRosterData(state.coachRoster.value);
           state.coachRosterMeta.value = data
             ? {
-                total: data.total ?? state.coachRoster.value.length,
+                total: data.total ?? incomingItems.length,
                 page: data.page ?? query.page ?? 1,
                 pageSize:
-                  data.pageSize ??
-                  query.pageSize ??
-                  state.coachRoster.value.length,
+                  data.pageSize ?? query.pageSize ?? incomingItems.length,
               }
             : null;
         }
         if (query.role === "PLAYER") {
-          state.playerRoster.value = data ?? data ?? [];
+          state.playerRoster.value = mergeRosterData(state.playerRoster.value);
           state.playerRosterMeta.value = data
             ? {
-                total: data.total ?? state.playerRoster.value.length,
+                total: data.total ?? incomingItems.length,
                 page: data.page ?? query.page ?? 1,
                 pageSize:
-                  data.pageSize ??
-                  query.pageSize ??
-                  state.playerRoster.value.length,
+                  data.pageSize ?? query.pageSize ?? incomingItems.length,
               }
             : null;
         }
@@ -112,7 +136,7 @@ state.loading.value = false;
         handlerStore.setError(message);
       })
       .finally(() => {
-state.loading.value = false;
+        loadingRef.value = false;
       });
   };
 

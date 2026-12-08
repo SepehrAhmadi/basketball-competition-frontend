@@ -2,6 +2,7 @@ import { ref } from "vue";
 
 export function useOrganizationState() {
   const loading = ref<boolean>(false);
+  const loadingMore = ref<boolean>(false);
 
   const organizationList = ref<any[]>([]);
   const organizationListMeta = ref<any>(null);
@@ -9,6 +10,7 @@ export function useOrganizationState() {
 
   return {
     loading,
+    loadingMore,
     organizationList,
     organizationListMeta,
     organizationDetail,

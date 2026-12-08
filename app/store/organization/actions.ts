@@ -9,15 +9,32 @@ export function useOrganizationActions(state: StateType) {
 
   const getOrganizations = (
     query: { page?: number; pageSize?: number } = {},
+    append = false,
   ) => {
     const axios = useApi();
-    state.loading.value = true;
+    if (append) {
+      state.loadingMore.value = true;
+    } else {
+      state.loading.value = true;
+    }
 
     return axios
       .get("/organizations", { params: query })
       .then((res) => {
         const data = res.data.data;
-        state.organizationList.value = data?.items ?? data ?? [];
+        const items = data?.items ?? data ?? [];
+        if (append) {
+          const existingIds = new Set(
+            state.organizationList.value.map((org: any) => Number(org.id)),
+          );
+          items.forEach((org: any) => {
+            if (!existingIds.has(Number(org.id))) {
+              state.organizationList.value.push(org);
+            }
+          });
+        } else {
+          state.organizationList.value = items;
+        }
         state.organizationListMeta.value = data
           ? {
               total: data.total ?? state.organizationList.value.length,
@@ -36,7 +53,11 @@ export function useOrganizationActions(state: StateType) {
         handlerStore.setError(message);
       })
       .finally(() => {
-state.loading.value = false;
+        if (append) {
+          state.loadingMore.value = false;
+        } else {
+          state.loading.value = false;
+        }
       });
   };
 

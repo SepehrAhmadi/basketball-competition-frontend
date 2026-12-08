@@ -49,7 +49,23 @@
         </CardContent>
       </Card>
     </template>
-    <template v-else>
+    <Card
+      v-else-if="!(playerRoster?.items?.length)"
+      class="w-full shadow-xs! rounded-4xl"
+    >
+      <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
+        <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
+        <p class="text-gray-500 dark:text-gray-300 text-[14px]">
+          هیچ بازیکنی در این فصل ثبت نشده است
+        </p>
+      </CardContent>
+    </Card>
+    <InfiniteScroll
+      v-else
+      :has-more="hasMore"
+      :loading="loadingMore"
+      @load-more="loadMore"
+    >
       <!-- Real content: shown after player roster is loaded -->
       <Card
         v-for="member in playerRoster?.items"
@@ -145,45 +161,7 @@
           </div>
         </CardContent>
       </Card>
-    </template>
-
-    <!-- Empty state -->
-    <div
-      v-if="!loading && playerRoster.length === 0"
-      class="flex flex-col justify-center items-center gap-1 py-8"
-    >
-      <icon-users class="w-8 h-8 text-gray-500 dark:text-gray-300 mb-1" />
-      <p class="text-gray-500 dark:text-gray-300 text-[15px]">
-        بازیکنی یافت نشد
-      </p>
-    </div>
-
-    <!-- Pagination -->
-    <Pagination
-      v-if="!loading && pageCount > 1"
-      v-model:page="page"
-      :items-per-page="pageSize"
-      :total="playerRosterMeta?.total ?? 0"
-      :sibling-count="1"
-      show-edges
-      class="mt-4"
-      aria-label="صفحه‌بندی بازیکنان"
-    >
-      <PaginationContent>
-        <PaginationPrevious aria-label="صفحه قبلی" />
-        <PaginationItem
-          v-for="pageNumber in pageCount"
-          :key="pageNumber"
-          :value="pageNumber"
-          :is-active="pageNumber === page"
-          :aria-label="`صفحه ${pageNumber}`"
-          class="w-7! h-7! p-1! text-[14px]!"
-        >
-          {{ pageNumber }}
-        </PaginationItem>
-        <PaginationNext aria-label="صفحه بعدی" />
-      </PaginationContent>
-    </Pagination>
+    </InfiniteScroll>
 
     <!-- Add Player Drawer -->
     <Drawer v-model:open="addDrawerOpen">
@@ -384,19 +362,25 @@ const props = defineProps<{
 
 const teamStore = useTeamStore();
 const userStore = useUserStore();
-const { playerRoster, playerRosterMeta } = storeToRefs(teamStore);
+const {
+  playerRoster,
+  playerRosterMeta,
+  playerRosterLoading: loading,
+  playerRosterLoadingMore: loadingMore,
+} = storeToRefs(teamStore);
 const { usersSearchResult } = storeToRefs(userStore);
-const loading = storeToRefs(teamStore).loading;
 
 const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
 
-// ─── Pagination ────────────────────────────────────────────────────────
+// ─── Pagination / Infinite Scroll ──────────────────────────────────────
 
 const page = ref(1);
-const pageSize = 5;
-const pageCount = computed(() =>
-  Math.ceil((playerRosterMeta.value?.total ?? 0) / pageSize),
+const pageSize = 10;
+const hasMore = computed(
+  () =>
+    (playerRoster.value?.items?.length ?? 0) <
+    (playerRosterMeta.value?.total ?? 0),
 );
 
 // ─── Add Drawer state ──────────────────────────────────────────────────
@@ -474,7 +458,8 @@ const handleAddSubmit = () => {
   teamStore.addRosterMember(teamId.value, payload).then(() => {
     addDrawerOpen.value = false;
     resetAddForm();
-    loadRoster();
+    page.value = 1;
+    loadRoster(false);
   });
 };
 
@@ -503,7 +488,8 @@ const handleEditSubmit = () => {
       editDrawerOpen.value = false;
       editingMember.value = null;
       editJerseyNumber.value = "";
-      loadRoster();
+      page.value = 1;
+      loadRoster(false);
     });
 };
 
@@ -513,41 +499,43 @@ const confirmDelete = (member: any) => {
   teamStore
     .removeRosterMember(teamId.value, member.id, props.seasonId)
     .then(() => {
-      loadRoster();
+      page.value = 1;
+      loadRoster(false);
     });
 };
 
 // ─── Data loading ──────────────────────────────────────────────────────
 
-const loadRoster = () => {
+const loadRoster = (append = false) => {
   if (!props.seasonId) return;
-  return teamStore.getRoster(teamId.value, {
-    role: "PLAYER",
-    seasonId: props.seasonId ?? undefined,
-    page: page.value,
-    pageSize,
-  });
+  return teamStore.getRoster(
+    teamId.value,
+    {
+      role: "PLAYER",
+      seasonId: props.seasonId ?? undefined,
+      page: page.value,
+      pageSize,
+    },
+    append,
+  );
 };
 
-watch(page, () => {
-  loadRoster();
-});
-
-watch(pageCount, (newPageCount) => {
-  if (newPageCount > 0 && page.value > newPageCount) {
-    page.value = newPageCount;
-  }
-});
+const loadMore = () => {
+  if (loading.value || loadingMore.value || !hasMore.value) return;
+  page.value += 1;
+  loadRoster(true);
+};
 
 watch(
   () => props.seasonId,
   () => {
     page.value = 1;
-    loadRoster();
+    loadRoster(false);
   },
 );
 
 onMounted(() => {
-  loadRoster();
+  page.value = 1;
+  loadRoster(false);
 });
 </script>
