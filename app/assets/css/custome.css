@@ -90,18 +90,18 @@
 .dark .app-ambient-backdrop {
   background:
     radial-gradient(
-      85% 90% at 88% -10%,
-      color-mix(in oklab, var(--primary), transparent 62%) 0%,
-      transparent 70%
+      85% 95% at 88% -10%,
+      rgb(14 148 178 / 0.24) 0%,
+      transparent 72%
     ),
     radial-gradient(
-      65% 80% at 12% -5%,
-      color-mix(in oklab, var(--sport-accent), transparent 88%) 0%,
-      transparent 65%
+      65% 85% at 12% -5%,
+      color-mix(in oklab, var(--sport-accent), transparent 85%) 0%,
+      transparent 68%
     ),
     linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--primary), transparent 82%) 0%,
+      rgb(14 116 144 / 0.16) 0%,
       transparent 100%
     );
 }

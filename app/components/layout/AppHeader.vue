@@ -69,7 +69,7 @@ onMounted(() => {
         type="button"
         variant="ghost"
         size="icon-sm"
-        class="cursor-pointer rounded-full text-foreground/85 hover:bg-foreground/8 hover:text-foreground"
+        class="cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
         aria-label="Toggle theme"
         :aria-pressed="theme === 'dark'"
         @click="toggleTheme"
@@ -86,7 +86,7 @@ onMounted(() => {
             type="button"
             variant="ghost"
             size="icon-sm"
-            class="cursor-pointer overflow-hidden rounded-full text-foreground/85 hover:bg-foreground/8 hover:text-foreground"
+            class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
             aria-label="User menu"
           >
             <icon-user class="size-5" aria-hidden="true" />
