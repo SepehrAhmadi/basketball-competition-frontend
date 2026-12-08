@@ -192,7 +192,7 @@
                     </div>
 
                     <div class="flex flex-col gap-1">
-                        <CustomLabel label="کد ملی" />
+                        <CustomLabel label="کد ملی" :is-required="true" />
                         <Input
                             v-model="nationalId"
                             id="profile-nationalId"
@@ -274,6 +274,64 @@
                                 </ComboboxGroup>
                             </ComboboxList>
                         </Combobox>
+                    </div>
+
+                    <div class="pt-4 mt-2 border-t border-gray-200 dark:border-gray-800">
+                        <AlertDialog>
+                            <AlertDialogTrigger as-child>
+                                <Button
+                                    class="w-full text-[13px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                    size="sm"
+                                    variant="outline"
+                                    aria-label="حذف حساب کاربری"
+                                >
+                                    <icon-trash class="size-3.75" />
+                                    حذف حساب کاربری
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent dir="rtl">
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>حذف حساب کاربری</AlertDialogTitle>
+                                    <AlertDialogDescription as-child>
+                                        <div class="flex flex-col gap-3 text-right text-xs sm:text-sm leading-6 text-gray-600 dark:text-gray-300 mt-2">
+                                            <p>
+                                                پیش از حذف حساب کاربری، لطفاً به موارد زیر توجه کنید:
+                                            </p>
+                                            <ul class="list-disc pr-5 flex flex-col gap-1.5">
+                                                <li>
+                                                    با حذف حساب کاربری، دسترسی شما به این حساب به‌طور کامل قطع می‌شود و دیگر امکان ورود به آن را نخواهید داشت.
+                                                </li>
+                                                <li>
+                                                    سابقه مسابقات، تیم‌ها و فعالیت‌های قبلی شما برای حفظ تاریخچه لیگ‌ها در سیستم باقی می‌ماند.
+                                                </li>
+                                                <li>
+                                                    شماره موبایل، ایمیل و کد ملی شما آزاد می‌شوند؛ در صورت ثبت‌نام مجدد با همین اطلاعات، یک حساب کاربری کاملاً جدید و مستقل (بدون سوابق و نقش‌های قبلی) ایجاد خواهد شد.
+                                                </li>
+                                                <li>
+                                                    اگر در حال حاضر عضو تیمی در یک لیگ باز (در حال ثبت‌نام یا در حال برگزاری) باشید، تا پایان لیگ یا خروج از تیم امکان حذف حساب وجود ندارد.
+                                                </li>
+                                            </ul>
+                                            <div
+                                                v-if="userProfile?.lock"
+                                                class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-800 p-3 text-red-700 dark:text-red-300 text-xs font-medium"
+                                            >
+                                                {{ userProfile.lock.message }}
+                                            </div>
+                                        </div>
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>انصراف</AlertDialogCancel>
+                                    <AlertDialogAction
+                                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                                        :disabled="!!userProfile?.lock || handlerStore.loadingBtn"
+                                        @click="handleDeleteAccount"
+                                    >
+                                        تأیید و حذف حساب
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </div>
                 </div>
 
@@ -432,6 +490,17 @@
 <script setup lang="ts">
 import defaultAvatar from "../../../assets/img/avatar.png";
 import { Skeleton } from "~/components/ui/skeleton";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { useHandlerStore } from "~/store/handler";
 import { useUserStore } from "~/store/user";
 import { useBaseStore } from "~/store/base";
@@ -506,20 +575,41 @@ const resetForm = () => {
 };
 
 const handleSubmit = () => {
+    const trimmedFullName = fullName.value.trim();
+    const trimmedPhone = String(phone.value).trim();
+    const trimmedEmail = email.value.trim();
+    const trimmedNationalId = String(nationalId.value).trim();
+
+    if (!trimmedFullName || !trimmedPhone || !trimmedEmail || !trimmedNationalId) {
+        handlerStore.setError("لطفاً تمام فیلدهای الزامی را پر کنید");
+        return;
+    }
+
+    if (!/^\d{10}$/.test(trimmedNationalId)) {
+        handlerStore.setError("کد ملی باید دقیقاً ۱۰ رقم عددی باشد");
+        return;
+    }
+
     userStore
         .updateUserMe({
-            fullName: fullName.value,
-            phone: String(phone.value),
-            email: email.value,
+            fullName: trimmedFullName,
+            phone: trimmedPhone,
+            email: trimmedEmail,
             birthDate: birthDate.value,
-            nationalId: String(nationalId.value),
+            nationalId: trimmedNationalId,
             roles: selectedRoles.value.map((role: any) => role.value),
         })
-        .then(() => {
+        .then((ok) => {
+            if (!ok) return;
             open.value = false;
             userStore.getUserMe();
             resetForm();
         });
+};
+
+const handleDeleteAccount = () => {
+    if (userProfile.value?.lock) return;
+    userStore.deleteUserMe();
 };
 
 const resetPasswordForm = () => {

@@ -396,6 +396,8 @@ export function useLeagueActions(state: StateType) {
       });
   };
 
+  let eligibleTeamsRequestId = 0;
+
   const getEligibleTeams = (
     editionId: number | string,
     query: {
@@ -403,28 +405,53 @@ export function useLeagueActions(state: StateType) {
       pageSize?: number;
       search?: string;
       organizationId?: number | string;
+      sameAgeCategoryOnly?: "true" | "false";
     } = {},
+    append = false,
   ) => {
     const axios = useApi();
-    state.loading.value = true;
+    const requestId = append ? eligibleTeamsRequestId : ++eligibleTeamsRequestId;
+    if (append) {
+      state.eligibleTeamsLoadingMore.value = true;
+    } else {
+      state.eligibleTeamsLoading.value = true;
+    }
 
     return axios
       .get(`/league-editions/${editionId}/eligible-teams`, {
         params: cleanParams(query),
       })
       .then((res) => {
+        if (requestId !== eligibleTeamsRequestId) return res.data.data;
         const data = res.data.data;
-        state.eligibleTeams.value = data?.items ?? data ?? [];
+        const items = data?.items ?? data ?? [];
+        if (append) {
+          const existingIds = new Set(
+            state.eligibleTeams.value.map((item: any) => Number(item.team?.id)),
+          );
+          items.forEach((item: any) => {
+            if (!existingIds.has(Number(item.team?.id))) {
+              state.eligibleTeams.value.push(item);
+            }
+          });
+        } else {
+          state.eligibleTeams.value = items;
+        }
         setListMeta(state.eligibleTeamsMeta, state.eligibleTeams, data, query);
         return data;
       })
       .catch((err) => {
+        if (requestId !== eligibleTeamsRequestId) return;
         console.log(err);
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
       })
       .finally(() => {
-        state.loading.value = false;
+        if (append) {
+          state.eligibleTeamsLoadingMore.value = false;
+        } else if (requestId === eligibleTeamsRequestId) {
+          state.eligibleTeamsLoading.value = false;
+        }
       });
   };
 

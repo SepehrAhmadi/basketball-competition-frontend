@@ -6,6 +6,7 @@ export function useBaseState() {
   const coachDegree = ref<any>(null);
   const refereeDegrees = ref<any>(null);
   const seasons = ref<any>(null);
+  const ageCategories = ref<{ value: number; label: string }[]>([]);
 
   return {
     loading,
@@ -13,5 +14,6 @@ export function useBaseState() {
     coachDegree,
     refereeDegrees,
     seasons,
+    ageCategories,
   };
 }

@@ -15,33 +15,43 @@ const showPassword = ref(false);
 const fullName = ref("");
 const phone = ref("");
 const email = ref("");
+const nationalId = ref("");
 const password = ref("");
 const roles = ref([]);
 
 const submit = async () => {
     const selectedRoles = roles.value.map((role: any) => role.value);
+    const trimmedNationalId = nationalId.value.trim();
 
     if (
-        fullName.value &&
-        phone.value &&
-        email.value &&
-        password.value &&
-        selectedRoles.length
+        !fullName.value.trim() ||
+        !phone.value.trim() ||
+        !email.value.trim() ||
+        !trimmedNationalId ||
+        !password.value ||
+        !selectedRoles.length
     ) {
-        try {
-            await authStore.register({
-                fullName: fullName.value,
-                phone: phone.value,
-                email: email.value,
-                password: password.value,
-                roles: selectedRoles,
-            });
-            emit("switch");
-        } catch {
-            // error toast already handled in auth store
-        }
-    } else {
         handlerStore.setError("لطفاً تمام فیلدها را وارد کنید");
+        return;
+    }
+
+    if (!/^\d{10}$/.test(trimmedNationalId)) {
+        handlerStore.setError("کد ملی باید دقیقاً ۱۰ رقم عددی باشد");
+        return;
+    }
+
+    try {
+        await authStore.register({
+            fullName: fullName.value.trim(),
+            phone: phone.value.trim(),
+            email: email.value.trim(),
+            nationalId: trimmedNationalId,
+            password: password.value,
+            roles: selectedRoles,
+        });
+        emit("switch");
+    } catch {
+        // error toast already handled in auth store
     }
 };
 
@@ -60,7 +70,7 @@ onMounted(() => {
         <CardContent class="flex flex-col gap-4">
             <!-- full name -->
             <div class="flex flex-col gap-1">
-                <CustomLabel label="نام و نام خانوادگی"  />
+                <CustomLabel label="نام و نام خانوادگی" :is-required="true" />
                 <Input
                     v-model="fullName"
                     class="custom-input-focus"
@@ -71,29 +81,44 @@ onMounted(() => {
 
             <!-- phone   -->
             <div class="flex flex-col gap-1">
-                <CustomLabel label="شماره موبایل"  />
+                <CustomLabel label="شماره موبایل" :is-required="true" />
                 <Input
                     v-model="phone"
                     class="custom-input-focus"
-                    id="register-identifier"
-                    type="text"
+                    id="register-phone"
+                    type="tel"
+                    inputmode="tel"
                 />
             </div>
 
             <!-- email   -->
             <div class="flex flex-col gap-1">
-                <CustomLabel label="ایمیل"  />
+                <CustomLabel label="ایمیل" :is-required="true" />
                 <Input
                     v-model="email"
                     class="custom-input-focus"
-                    id="register-identifier"
+                    id="register-email"
+                    type="email"
+                    inputmode="email"
+                />
+            </div>
+
+            <!-- nationalId -->
+            <div class="flex flex-col gap-1">
+                <CustomLabel label="کد ملی" :is-required="true" />
+                <Input
+                    v-model="nationalId"
+                    class="custom-input-focus"
+                    id="register-nationalId"
                     type="text"
+                    inputmode="numeric"
+                    maxlength="10"
                 />
             </div>
 
             <!-- password -->
             <div class="flex flex-col gap-1">
-                <CustomLabel label="مز عبور"  />
+                <CustomLabel label="رمز عبور" :is-required="true" />
                 <div class="relative">
                     <Input
                         v-model="password"

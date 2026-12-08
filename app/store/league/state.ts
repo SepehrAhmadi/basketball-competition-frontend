@@ -50,6 +50,8 @@ export function useLeagueState() {
 
   const eligibleTeams = ref<any[]>([]);
   const eligibleTeamsMeta = ref<any>(null);
+  const eligibleTeamsLoading = ref<boolean>(false);
+  const eligibleTeamsLoadingMore = ref<boolean>(false);
 
   const memberCandidates = ref<any[]>([]);
   const memberCandidatesMeta = ref<any>(null);
@@ -88,6 +90,8 @@ export function useLeagueState() {
     leagueMembersCan,
     eligibleTeams,
     eligibleTeamsMeta,
+    eligibleTeamsLoading,
+    eligibleTeamsLoadingMore,
     memberCandidates,
     memberCandidatesMeta,
   };

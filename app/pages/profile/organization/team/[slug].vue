@@ -71,6 +71,12 @@
                   سازمان : {{ teamOrganizationName }}
                 </div>
                 <div
+                  v-if="teamDetail?.ageCategory?.name"
+                  class="text-[14px] text-gray-600 dark:text-gray-300"
+                >
+                  رده سنی : {{ teamDetail.ageCategory.name }}
+                </div>
+                <div
                   v-if="teamDetail?.description"
                   class="text-[14px] text-gray-600 dark:text-gray-300 line-clamp-1"
                 >
@@ -300,6 +306,34 @@
           </div>
 
           <div class="flex flex-col gap-1">
+            <CustomLabel label="رده سنی" />
+            <Select v-model="ageCategoryId" dir="rtl">
+              <SelectTrigger
+                id="edit-team-age-category"
+                class="w-full custom-input-focus px-2 shadow-xs"
+                aria-label="انتخاب رده سنی"
+              >
+                <SelectValue placeholder="بدون رده سنی" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectGroup>
+                  <SelectItem :value="NO_AGE_CATEGORY" class="px-3">
+                    بدون رده سنی
+                  </SelectItem>
+                  <SelectItem
+                    v-for="cat in ageCategories"
+                    :key="cat.value"
+                    :value="String(cat.value)"
+                    class="px-3"
+                  >
+                    {{ cat.label }}
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex flex-col gap-1">
             <CustomLabel label="سال تأسیس" />
             <date-picker
               v-model="foundedDate"
@@ -359,7 +393,7 @@ const handlerStore = useHandlerStore();
 
 import { useBaseStore } from "~/store/base";
 const baseStore = useBaseStore();
-const { seasons } = storeToRefs(baseStore);
+const { seasons, ageCategories } = storeToRefs(baseStore);
 
 const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
@@ -403,8 +437,10 @@ const teamOrganizationName = computed(() => {
 
 // ─── Edit drawer state ────────────────────────────────────────────────
 
+const NO_AGE_CATEGORY = "NONE";
 const open = ref(false);
 const teamName = ref("");
+const ageCategoryId = ref<string>(NO_AGE_CATEGORY);
 const foundedDate = ref("");
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const logo = ref<File | null>(null);
@@ -415,12 +451,19 @@ const organizationId = ref(null);
 
 const fillForm = (team: {
   name?: string;
+  ageCategoryId?: number | null;
+  ageCategory?: { id: number; name: string } | null;
   foundedDate?: string;
   founded_date?: string;
   logoUrl?: string;
   logo?: string;
 }) => {
   teamName.value = team.name ?? "";
+  ageCategoryId.value = team.ageCategory?.id
+    ? String(team.ageCategory.id)
+    : team.ageCategoryId
+      ? String(team.ageCategoryId)
+      : NO_AGE_CATEGORY;
   foundedDate.value = team.foundedDate ?? team.founded_date ?? "";
   logo.value = null;
   logoPreview.value = team.logoUrl ?? team.logo ?? defaultAvatar;
@@ -432,6 +475,7 @@ const fillForm = (team: {
 
 const resetForm = () => {
   teamName.value = "";
+  ageCategoryId.value = NO_AGE_CATEGORY;
   foundedDate.value = "";
   logo.value = null;
   logoPreview.value = defaultAvatar;
@@ -477,6 +521,10 @@ const removeLogo = () => {
 const buildFormData = () => {
   const formData = new FormData();
   formData.append("name", teamName.value);
+  formData.append(
+    "ageCategoryId",
+    ageCategoryId.value === NO_AGE_CATEGORY ? "" : ageCategoryId.value,
+  );
   if (foundedDate.value) {
     formData.append("foundedDate", foundedDate.value);
   }
@@ -515,6 +563,9 @@ watch(teamDetail, (newValue) => {
 
 onMounted(() => {
   baseStore.getSeasons();
+  if (!ageCategories.value?.length) {
+    baseStore.getAgeCategories();
+  }
   teamStore.getTeamById(teamId.value);
 });
 </script>
