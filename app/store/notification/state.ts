@@ -24,6 +24,8 @@ export function useNotificationState() {
   const page = ref(1);
   const pageSize = ref(20);
   const loading = ref(false);
+  const markingAll = ref(false);
+  const markingIds = ref<number[]>([]);
 
   return {
     items,
@@ -32,5 +34,7 @@ export function useNotificationState() {
     page,
     pageSize,
     loading,
+    markingAll,
+    markingIds,
   };
 }

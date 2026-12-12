@@ -51,10 +51,14 @@ export function useNotificationActions(state: StateType) {
   };
 
   const markRead = async (id: number): Promise<boolean> => {
-    const axios = useApi();
     const target = state.items.value.find((i) => i.id === id);
     if (target?.isRead) return true;
+    if (state.markingAll.value || state.markingIds.value.includes(id)) {
+      return false;
+    }
 
+    const axios = useApi();
+    state.markingIds.value = [...state.markingIds.value, id];
     try {
       await axios.patch(`/notifications/${id}/read`);
       if (target) {
@@ -66,11 +70,15 @@ export function useNotificationActions(state: StateType) {
       return true;
     } catch {
       return false;
+    } finally {
+      state.markingIds.value = state.markingIds.value.filter((x) => x !== id);
     }
   };
 
   const markAllRead = async (): Promise<boolean> => {
+    if (state.markingAll.value) return false;
     const axios = useApi();
+    state.markingAll.value = true;
     try {
       await axios.patch("/notifications/read-all");
       state.items.value.forEach((i) => {
@@ -82,6 +90,8 @@ export function useNotificationActions(state: StateType) {
       const message = err.response?.data?.message || "خطا در خواندن اعلان‌ها";
       handlerStore.setError(message);
       return false;
+    } finally {
+      state.markingAll.value = false;
     }
   };
 

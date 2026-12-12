@@ -171,6 +171,7 @@
                   class="text-[10px] dark:text-gray-300"
                   size="sm"
                   aria-label="انتخاب لوگوی سازمان"
+                  :disabled="handlerStore.loadingBtn"
                   @click="triggerFileInput"
                 >
                   انتخاب تصویر
@@ -180,6 +181,7 @@
                   class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی سازمان"
+                  :disabled="handlerStore.loadingBtn"
                   @click="removeLogo"
                 >
                   <icon-trash class="text-white size-4" />
@@ -246,7 +248,14 @@
         </div>
 
         <DrawerFooter>
-          <Button @click="handleSubmit" class="dark:text-gray-300">ثبت</Button>
+          <Button
+            :disabled="handlerStore.loadingBtn"
+            @click="handleSubmit"
+            class="dark:text-gray-300"
+          >
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>ثبت</span>
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
@@ -260,7 +269,9 @@ import defaultAvatar from "../../../assets/img/avatar.png";
 import teamLogo from "../../../assets/img/icon/team.png";
 
 import { useOrganizationStore } from "~/store/organization";
+import { useHandlerStore } from "~/store/handler";
 const organizationStore = useOrganizationStore();
+const handlerStore = useHandlerStore();
 const { organizationList, organizationListMeta } =
   storeToRefs(organizationStore);
 const { loading: orgLoading, loadingMore: orgLoadingMore } =
@@ -316,6 +327,7 @@ const handleLogoChange = (event: Event) => {
 };
 
 const removeLogo = () => {
+  if (handlerStore.loadingBtn) return;
   logo.value = null;
   logoPreview.value = defaultAvatar;
   removeLogoFlag.value = true;
@@ -339,6 +351,7 @@ const buildFormData = () => {
 };
 
 const handleSubmit = () => {
+  if (handlerStore.loadingBtn) return;
   organizationStore.createOrganization(buildFormData()).then(() => {
     page.value = 1;
     loadOrganizations(false);
@@ -348,6 +361,7 @@ const handleSubmit = () => {
 };
 
 const triggerFileInput = () => {
+  if (handlerStore.loadingBtn) return;
   fileInputRef.value?.click();
 };
 

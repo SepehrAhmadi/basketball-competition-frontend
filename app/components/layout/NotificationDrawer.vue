@@ -53,12 +53,17 @@ const formatFullDate = (iso: string) => {
 
 const onSelectItem = async (item: UserNotificationItem) => {
   expandedId.value = expandedId.value === item.id ? null : item.id;
-  if (!item.isRead) {
+  if (
+    !item.isRead &&
+    !notificationStore.markingAll &&
+    !notificationStore.markingIds.includes(item.id)
+  ) {
     await notificationStore.markRead(item.id);
   }
 };
 
 const loadMore = () => {
+  if (notificationStore.loading) return;
   notificationStore.fetchList({
     page: notificationStore.page + 1,
     append: true,
@@ -97,9 +102,14 @@ watch(open, (isOpen) => {
                 variant="outline"
                 size="sm"
                 class="h-8 px-2.5 text-[11px]"
+                :disabled="notificationStore.markingAll || notificationStore.loading"
                 @click="notificationStore.markAllRead()"
               >
-                <icon-check-double class="size-3.5 ml-1" />
+                <icon-spinner
+                  v-if="notificationStore.markingAll"
+                  class="size-3.5 ml-1 animate-spin"
+                />
+                <icon-check-double v-else class="size-3.5 ml-1" />
                 خواندن همه
               </Button>
 
@@ -139,7 +149,11 @@ watch(open, (isOpen) => {
               v-for="item in notificationStore.items"
               :key="item.id"
               type="button"
-              class="w-full text-right rounded-xl border p-3 transition-colors cursor-pointer"
+              :disabled="
+                notificationStore.markingAll ||
+                notificationStore.markingIds.includes(item.id)
+              "
+              class="w-full text-right rounded-xl border p-3 transition-colors cursor-pointer disabled:opacity-60"
               :class="
                 !item.isRead
                   ? 'border-primary/30 bg-primary/5 hover:bg-primary/10'
@@ -185,11 +199,15 @@ watch(open, (isOpen) => {
                 type="button"
                 variant="outline"
                 size="sm"
-                class="w-full text-xs"
+                class="w-full text-xs flex items-center justify-center gap-1.5"
                 :disabled="notificationStore.loading"
                 @click="loadMore"
               >
-                مشاهده بیشتر
+                <icon-spinner
+                  v-if="notificationStore.loading"
+                  class="size-3.5 animate-spin"
+                />
+                <span>مشاهده بیشتر</span>
               </Button>
             </div>
           </template>

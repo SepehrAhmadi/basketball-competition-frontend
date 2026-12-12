@@ -20,6 +20,7 @@ const password = ref("");
 const roles = ref([]);
 
 const submit = async () => {
+    if (authStore.loading) return;
     const selectedRoles = roles.value.map((role: any) => role.value);
     const trimmedNationalId = nationalId.value.trim();
 
@@ -209,10 +210,14 @@ onMounted(() => {
         <CardFooter class="flex flex-col gap-3 justify-center items-center">
             <Button
                 @click="submit"
+                :disabled="authStore.loading"
                 class="w-full flex justify-center items-center gap-2"
             >
-                <div class="dark:text-gray-200">ثبت‌نام</div>
-                <icon-user-add class="size-5 dark:text-gray-200" />
+                <Spinner v-if="authStore.loading" />
+                <template v-else>
+                    <div class="dark:text-gray-200">ثبت‌نام</div>
+                    <icon-user-add class="size-5 dark:text-gray-200" />
+                </template>
             </Button>
             <div class="w-full text-xs flex gap-2 justify-center items-center">
                 <span> قبلاً حساب دارید؟ </span>

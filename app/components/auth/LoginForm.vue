@@ -15,6 +15,7 @@ const identifier = ref("");
 const password = ref("");
 
 const submit = () => {
+  if (authStore.loading) return;
   if (identifier.value && password.value) {
     authStore.login(
       {
@@ -75,10 +76,14 @@ const submit = () => {
     <CardFooter class="flex flex-col gap-3">
       <Button
         @click="submit"
+        :disabled="authStore.loading"
         class="w-full flex justify-center items-center gap-2"
       >
-        <div class="dark:text-gray-200">ورود</div>
-        <icon-login class="size-5 dark:text-gray-200" />
+        <Spinner v-if="authStore.loading" />
+        <template v-else>
+          <div class="dark:text-gray-200">ورود</div>
+          <icon-login class="size-5 dark:text-gray-200" />
+        </template>
       </Button>
       <div class="w-full text-xs flex gap-2 justify-center items-center">
         <span> حساب کاربری ندارید؟ </span>
