@@ -127,11 +127,17 @@ export function useCompetitionActions(state: StateType) {
     state.seriesGames.value = [];
   };
 
+  const resetScoresheet = () => {
+    state.scoresheet.value = null;
+    state.scoresheetError.value = false;
+  };
+
   const resetCompetition = () => {
     state.groups.value = [];
     state.groupsFormat.value = null;
     resetGames();
     resetBracket();
+    resetScoresheet();
   };
 
   // ─── Bracket ───────────────────────────────────────────────────────────
@@ -201,6 +207,50 @@ export function useCompetitionActions(state: StateType) {
       });
   };
 
+  // ─── Single game scoresheet ───────────────────────────────────────────
+
+  let latestScoresheetRequest = 0;
+
+  const getPublicScoresheet = (
+    editionId: number | string,
+    gameId: number | string,
+    options?: { silent?: boolean },
+  ) => {
+    const axios = useApi();
+    const requestId = ++latestScoresheetRequest;
+    const silent = options?.silent === true;
+
+    if (!silent) {
+      state.scoresheetLoading.value = true;
+      state.scoresheetError.value = false;
+    }
+
+    return axios
+      .get(`/league-editions/${editionId}/games/${gameId}/scoresheet`)
+      .then((res) => {
+        if (requestId !== latestScoresheetRequest) return res.data.data;
+        const data = res.data.data;
+        state.scoresheet.value = data ?? null;
+        state.scoresheetError.value = false;
+        return data;
+      })
+      .catch((err) => {
+        if (requestId !== latestScoresheetRequest) return null;
+        if (!silent) {
+          state.scoresheet.value = null;
+          state.scoresheetError.value = true;
+          const message = err.response?.data?.message || "خطای سرور";
+          handlerStore.setError(message);
+        }
+        return null;
+      })
+      .finally(() => {
+        if (!silent && requestId === latestScoresheetRequest) {
+          state.scoresheetLoading.value = false;
+        }
+      });
+  };
+
   // ─── League teams (filter options) ─────────────────────────────────────
 
   const getPublicLeagueTeams = (editionId: number | string) => {
@@ -235,8 +285,10 @@ export function useCompetitionActions(state: StateType) {
     getPublicLeagueTeams,
     getPublicBracket,
     getPublicSeriesGames,
+    getPublicScoresheet,
     resetGames,
     resetBracket,
+    resetScoresheet,
     resetCompetition,
   };
 }

@@ -115,6 +115,7 @@
 
     <ViewCompetitionLeagueBracketSeriesGamesDrawer
       v-model:open="drawerOpen"
+      :league-id="leagueId"
       :series="selectedSeries"
       :total-rounds="totalRounds"
       :games="seriesGames"

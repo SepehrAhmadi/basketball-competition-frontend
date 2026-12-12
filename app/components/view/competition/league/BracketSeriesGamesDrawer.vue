@@ -151,12 +151,17 @@
           <Card
             v-for="game in games"
             :key="game.id"
+            role="button"
+            tabindex="0"
+            :aria-label="`مشاهده جزئیات بازی ${game.homeTeam?.team?.name ?? ''} مقابل ${game.awayTeam?.team?.name ?? ''}`"
             :class="
               cn(
-                'w-full shadow-xs! rounded-4xl gap-3 py-4',
+                'w-full shadow-xs! rounded-4xl gap-3 py-4 cursor-pointer transition-colors hover:border-gray-300 dark:hover:border-gray-700',
                 game.status === 'CANCELED' && 'opacity-60',
               )
             "
+            @click="openGamePage(game)"
+            @keydown.enter.prevent="openGamePage(game)"
           >
             <CardContent class="px-4 flex flex-col gap-3">
               <div
@@ -173,12 +178,20 @@
                 <span
                   :class="
                     cn(
-                      'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
+                      'inline-flex items-center gap-1 w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
                       getStatusClass(game.status),
                     )
                   "
                 >
+                  <span
+                    v-if="game.status === 'LIVE'"
+                    class="size-1.5 rounded-full bg-sport-accent animate-pulse"
+                    aria-hidden="true"
+                  />
                   {{ getStatusLabel(game.status) }}
+                  <template v-if="game.status === 'LIVE' && game.currentPeriod">
+                    · {{ getPeriodLabel(game.currentPeriod) }}
+                  </template>
                 </span>
               </div>
 
@@ -344,6 +357,7 @@ import teamLogo from "~/assets/img/icon/team.png";
 
 const props = defineProps<{
   open: boolean;
+  leagueId?: number | string;
   series: any | null;
   totalRounds: number;
   games: any[];
@@ -353,6 +367,23 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "update:open", value: boolean): void;
 }>();
+
+const route = useRoute();
+
+const openGamePage = (game: any) => {
+  const slug = route.params.slug;
+  if (!slug || !game?.id) return;
+  emit("update:open", false);
+  navigateTo({
+    path: `/competitions/${slug}/games/${game.id}`,
+    query: props.leagueId ? { editionId: String(props.leagueId) } : undefined,
+  });
+};
+
+const getPeriodLabel = (period?: number | null): string => {
+  if (!period) return "";
+  return period <= 4 ? `Q${period}` : `OT${period - 4}`;
+};
 
 const seriesTitle = computed(() => {
   if (!props.series) return "جزئیات سری";
@@ -383,7 +414,7 @@ const getStatusClass = (status: string): string => {
 };
 
 const hasScore = (game: any): boolean =>
-  game.status === "FINISHED" &&
+  (game.status === "FINISHED" || game.status === "LIVE") &&
   game.homeScore !== null &&
   game.homeScore !== undefined &&
   game.awayScore !== null &&
@@ -391,6 +422,9 @@ const hasScore = (game: any): boolean =>
 
 const getScoreClass = (game: any, side: "home" | "away"): string => {
   if (game.winnerLeagueTeamId == null) {
+    if (game.status === "LIVE") {
+      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
+    }
     return "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400";
   }
   const team = side === "home" ? game.homeTeam : game.awayTeam;

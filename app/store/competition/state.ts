@@ -18,6 +18,10 @@ export function useCompetitionState() {
   const seriesGamesLoading = ref<boolean>(false);
   const seriesGames = ref<any[]>([]);
 
+  const scoresheetLoading = ref<boolean>(false);
+  const scoresheet = ref<any | null>(null);
+  const scoresheetError = ref<boolean>(false);
+
   return {
     groupsLoading,
     groupsFormat,
@@ -31,5 +35,8 @@ export function useCompetitionState() {
     bracket,
     seriesGamesLoading,
     seriesGames,
+    scoresheetLoading,
+    scoresheet,
+    scoresheetError,
   };
 }
