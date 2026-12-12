@@ -65,12 +65,17 @@
           <Card
             v-for="game in games"
             :key="game.id"
+            role="button"
+            tabindex="0"
+            :aria-label="`مشاهده جزئیات بازی ${game.homeTeam?.team?.name ?? ''} مقابل ${game.awayTeam?.team?.name ?? ''}`"
             :class="
               cn(
-                'w-full shadow-xs! rounded-4xl gap-3 py-4 mb-2',
+                'w-full shadow-xs! rounded-4xl gap-3 py-4 mb-2 cursor-pointer transition-colors hover:border-gray-300 dark:hover:border-gray-700',
                 game.status === 'CANCELED' && 'opacity-60',
               )
             "
+            @click="openGamePage(game)"
+            @keydown.enter.prevent="openGamePage(game)"
           >
             <CardContent class="px-4 flex flex-col gap-3">
               <div
@@ -108,6 +113,9 @@
                       aria-hidden="true"
                     />
                     {{ getStatusLabel(game.status) }}
+                    <template v-if="game.status === 'LIVE' && game.currentPeriod">
+                      · {{ getPeriodLabel(game.currentPeriod) }}
+                    </template>
                   </span>
                 </div>
               </div>
@@ -403,7 +411,22 @@ const props = defineProps<{
   leagueId: number | string;
 }>();
 
+const route = useRoute();
 const competitionStore = useCompetitionStore();
+
+const openGamePage = (game: any) => {
+  const slug = route.params.slug;
+  if (!slug || !game?.id) return;
+  navigateTo({
+    path: `/competitions/${slug}/games/${game.id}`,
+    query: { editionId: String(props.leagueId) },
+  });
+};
+
+const getPeriodLabel = (period?: number | null): string => {
+  if (!period) return "";
+  return period <= 4 ? `Q${period}` : `OT${period - 4}`;
+};
 const { games, gamesMeta, gamesLoading, groups, teamOptions } =
   storeToRefs(competitionStore);
 
@@ -626,7 +649,7 @@ onMounted(() => {
 });
 
 const hasScore = (game: any): boolean =>
-  game.status === "FINISHED" &&
+  (game.status === "FINISHED" || game.status === "LIVE") &&
   game.homeScore !== null &&
   game.homeScore !== undefined &&
   game.awayScore !== null &&
@@ -637,6 +660,9 @@ const getScoreClass = (game: any, side: "home" | "away"): string => {
     game.winnerLeagueTeamId === null ||
     game.winnerLeagueTeamId === undefined
   ) {
+    if (game.status === "LIVE") {
+      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400";
+    }
     return "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400";
   }
 
