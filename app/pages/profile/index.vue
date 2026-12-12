@@ -35,18 +35,37 @@
         <view-profile-organization />
       </TabsContent>
 
-      <TabsContent value="info" class="mt-3">
-        <view-profile-edit-profile />
-        <div class="mt-6">
-          <div class="flex items-center gap-2">
-            <icon-document class="size-3.75 text-gray-500 dark:text-gray-300" />
-            <div class="text-[11px] text-gray-500 dark:text-gray-300">
-              اطلاعات تکمیلی
+      <TabsContent
+        value="info"
+        class="mt-3 flex flex-col min-h-[calc(100dvh-14.5rem)]"
+      >
+        <div>
+          <view-profile-edit-profile />
+          <div class="mt-6">
+            <div class="flex items-center gap-2">
+              <icon-document class="size-3.75 text-gray-500 dark:text-gray-300" />
+              <div class="text-[11px] text-gray-500 dark:text-gray-300">
+                اطلاعات تکمیلی
+              </div>
             </div>
+            <view-profile-coach v-if="canSetCoachInfo" />
+            <view-profile-referee v-if="canSetRefereeInfo" />
+            <view-profile-player v-if="canSetPlayerInfo" />
           </div>
-          <view-profile-coach v-if="canSetCoachInfo" />
-          <view-profile-referee v-if="canSetRefereeInfo" />
-          <view-profile-player v-if="canSetPlayerInfo" />
+        </div>
+
+        <div class="mt-auto pt-6">
+          <div class="pt-4 border-t border-border/60">
+            <Button
+              type="button"
+              variant="outline"
+              class="w-full h-11 rounded-xl border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 cursor-pointer"
+              @click="handleLogout"
+            >
+              <icon-logout class="size-4 ml-2" />
+              <span>خروج از حساب کاربری</span>
+            </Button>
+          </div>
         </div>
       </TabsContent>
     </Tabs>
@@ -55,11 +74,36 @@
 
 <script setup lang="ts">
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuthStore } from "~/store/auth";
 
+const route = useRoute();
+const authStore = useAuthStore();
 const { canSetCoachInfo, canSetRefereeInfo, canSetPlayerInfo } =
   usePermissions();
 
-const activeTab = ref<"leagues" | "organizations" | "info">("leagues");
+type ProfileTab = "leagues" | "organizations" | "info";
+
+const resolveTab = (raw: unknown): ProfileTab => {
+  if (raw === "info" || raw === "organizations" || raw === "leagues") {
+    return raw;
+  }
+  return "leagues";
+};
+
+const activeTab = ref<ProfileTab>(resolveTab(route.query.tab));
+
+watch(
+  () => route.query.tab,
+  (nextTab) => {
+    if (nextTab) {
+      activeTab.value = resolveTab(nextTab);
+    }
+  },
+);
+
+const handleLogout = () => {
+  authStore.logout();
+};
 
 definePageMeta({
   middleware: ["auth"],
