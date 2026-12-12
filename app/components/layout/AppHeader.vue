@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { useAuthStore } from "~/store/auth";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useNotificationStore } from "~/store/notification";
+import type { UserNotificationItem } from "~/store/notification/state";
 import logoLight from "~/assets/img/logo.png";
 import logoDark from "~/assets/img/logo-dark.png";
 
 const props = defineProps<{ scrolled?: boolean }>();
 
-const authStore = useAuthStore();
+const router = useRouter();
+const notificationStore = useNotificationStore();
+const { $socket } = useNuxtApp();
 
 type Theme = "light" | "dark";
 
@@ -14,6 +17,16 @@ const THEME_KEY = "theme";
 const DEFAULT_THEME: Theme = "light";
 
 const theme = ref<Theme>(DEFAULT_THEME);
+const drawerOpen = ref(false);
+
+const tokenCookie = useCookie<string | null>("token");
+const isLoggedIn = computed(() => Boolean(tokenCookie.value));
+
+const badgeText = computed(() =>
+  notificationStore.unreadCount > 99
+    ? "99+"
+    : String(notificationStore.unreadCount),
+);
 
 const applyTheme = (value: Theme) => {
   const root = document.documentElement;
@@ -35,9 +48,50 @@ const toggleTheme = () => {
   setTheme(theme.value === "dark" ? "light" : "dark");
 };
 
-const handleLogout = () => {
-  authStore.logout();
+const goToProfileInfo = () => {
+  router.push({ path: "/profile", query: { tab: "info" } });
 };
+
+const openNotifications = () => {
+  if (!isLoggedIn.value) {
+    router.push("/auth");
+    return;
+  }
+  drawerOpen.value = true;
+};
+
+const onIncomingNotification = (payload: UserNotificationItem) => {
+  notificationStore.pushIncoming(payload);
+};
+
+const syncRealtimeSession = (hasToken: boolean) => {
+  if (!hasToken) {
+    notificationStore.reset();
+    if ($socket?.connected) {
+      $socket.disconnect();
+    }
+    return;
+  }
+
+  notificationStore.fetchUnreadCount();
+  if ($socket) {
+    $socket.off("notification:new", onIncomingNotification);
+    $socket.on("notification:new", onIncomingNotification);
+    if ($socket.connected) {
+      $socket.disconnect();
+    }
+    $socket.connect();
+  }
+};
+
+watch(
+  tokenCookie,
+  (val) => {
+    if (import.meta.client) {
+      syncRealtimeSession(Boolean(val));
+    }
+  },
+);
 
 onMounted(() => {
   const saved = localStorage.getItem(THEME_KEY);
@@ -46,6 +100,14 @@ onMounted(() => {
 
   theme.value = next;
   applyTheme(next);
+
+  syncRealtimeSession(isLoggedIn.value);
+});
+
+onBeforeUnmount(() => {
+  if ($socket) {
+    $socket.off("notification:new", onIncomingNotification);
+  }
 });
 </script>
 
@@ -79,42 +141,35 @@ onMounted(() => {
         <span class="sr-only">Toggle theme</span>
       </Button>
 
-      <DropdownMenu dir="rtl">
-        <DropdownMenuTrigger as-child dir="rtl">
-          <Button
-            dir="rtl"
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
-            aria-label="User menu"
-          >
-            <icon-user class="size-5" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          class="min-w-40 flex flex-col gap-4 p-2"
-          dir="rtl"
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        class="relative cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
+        aria-label="اعلان‌ها"
+        @click="openNotifications"
+      >
+        <icon-bell class="size-5" aria-hidden="true" />
+        <span
+          v-if="notificationStore.unreadCount > 0"
+          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center leading-none"
         >
-          <div class="flex justify-start items-center gap-2">
-            <icon-user class="size-4" />
-            <div class="text-[11px]">سپهر احمدی</div>
-          </div>
-          <button class="flex justify-start items-center gap-2">
-            <icon-edit-box class="size-4" />
-            <div class="text-[11px]">ویرایش پروفایل</div>
-          </button>
-          <button
-            @click="handleLogout"
-            class="flex justify-start items-center gap-2 text-red-700 dark:text-red-500"
-          >
-            <icon-logout class="size-4" />
-            <div class="text-[11px]">خروج</div>
-          </button>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          {{ badgeText }}
+        </span>
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
+        aria-label="اطلاعات شخصی"
+        @click="goToProfileInfo"
+      >
+        <icon-user class="size-5" aria-hidden="true" />
+      </Button>
     </div>
+
+    <layout-notification-drawer v-model:open="drawerOpen" />
   </header>
 </template>
