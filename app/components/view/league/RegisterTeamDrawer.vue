@@ -190,11 +190,14 @@
           class="w-full dark:text-gray-100"
           @click="handleRegisterSubmit"
         >
-          {{
-            selectedTeam
-              ? `ثبت «${selectedTeam.team.name}»`
-              : "ابتدا یک تیم انتخاب کنید"
-          }}
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <template v-else>
+            {{
+              selectedTeam
+                ? `ثبت «${selectedTeam.team.name}»`
+                : "ابتدا یک تیم انتخاب کنید"
+            }}
+          </template>
         </Button>
       </DrawerFooter>
     </DrawerContent>

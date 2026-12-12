@@ -93,10 +93,12 @@
                     <AlertDialogFooter>
                       <AlertDialogCancel>انصراف</AlertDialogCancel>
                       <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90"
+                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                        :disabled="handlerStore.loadingBtn"
                         @click="confirmDelete"
                       >
-                        حذف
+                        <Spinner v-if="handlerStore.loadingBtn" />
+                        <span v-else>حذف</span>
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -174,6 +176,7 @@
                   class="text-[10px]"
                   size="sm"
                   aria-label="انتخاب لوگوی سازمان"
+                  :disabled="handlerStore.loadingBtn"
                   @click="triggerFileInput"
                 >
                   انتخاب تصویر
@@ -183,6 +186,7 @@
                   class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی سازمان"
+                  :disabled="handlerStore.loadingBtn"
                   @click="removeLogo"
                 >
                   <icon-trash class="text-white size-4" />
@@ -249,7 +253,10 @@
         </div>
 
         <DrawerFooter>
-          <Button @click="handleSubmit">ثبت</Button>
+          <Button :disabled="handlerStore.loadingBtn" @click="handleSubmit">
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>ثبت</span>
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
@@ -292,6 +299,7 @@
                   class="text-[10px]"
                   size="sm"
                   aria-label="انتخاب لوگوی تیم"
+                  :disabled="handlerStore.loadingBtn"
                   @click="teamFileInputRef?.click()"
                 >
                   انتخاب تصویر
@@ -301,6 +309,7 @@
                   class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی تیم"
+                  :disabled="handlerStore.loadingBtn"
                   @click="removeTeamLogo"
                 >
                   <icon-trash class="text-white size-4" />
@@ -364,7 +373,10 @@
         </div>
 
         <DrawerFooter>
-          <Button @click="handleTeamSubmit">ثبت</Button>
+          <Button :disabled="handlerStore.loadingBtn" @click="handleTeamSubmit">
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>ثبت</span>
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
@@ -488,6 +500,7 @@ const buildFormData = () => {
 };
 
 const handleSubmit = () => {
+  if (handlerStore.loadingBtn) return;
   if (!name.value || !city.value || !phone.value || !email.value) {
     handlerStore.setError("لطفا موارد الزامی را وارد کنید");
     return;
@@ -501,6 +514,7 @@ const handleSubmit = () => {
 };
 
 const confirmDelete = () => {
+  if (handlerStore.loadingBtn) return;
   organizationStore.deleteOrganization(organizationId.value).then(() => {
     navigateTo("/profile");
   });
@@ -587,6 +601,7 @@ const buildTeamFormData = () => {
 };
 
 const handleTeamSubmit = () => {
+  if (handlerStore.loadingBtn) return;
   if (!teamName.value) {
     handlerStore.setError("لطفا نام تیم را وارد کنید");
     return;

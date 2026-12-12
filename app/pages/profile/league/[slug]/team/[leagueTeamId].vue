@@ -86,10 +86,12 @@
                 <AlertDialogFooter>
                   <AlertDialogCancel>انصراف</AlertDialogCancel>
                   <AlertDialogAction
-                    class="bg-destructive text-white hover:bg-destructive/90"
+                    class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                    :disabled="handlerStore.loadingBtn"
                     @click="confirmDelete"
                   >
-                    حذف
+                    <Spinner v-if="handlerStore.loadingBtn" />
+                    <span v-else>حذف</span>
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -228,7 +230,7 @@
                   size="icon-sm"
                   class="rounded-full! shrink-0 dark:text-gray-300"
                   :variant="person.selected ? 'default' : 'outline'"
-                  :disabled="busyId !== null"
+                  :disabled="busyId !== null || handlerStore.loadingBtn"
                   :aria-label="
                     person.selected ? 'حذف از ترکیب' : 'افزودن به ترکیب'
                   "
@@ -448,7 +450,9 @@ watch(activeTab, (tab) => {
 });
 
 const toggle = async (person: any) => {
-  if (isLocked(person) || busyId.value !== null) return;
+  if (isLocked(person) || busyId.value !== null || handlerStore.loadingBtn) {
+    return;
+  }
   busyId.value = person.teamSeasonMemberId;
   const role: "COACH" | "PLAYER" =
     person.role === "COACH" ? "COACH" : "PLAYER";
@@ -473,6 +477,7 @@ const toggle = async (person: any) => {
 };
 
 const confirmDelete = async () => {
+  if (handlerStore.loadingBtn) return;
   const seriesId =
     teamDetail.value?.edition?.series?.id ?? leagueDetail.value?.series?.id;
   await leagueStore.unregisterTeam(leagueId.value, leagueTeamId.value);

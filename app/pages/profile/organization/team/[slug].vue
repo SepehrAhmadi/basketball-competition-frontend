@@ -106,10 +106,12 @@
                     <AlertDialogFooter>
                       <AlertDialogCancel>انصراف</AlertDialogCancel>
                       <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90"
+                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                        :disabled="handlerStore.loadingBtn"
                         @click="confirmDelete"
                       >
-                        حذف
+                        <Spinner v-if="handlerStore.loadingBtn" />
+                        <span v-else>حذف</span>
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -277,6 +279,7 @@
                   class="text-[10px] dark:text-gray-300"
                   size="sm"
                   aria-label="انتخاب لوگوی تیم"
+                  :disabled="handlerStore.loadingBtn"
                   @click="triggerFileInput"
                 >
                   انتخاب تصویر
@@ -286,6 +289,7 @@
                   class="text-[10px] bg-red-500 hover:bg-red-500/90 dark:bg-red-600 dark:hover:bg-red-600/90"
                   size="sm"
                   aria-label="حذف لوگوی تیم"
+                  :disabled="handlerStore.loadingBtn"
                   @click="removeLogo"
                 >
                   <icon-trash class="text-white size-4" />
@@ -349,7 +353,14 @@
         </div>
 
         <DrawerFooter>
-          <Button @click="handleSubmit" class="dark:text-gray-300">ثبت</Button>
+          <Button
+            :disabled="handlerStore.loadingBtn"
+            @click="handleSubmit"
+            class="dark:text-gray-300"
+          >
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>ثبت</span>
+          </Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
@@ -536,6 +547,7 @@ const buildFormData = () => {
 };
 
 const handleSubmit = () => {
+  if (handlerStore.loadingBtn) return;
   if (!teamName.value) {
     handlerStore.setError("لطفا نام تیم را وارد کنید");
     return;
@@ -547,6 +559,7 @@ const handleSubmit = () => {
 };
 
 const confirmDelete = () => {
+  if (handlerStore.loadingBtn) return;
   organizationId.value = teamDetail.value.organizationId;
   teamStore.deleteTeam(teamId.value).then(() => {
     navigateTo(`/profile/organization/${organizationId.value}`);

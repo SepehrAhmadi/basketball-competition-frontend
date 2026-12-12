@@ -59,11 +59,15 @@
             <Button
               type="button"
               variant="outline"
+              :disabled="authStore.loading"
               class="w-full h-11 rounded-xl border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 cursor-pointer"
               @click="handleLogout"
             >
-              <icon-logout class="size-4 ml-2" />
-              <span>خروج از حساب کاربری</span>
+              <Spinner v-if="authStore.loading" />
+              <template v-else>
+                <icon-logout class="size-4 ml-2" />
+                <span>خروج از حساب کاربری</span>
+              </template>
             </Button>
           </div>
         </div>
@@ -102,6 +106,7 @@ watch(
 );
 
 const handleLogout = () => {
+  if (authStore.loading) return;
   authStore.logout();
 };
 

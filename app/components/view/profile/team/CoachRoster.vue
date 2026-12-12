@@ -144,10 +144,12 @@
                     <AlertDialogFooter>
                       <AlertDialogCancel>انصراف</AlertDialogCancel>
                       <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90"
+                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                        :disabled="handlerStore.loadingBtn"
                         @click="confirmDelete(member)"
                       >
-                        حذف
+                        <Spinner v-if="handlerStore.loadingBtn" />
+                        <span v-else>حذف</span>
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -386,11 +388,14 @@
             @click="handleAddSubmit"
             class="w-full dark:text-gray-100"
           >
-            {{
-              selectedUser
-                ? `ثبت «${selectedUser.fullName}»`
-                : "ابتدا یک مربی انتخاب کنید"
-            }}
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <template v-else>
+              {{
+                selectedUser
+                  ? `ثبت «${selectedUser.fullName}»`
+                  : "ابتدا یک مربی انتخاب کنید"
+              }}
+            </template>
           </Button>
         </DrawerFooter>
       </DrawerContent>
@@ -444,8 +449,13 @@
         </div>
 
         <DrawerFooter>
-          <Button @click="handleEditSubmit" class="dark:text-gray-300">
-            ذخیره
+          <Button
+            :disabled="handlerStore.loadingBtn"
+            @click="handleEditSubmit"
+            class="dark:text-gray-300"
+          >
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>ذخیره</span>
           </Button>
         </DrawerFooter>
       </DrawerContent>
@@ -574,7 +584,7 @@ const resetAddForm = () => {
 };
 
 const handleAddSubmit = () => {
-  if (!selectedUser.value) return;
+  if (!selectedUser.value || handlerStore.loadingBtn) return;
 
   const payload = {
     userId: selectedUser.value.id,
@@ -604,7 +614,7 @@ const openEditDrawer = (member: any) => {
 };
 
 const handleEditSubmit = () => {
-  if (!editingMember.value) return;
+  if (!editingMember.value || handlerStore.loadingBtn) return;
 
   teamStore
     .updateRosterMember(teamId.value, editingMember.value.id, {
@@ -624,6 +634,7 @@ const handleEditSubmit = () => {
 // ─── Delete ────────────────────────────────────────────────────────────
 
 const confirmDelete = (member: any) => {
+  if (handlerStore.loadingBtn) return;
   teamStore
     .removeRosterMember(teamId.value, member.id, props.seasonId)
     .then(() => {

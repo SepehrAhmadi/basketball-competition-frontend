@@ -346,9 +346,11 @@ onUnmounted(() => {
             variant="outline"
             size="sm"
             class="rounded-full text-[11px]"
+            :disabled="scoresheetLoading"
             @click="resolveEditionIdAndLoad"
           >
-            تلاش مجدد
+            <Spinner v-if="scoresheetLoading" />
+            <span v-else>تلاش مجدد</span>
           </Button>
           <Button
             size="sm"

@@ -327,7 +327,8 @@
                                         :disabled="!!userProfile?.lock || handlerStore.loadingBtn"
                                         @click="handleDeleteAccount"
                                     >
-                                        تأیید و حذف حساب
+                                        <Spinner v-if="handlerStore.loadingBtn" />
+                                        <span v-else>تأیید و حذف حساب</span>
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
