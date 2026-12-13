@@ -7,6 +7,7 @@ import type { BoxScorePlayerRow } from "./MatchOverviewTab.vue";
 const props = defineProps<{
   game: any;
   boxScore: { home: BoxScorePlayerRow[]; away: BoxScorePlayerRow[] };
+  teamStats?: { home?: any; away?: any };
 }>();
 
 const emit = defineEmits<{
@@ -21,17 +22,21 @@ const isLive = computed(() => props.game?.status === "LIVE");
 const teams = computed(() => [
   {
     key: "home",
+    teamId: props.game?.homeTeam?.team?.id ?? null,
     teamName: props.game?.homeTeam?.team?.name ?? "میزبان",
     logoUrl: props.game?.homeTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.homeScore ?? null,
     players: props.boxScore?.home ?? [],
+    totals: props.teamStats?.home ?? null,
   },
   {
     key: "away",
+    teamId: props.game?.awayTeam?.team?.id ?? null,
     teamName: props.game?.awayTeam?.team?.name ?? "میهمان",
     logoUrl: props.game?.awayTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.awayScore ?? null,
     players: props.boxScore?.away ?? [],
+    totals: props.teamStats?.away ?? null,
   },
 ]);
 
@@ -51,7 +56,39 @@ const formatPct = (val: number | null | undefined): string => {
       <CardContent class="px-4 flex flex-col gap-3">
         <!-- Team Card Header -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
+          <NuxtLink
+            v-if="team.teamId"
+            :to="`/teams/${team.teamId}`"
+            class="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
+            :aria-label="`مشاهده تیم ${team.teamName}`"
+          >
+            <div
+              class="shrink-0 w-7 h-7 rounded-full border border-gray-300 bg-primary overflow-hidden"
+            >
+              <img
+                v-if="team.logoUrl"
+                :src="team.logoUrl"
+                :alt="team.teamName"
+                class="object-cover w-full h-full"
+              />
+              <img
+                v-else
+                :src="teamLogo"
+                alt="لوگوی تیم"
+                class="object-cover w-full h-full p-1"
+              />
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 class="text-[13px] font-semibold truncate">
+                {{ team.teamName }}
+              </h2>
+              <span class="text-[9px] text-gray-500 dark:text-gray-400">
+                برای مشاهده جزئیات روی بازیکن کلیک کنید
+              </span>
+            </div>
+          </NuxtLink>
+
+          <div v-else class="flex items-center gap-2 min-w-0">
             <div
               class="shrink-0 w-7 h-7 rounded-full border border-gray-300 bg-primary overflow-hidden"
             >
@@ -201,6 +238,35 @@ const formatPct = (val: number | null | undefined): string => {
                 <td class="text-center py-2.5 px-2 tabular-nums">
                   {{ player.drb }}
                 </td>
+              </tr>
+              <tr
+                v-if="team.totals"
+                class="text-[11px] font-bold border-t-2 border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-800/40"
+              >
+                <td class="sticky right-0 z-10 bg-card py-2.5 pl-3 pr-1">
+                  مجموع
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.points }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.trb }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.ast }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.stl }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.blk }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.tov }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.pf }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.fg2m }}/{{ team.totals.fg2a }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.fg3m }}/{{ team.totals.fg3a }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.ftm }}/{{ team.totals.fta }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">
+                  {{ formatPct(team.totals.fgPct) }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.orb }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.drb }}</td>
               </tr>
             </tbody>
           </table>

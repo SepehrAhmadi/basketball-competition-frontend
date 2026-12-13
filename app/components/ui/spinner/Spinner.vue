@@ -12,6 +12,6 @@ const props = defineProps<{
     <!-- <Loading03Icon role="status" aria-label="Loading" :class="cn('size-4 animate-spin', props.class)" /> -->
     <icon-spinner
         aria-label="Loading"
-        :class="cn('size-5 animate-spin', props.class)"
+        :class="cn('size-5', props.class)"
     />
 </template>

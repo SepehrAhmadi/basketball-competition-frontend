@@ -5,27 +5,38 @@
         class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
       >
         <TabsTrigger
-          value="leagues"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          value="games"
+          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
         >
-          <icon-cup class="size-4" />
+          <icon-date class="size-3.5 shrink-0" />
+          بازی‌های من
+        </TabsTrigger>
+        <TabsTrigger
+          value="leagues"
+          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+        >
+          <icon-cup class="size-3.5 shrink-0" />
           لیگ‌های من
         </TabsTrigger>
         <TabsTrigger
           value="organizations"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
         >
-          <icon-building class="size-4" />
+          <icon-building class="size-3.5 shrink-0" />
           سازمان‌ها
         </TabsTrigger>
         <TabsTrigger
           value="info"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
         >
-          <icon-user class="size-4" />
+          <icon-user class="size-3.5 shrink-0" />
           اطلاعات شخصی
         </TabsTrigger>
       </TabsList>
+
+      <TabsContent value="games" class="mt-3">
+        <view-profile-games />
+      </TabsContent>
 
       <TabsContent value="leagues" class="mt-3">
         <view-profile-league />
@@ -85,10 +96,15 @@ const authStore = useAuthStore();
 const { canSetCoachInfo, canSetRefereeInfo, canSetPlayerInfo } =
   usePermissions();
 
-type ProfileTab = "leagues" | "organizations" | "info";
+type ProfileTab = "games" | "leagues" | "organizations" | "info";
 
 const resolveTab = (raw: unknown): ProfileTab => {
-  if (raw === "info" || raw === "organizations" || raw === "leagues") {
+  if (
+    raw === "games" ||
+    raw === "info" ||
+    raw === "organizations" ||
+    raw === "leagues"
+  ) {
     return raw;
   }
   return "leagues";

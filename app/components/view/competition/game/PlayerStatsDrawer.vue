@@ -180,6 +180,18 @@ const detailRows = computed(() => {
         </div>
 
         <DrawerFooter class="border-t border-gray-200 dark:border-gray-800">
+          <Button
+            v-if="player?.userId"
+            as-child
+            class="w-full rounded-full dark:text-gray-300"
+          >
+            <NuxtLink
+              :to="`/users/${player.userId}`"
+              @click="emit('update:open', false)"
+            >
+              مشاهده پروفایل کامل بازیکن
+            </NuxtLink>
+          </Button>
           <DrawerClose as-child>
             <Button variant="outline" class="w-full rounded-full">
               بستن

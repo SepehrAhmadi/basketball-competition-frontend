@@ -5,6 +5,7 @@ import IconDocument from "~/components/icon/document.vue";
 import IconUsers from "~/components/icon/users.vue";
 import IconCup from "~/components/icon/cup.vue";
 import teamLogo from "~/assets/img/icon/team.png";
+import QuarterTrendAreaChart from "./QuarterTrendAreaChart.vue";
 
 export interface BoxScorePlayerRow {
   leagueTeamMemberId: number;
@@ -363,6 +364,14 @@ const foulDotClass = (pf: number, dotIndex: number): string => {
         </div>
       </CardContent>
     </Card>
+
+    <!-- Cumulative Score Trend -->
+    <QuarterTrendAreaChart
+      v-if="quarterScores && quarterScores.length >= 2"
+      :quarter-scores="quarterScores"
+      :home-name="homeName"
+      :away-name="awayName"
+    />
 
     <!-- Live On-Court 5v5 -->
     <Card

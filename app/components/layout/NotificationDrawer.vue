@@ -94,7 +94,6 @@ watch(open, (isOpen) => {
                 <span v-else>همه اعلان‌های شما خوانده شده‌اند</span>
               </DrawerDescription>
             </div>
-
             <div class="flex items-center gap-1.5">
               <Button
                 v-if="notificationStore.unreadCount > 0"
@@ -107,7 +106,7 @@ watch(open, (isOpen) => {
               >
                 <icon-spinner
                   v-if="notificationStore.markingAll"
-                  class="size-3.5 ml-1 animate-spin"
+                  class="size-3.5 ml-1"
                 />
                 <icon-check-double v-else class="size-3.5 ml-1" />
                 خواندن همه
@@ -133,7 +132,7 @@ watch(open, (isOpen) => {
             v-if="notificationStore.loading && notificationStore.items.length === 0"
             class="flex items-center justify-center py-12 text-muted-foreground"
           >
-            <icon-spinner class="size-6 animate-spin" />
+            <icon-spinner class="size-6" />
           </div>
 
           <div
@@ -205,7 +204,7 @@ watch(open, (isOpen) => {
               >
                 <icon-spinner
                   v-if="notificationStore.loading"
-                  class="size-3.5 animate-spin"
+                  class="size-3.5"
                 />
                 <span>مشاهده بیشتر</span>
               </Button>

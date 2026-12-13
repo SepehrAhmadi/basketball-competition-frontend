@@ -94,7 +94,31 @@
                             class="w-0.5 self-stretch rounded-full bg-primary my-0.5 shrink-0"
                             aria-hidden="true"
                           />
+                          <NuxtLink
+                            v-if="row.team?.id"
+                            :to="`/teams/${row.team.id}`"
+                            :aria-label="`مشاهده تیم ${row.team.name}`"
+                            class="shrink-0"
+                          >
+                            <div
+                              class="w-6 h-6 rounded-full border border-gray-300 bg-primary"
+                            >
+                              <img
+                                v-if="row.team?.logoUrl"
+                                :src="row.team.logoUrl"
+                                :alt="row.team?.name ?? 'لوگوی تیم'"
+                                class="object-cover w-full h-full rounded-full"
+                              />
+                              <img
+                                v-else
+                                :src="teamLogo"
+                                alt="لوگوی تیم"
+                                class="object-cover w-full h-full rounded-full p-0.5"
+                              />
+                            </div>
+                          </NuxtLink>
                           <div
+                            v-else
                             class="shrink-0 w-6 h-6 rounded-full border border-gray-300 bg-primary"
                           >
                             <img
@@ -128,27 +152,57 @@
                                 {{ row.team?.name ?? "—" }}
                               </button>
                             </TooltipTrigger>
-                            <TooltipContent class="flex items-center gap-2 p-2">
-                              <span
-                                class="text-[11px] font-semibold whitespace-normal"
+                            <TooltipContent class="p-2">
+                              <NuxtLink
+                                v-if="row.team?.id"
+                                :to="`/teams/${row.team.id}`"
+                                class="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                                @click="openTooltipId = null"
                               >
-                                {{ row.team?.name ?? "—" }}
-                              </span>
-                              <div
-                                class="shrink-0 w-8 h-8 rounded-full border border-gray-300 bg-primary"
-                              >
-                                <img
-                                  v-if="row.team?.logoUrl"
-                                  :src="row.team.logoUrl"
-                                  :alt="row.team?.name ?? 'لوگوی تیم'"
-                                  class="object-cover w-full h-full rounded-full"
-                                />
-                                <img
-                                  v-else
-                                  :src="teamLogo"
-                                  alt="لوگوی تیم"
-                                  class="object-cover w-full h-full rounded-full p-0.5"
-                                />
+                                <span
+                                  class="text-[11px] font-semibold whitespace-normal"
+                                >
+                                  {{ row.team?.name ?? "—" }}
+                                </span>
+                                <div
+                                  class="shrink-0 w-8 h-8 rounded-full border border-gray-300 bg-primary"
+                                >
+                                  <img
+                                    v-if="row.team?.logoUrl"
+                                    :src="row.team.logoUrl"
+                                    :alt="row.team?.name ?? 'لوگوی تیم'"
+                                    class="object-cover w-full h-full rounded-full"
+                                  />
+                                  <img
+                                    v-else
+                                    :src="teamLogo"
+                                    alt="لوگوی تیم"
+                                    class="object-cover w-full h-full rounded-full p-0.5"
+                                  />
+                                </div>
+                              </NuxtLink>
+                              <div v-else class="flex items-center gap-2">
+                                <span
+                                  class="text-[11px] font-semibold whitespace-normal"
+                                >
+                                  {{ row.team?.name ?? "—" }}
+                                </span>
+                                <div
+                                  class="shrink-0 w-8 h-8 rounded-full border border-gray-300 bg-primary"
+                                >
+                                  <img
+                                    v-if="row.team?.logoUrl"
+                                    :src="row.team.logoUrl"
+                                    :alt="row.team?.name ?? 'لوگوی تیم'"
+                                    class="object-cover w-full h-full rounded-full"
+                                  />
+                                  <img
+                                    v-else
+                                    :src="teamLogo"
+                                    alt="لوگوی تیم"
+                                    class="object-cover w-full h-full rounded-full p-0.5"
+                                  />
+                                </div>
                               </div>
                             </TooltipContent>
                           </Tooltip>

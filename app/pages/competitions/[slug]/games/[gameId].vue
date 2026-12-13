@@ -218,57 +218,80 @@ watch(
   { deep: true },
 );
 
-let pollTimer: ReturnType<typeof setInterval> | null = null;
+// ─── Realtime (Socket.IO, public — works for guests too) ───────────────
+const { $socket } = useNuxtApp();
+const tokenCookie = useCookie<string | null>("token");
+const numericGameId = computed(() => Number(gameId.value));
 
-const stopPolling = () => {
-  if (pollTimer !== null) {
-    clearInterval(pollTimer);
-    pollTimer = null;
+const subscribeToGame = () => {
+  if (!$socket || !Number.isInteger(numericGameId.value)) return;
+  $socket.emit("game:subscribe", numericGameId.value);
+};
+
+const ensureConnected = () => {
+  if (!$socket) return;
+  if (!$socket.connected && !$socket.active) {
+    $socket.connect();
   }
 };
 
-const startPollingIfLive = () => {
-  stopPolling();
-  if (
-    game.value?.status === "LIVE" &&
-    resolvedEditionId.value &&
-    gameId.value
-  ) {
-    pollTimer = setInterval(() => {
-      if (
-        game.value?.status === "LIVE" &&
-        resolvedEditionId.value &&
-        gameId.value
-      ) {
-        competitionStore.getPublicScoresheet(
-          resolvedEditionId.value,
-          gameId.value,
-          { silent: true },
-        );
-      } else {
-        stopPolling();
-      }
-    }, 8000);
+const onScoresheetUpdated = (payload: any) => {
+  if (Number(payload?.gameId) !== numericGameId.value) return;
+  if (!payload?.scoresheet) return;
+  competitionStore.scoresheet = payload.scoresheet;
+};
+
+// After (re)connect: resubscribe and re-sync to catch missed updates
+const onSocketConnect = () => {
+  subscribeToGame();
+  if (resolvedEditionId.value) {
+    competitionStore.getPublicScoresheet(
+      resolvedEditionId.value,
+      gameId.value,
+      { silent: true },
+    );
   }
 };
 
-watch(
-  () => game.value?.status,
-  (status) => {
-    if (status === "LIVE") {
-      startPollingIfLive();
-    } else {
-      stopPolling();
-    }
-  },
-);
+// Login/logout makes the header reconnect the shared socket; make sure we
+// stay connected (as guest or user) while this page is open.
+watch(tokenCookie, () => {
+  setTimeout(ensureConnected, 0);
+});
+
+const onSocketDisconnect = (reason: string) => {
+  if (reason === "io client disconnect") {
+    setTimeout(ensureConnected, 50);
+  }
+};
 
 onMounted(() => {
   resolveEditionIdAndLoad();
+  if ($socket) {
+    $socket.on("connect", onSocketConnect);
+    $socket.on("disconnect", onSocketDisconnect);
+    $socket.on("game:scoresheet_updated", onScoresheetUpdated);
+    if ($socket.connected) {
+      subscribeToGame();
+    } else {
+      ensureConnected();
+    }
+  }
 });
 
 onUnmounted(() => {
-  stopPolling();
+  if ($socket) {
+    $socket.off("connect", onSocketConnect);
+    $socket.off("disconnect", onSocketDisconnect);
+    $socket.off("game:scoresheet_updated", onScoresheetUpdated);
+    if ($socket.connected) {
+      $socket.emit("game:unsubscribe", numericGameId.value);
+    }
+    // Guests have no other use for the socket
+    if (!tokenCookie.value) {
+      $socket.disconnect();
+    }
+  }
   competitionStore.resetScoresheet();
 });
 </script>
@@ -593,6 +616,7 @@ onUnmounted(() => {
           <MatchBoxScoreTab
             :game="game"
             :box-score="boxScore"
+            :team-stats="teamStats"
             @select-player="openPlayerDrawer"
           />
         </TabsContent>
