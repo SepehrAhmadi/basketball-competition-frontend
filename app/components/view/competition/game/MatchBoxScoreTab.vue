@@ -7,6 +7,7 @@ import type { BoxScorePlayerRow } from "./MatchOverviewTab.vue";
 const props = defineProps<{
   game: any;
   boxScore: { home: BoxScorePlayerRow[]; away: BoxScorePlayerRow[] };
+  teamStats?: { home?: any; away?: any };
 }>();
 
 const emit = defineEmits<{
@@ -25,6 +26,7 @@ const teams = computed(() => [
     logoUrl: props.game?.homeTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.homeScore ?? null,
     players: props.boxScore?.home ?? [],
+    totals: props.teamStats?.home ?? null,
   },
   {
     key: "away",
@@ -32,6 +34,7 @@ const teams = computed(() => [
     logoUrl: props.game?.awayTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.awayScore ?? null,
     players: props.boxScore?.away ?? [],
+    totals: props.teamStats?.away ?? null,
   },
 ]);
 
@@ -201,6 +204,35 @@ const formatPct = (val: number | null | undefined): string => {
                 <td class="text-center py-2.5 px-2 tabular-nums">
                   {{ player.drb }}
                 </td>
+              </tr>
+              <tr
+                v-if="team.totals"
+                class="text-[11px] font-bold border-t-2 border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-800/40"
+              >
+                <td class="sticky right-0 z-10 bg-card py-2.5 pl-3 pr-1">
+                  مجموع
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.points }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.trb }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.ast }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.stl }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.blk }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.tov }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.pf }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.fg2m }}/{{ team.totals.fg2a }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.fg3m }}/{{ team.totals.fg3a }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums whitespace-nowrap">
+                  {{ team.totals.ftm }}/{{ team.totals.fta }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">
+                  {{ formatPct(team.totals.fgPct) }}
+                </td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.orb }}</td>
+                <td class="text-center py-2.5 px-2 tabular-nums">{{ team.totals.drb }}</td>
               </tr>
             </tbody>
           </table>
