@@ -266,6 +266,7 @@ export function usePublicProfileState() {
   const teamNotFound = ref(false);
   const teamStats = ref<SingleTeamStatsResult | null>(null);
   const teamStatsLoading = ref(false);
+  const teamRecentResults = ref<CrossLeagueGameItem[]>([]);
   const teamGames = ref<CrossLeagueGameItem[]>([]);
   const teamGamesMeta = ref<PaginationMeta | null>(null);
   const teamGamesLoading = ref(false);
@@ -293,6 +294,7 @@ export function usePublicProfileState() {
     teamNotFound,
     teamStats,
     teamStatsLoading,
+    teamRecentResults,
     teamGames,
     teamGamesMeta,
     teamGamesLoading,

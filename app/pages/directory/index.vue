@@ -63,9 +63,7 @@
       @after-leave="onAccordionAfterLeave"
     >
       <div v-if="isSearchActive" class="mb-3 overflow-hidden">
-        <div
-          class="rounded-3xl border border-gray-200 dark:border-gray-700 bg-card/60 p-3 flex flex-col gap-3"
-        >
+        <div class="flex flex-col gap-3">
           <!-- Type chips inside search accordion -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">

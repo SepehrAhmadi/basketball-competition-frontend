@@ -51,6 +51,15 @@
         </TabsTrigger>
       </TabsList>
 
+      <ViewReportsSearchAccordion
+        v-if="activeTab !== 'records'"
+        :mode="activeTab"
+        :scope="appliedScope"
+        :player-metric="playerMetric"
+        :team-metric="teamMetric"
+        class="mt-3"
+      />
+
       <TabsContent value="players" class="mt-3">
         <ViewReportsPlayersTab
           :metric="playerMetric"

@@ -33,6 +33,7 @@ export function usePublicProfileActions(state: StateType) {
   let orgReqId = 0;
   let teamReqId = 0;
   let teamStatsReqId = 0;
+  let teamRecentReqId = 0;
   let teamGamesReqId = 0;
   let teamRosterReqId = 0;
   let userReqId = 0;
@@ -135,6 +136,40 @@ export function usePublicProfileActions(state: StateType) {
         if (requestId === teamStatsReqId) {
           state.teamStatsLoading.value = false;
         }
+      });
+  };
+
+  const getTeamRecentResults = (
+    id: number | string,
+    scope: ScopeFilterValue,
+  ) => {
+    const axios = useApi();
+    const requestId = ++teamRecentReqId;
+
+    return axios
+      .get(`/public/teams/${id}/games`, {
+        params: cleanQuery({
+          tab: "results",
+          seasonId: scope.seasonId,
+          ageCategoryId: scope.ageCategoryId,
+          seriesId: scope.seriesId,
+          editionId: scope.editionId,
+          page: 1,
+          pageSize: 8,
+        }),
+      })
+      .then((res) => {
+        if (requestId !== teamRecentReqId) return null;
+        const incoming = (res.data?.data?.items ?? []) as CrossLeagueGameItem[];
+        state.teamRecentResults.value = incoming;
+        return incoming;
+      })
+      .catch((err) => {
+        if (requestId !== teamRecentReqId) return null;
+        if (err.response?.status !== 404) {
+          console.log(err);
+        }
+        return null;
       });
   };
 
@@ -366,6 +401,7 @@ export function usePublicProfileActions(state: StateType) {
   const resetTeam = () => {
     teamReqId += 1;
     teamStatsReqId += 1;
+    teamRecentReqId += 1;
     teamGamesReqId += 1;
     teamRosterReqId += 1;
     state.team.value = null;
@@ -373,6 +409,7 @@ export function usePublicProfileActions(state: StateType) {
     state.teamNotFound.value = false;
     state.teamStats.value = null;
     state.teamStatsLoading.value = false;
+    state.teamRecentResults.value = [];
     state.teamGames.value = [];
     state.teamGamesMeta.value = null;
     state.teamGamesLoading.value = false;
@@ -400,6 +437,7 @@ export function usePublicProfileActions(state: StateType) {
     getOrganization,
     getTeam,
     getTeamStats,
+    getTeamRecentResults,
     getTeamGames,
     getTeamRoster,
     getUser,

@@ -27,7 +27,9 @@ export function useReportsActions(state: StateType) {
   };
 
   let playersReqId = 0;
+  let playerSearchReqId = 0;
   let teamsReqId = 0;
+  let teamSearchReqId = 0;
   let recordsReqId = 0;
 
   const getPlayerLeaders = (query: PlayerLeadersQuery, append = false) => {
@@ -126,6 +128,117 @@ export function useReportsActions(state: StateType) {
       });
   };
 
+  const searchPlayerLeaders = (query: PlayerLeadersQuery, append = false) => {
+    const axios = useApi();
+    const requestId = append ? playerSearchReqId : ++playerSearchReqId;
+    state.playerSearchLoading.value = true;
+
+    return axios
+      .get("/reports/leaders/players", {
+        params: cleanQuery(query as unknown as Record<string, unknown>),
+      })
+      .then((res) => {
+        if (!append && requestId !== playerSearchReqId) return null;
+        const data = res.data?.data;
+        const incoming = (data?.items ?? []) as PlayerLeaderItem[];
+
+        if (append) {
+          const existingIds = new Set(
+            state.playerSearchItems.value.map((item) => item.userId),
+          );
+          incoming.forEach((item) => {
+            if (!existingIds.has(item.userId)) {
+              state.playerSearchItems.value.push(item);
+            }
+          });
+        } else {
+          state.playerSearchItems.value = incoming;
+        }
+
+        state.playerSearchMeta.value = {
+          total: data?.total ?? state.playerSearchItems.value.length,
+          page: data?.page ?? Number(query.page ?? 1),
+          pageSize:
+            data?.pageSize ?? Number(query.pageSize ?? incoming.length),
+        };
+        state.playerSearchInitialized.value = true;
+        return data;
+      })
+      .catch((err) => {
+        if (requestId !== playerSearchReqId) return null;
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        if (requestId === playerSearchReqId) {
+          state.playerSearchLoading.value = false;
+        }
+      });
+  };
+
+  const searchTeamLeaders = (query: TeamLeadersQuery, append = false) => {
+    const axios = useApi();
+    const requestId = append ? teamSearchReqId : ++teamSearchReqId;
+    state.teamSearchLoading.value = true;
+
+    return axios
+      .get("/reports/leaders/teams", {
+        params: cleanQuery(query as unknown as Record<string, unknown>),
+      })
+      .then((res) => {
+        if (!append && requestId !== teamSearchReqId) return null;
+        const data = res.data?.data;
+        const incoming = (data?.items ?? []) as TeamLeaderItem[];
+
+        if (append) {
+          const existingIds = new Set(
+            state.teamSearchItems.value.map((item) => item.teamId),
+          );
+          incoming.forEach((item) => {
+            if (!existingIds.has(item.teamId)) {
+              state.teamSearchItems.value.push(item);
+            }
+          });
+        } else {
+          state.teamSearchItems.value = incoming;
+        }
+
+        state.teamSearchMeta.value = {
+          total: data?.total ?? state.teamSearchItems.value.length,
+          page: data?.page ?? Number(query.page ?? 1),
+          pageSize:
+            data?.pageSize ?? Number(query.pageSize ?? incoming.length),
+        };
+        state.teamSearchInitialized.value = true;
+        return data;
+      })
+      .catch((err) => {
+        if (requestId !== teamSearchReqId) return null;
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        if (requestId === teamSearchReqId) {
+          state.teamSearchLoading.value = false;
+        }
+      });
+  };
+
+  const clearSearchResults = () => {
+    playerSearchReqId += 1;
+    teamSearchReqId += 1;
+    state.playerSearchItems.value = [];
+    state.playerSearchMeta.value = null;
+    state.playerSearchInitialized.value = false;
+    state.playerSearchLoading.value = false;
+    state.teamSearchItems.value = [];
+    state.teamSearchMeta.value = null;
+    state.teamSearchInitialized.value = false;
+    state.teamSearchLoading.value = false;
+  };
+
   const getRecords = (scope: ScopeFilterValue) => {
     const axios = useApi();
     const requestId = ++recordsReqId;
@@ -187,11 +300,15 @@ export function useReportsActions(state: StateType) {
 
   const resetReports = () => {
     invalidateTabs(["players", "teams", "records"]);
+    clearSearchResults();
   };
 
   return {
     getPlayerLeaders,
     getTeamLeaders,
+    searchPlayerLeaders,
+    searchTeamLeaders,
+    clearSearchResults,
     getRecords,
     invalidateTabs,
     resetReports,

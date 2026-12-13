@@ -114,6 +114,7 @@ export interface RecordsReportResult {
 export interface PlayerLeadersQuery extends ScopeFilterValue {
   metric: PublicPlayerLeaderMetric;
   minGames?: number;
+  search?: string | null;
   page: number;
   pageSize: number;
 }
@@ -121,6 +122,7 @@ export interface PlayerLeadersQuery extends ScopeFilterValue {
 export interface TeamLeadersQuery extends ScopeFilterValue {
   metric: PublicTeamLeaderMetric;
   minGames?: number;
+  search?: string | null;
   page: number;
   pageSize: number;
 }
@@ -131,10 +133,20 @@ export function useReportsState() {
   const playerLeadersLoading = ref(false);
   const playerLeadersInitialized = ref(false);
 
+  const playerSearchItems = ref<PlayerLeaderItem[]>([]);
+  const playerSearchMeta = ref<PaginationMeta | null>(null);
+  const playerSearchLoading = ref(false);
+  const playerSearchInitialized = ref(false);
+
   const teamLeaders = ref<TeamLeaderItem[]>([]);
   const teamLeadersMeta = ref<PaginationMeta | null>(null);
   const teamLeadersLoading = ref(false);
   const teamLeadersInitialized = ref(false);
+
+  const teamSearchItems = ref<TeamLeaderItem[]>([]);
+  const teamSearchMeta = ref<PaginationMeta | null>(null);
+  const teamSearchLoading = ref(false);
+  const teamSearchInitialized = ref(false);
 
   const records = ref<RecordsReportResult | null>(null);
   const recordsLoading = ref(false);
@@ -145,10 +157,18 @@ export function useReportsState() {
     playerLeadersMeta,
     playerLeadersLoading,
     playerLeadersInitialized,
+    playerSearchItems,
+    playerSearchMeta,
+    playerSearchLoading,
+    playerSearchInitialized,
     teamLeaders,
     teamLeadersMeta,
     teamLeadersLoading,
     teamLeadersInitialized,
+    teamSearchItems,
+    teamSearchMeta,
+    teamSearchLoading,
+    teamSearchInitialized,
     records,
     recordsLoading,
     recordsInitialized,

@@ -12,10 +12,6 @@
         <icon-arrow-right class="w-3.5 h-3.5" />
         <span>بازگشت</span>
       </Button>
-      <div class="flex items-center gap-1.5 text-gray-600 dark:text-gray-200">
-        <icon-user class="size-3.75" />
-        <div class="text-[11px] font-medium">پروفایل عمومی</div>
-      </div>
     </div>
 
     <!-- Loading skeleton -->

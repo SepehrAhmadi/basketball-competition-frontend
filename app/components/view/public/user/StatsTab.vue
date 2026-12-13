@@ -87,46 +87,58 @@
     </Card>
 
     <!-- Player stats summary -->
-    <Card v-else class="w-full shadow-xs! rounded-4xl py-4 gap-0">
-      <CardContent class="px-4 flex flex-col gap-3">
-        <div
-          class="flex items-center justify-between gap-2 text-[10px] text-gray-500 dark:text-gray-400"
-        >
-          <span class="tabular-nums">تعداد بازی: {{ stats.gamesPlayed }}</span>
-          <span class="tabular-nums">شروع‌کننده: {{ stats.gamesStarted }}</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2">
+    <template v-else>
+      <Card class="w-full shadow-xs! rounded-4xl py-4 gap-0">
+        <CardContent class="px-4 flex flex-col gap-3">
           <div
-            v-for="item in highlightStats"
-            :key="item.label"
-            class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-muted/40 py-2.5 px-2 flex flex-col items-center gap-0.5"
+            class="flex items-center justify-between gap-2 text-[10px] text-gray-500 dark:text-gray-400"
           >
-            <span class="text-sm font-bold tabular-nums">
-              {{ item.value }}
-            </span>
-            <span class="text-[10px] text-gray-500 dark:text-gray-400">
-              {{ item.label }}
-            </span>
+            <span class="tabular-nums">تعداد بازی: {{ stats.gamesPlayed }}</span>
+            <span class="tabular-nums">شروع‌کننده: {{ stats.gamesStarted }}</span>
           </div>
-        </div>
 
-        <div
-          class="rounded-3xl border border-gray-100 dark:border-gray-800 px-3.5 divide-y divide-gray-100 dark:divide-gray-800"
-        >
-          <div
-            v-for="row in detailRows"
-            :key="row.label"
-            class="flex items-center justify-between py-2.5 text-[11px]"
-          >
-            <span class="text-gray-500 dark:text-gray-400">
-              {{ row.label }}
-            </span>
-            <span class="font-semibold tabular-nums">{{ row.value }}</span>
+          <div class="grid grid-cols-4 gap-2">
+            <div
+              v-for="item in highlightStats"
+              :key="item.label"
+              class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-muted/40 py-2.5 px-2 flex flex-col items-center gap-0.5"
+            >
+              <span class="text-sm font-bold tabular-nums">
+                {{ item.value }}
+              </span>
+              <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                {{ item.label }}
+              </span>
+            </div>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+
+          <div
+            class="rounded-3xl border border-gray-100 dark:border-gray-800 px-3.5 divide-y divide-gray-100 dark:divide-gray-800"
+          >
+            <div
+              v-for="row in detailRows"
+              :key="row.label"
+              class="flex items-center justify-between py-2.5 text-[11px]"
+            >
+              <span class="text-gray-500 dark:text-gray-400">
+                {{ row.label }}
+              </span>
+              <span class="font-semibold tabular-nums">{{ row.value }}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <ViewPublicUserFormAreaChart
+        v-if="gameLog.length >= 2"
+        :game-log="gameLog"
+      />
+
+      <ViewPublicUserScoringDonutChart
+        :totals="stats.totals"
+        :avg-points="stats.perGame.points"
+      />
+    </template>
 
     <!-- Game Log -->
     <div class="flex flex-col gap-2 mt-1">

@@ -162,9 +162,11 @@
 
         <TabsContent value="stats" class="mt-3">
           <ViewPublicTeamStatsTab
+            :team-id="team.id"
             :available-scopes="team.availableScopes"
             :scope="scope"
             :stats="teamStats"
+            :recent-results="teamRecentResults"
             :loading="teamStatsLoading"
             @update:scope="onScopeChange"
           />
@@ -214,6 +216,7 @@ const {
   teamNotFound,
   teamStats,
   teamStatsLoading,
+  teamRecentResults,
   teamGames,
   teamGamesMeta,
   teamGamesLoading,
@@ -291,6 +294,7 @@ const onScopeChange = (next: ScopeFilterValue) => {
   scope.value = next;
   if (!teamId.value) return;
   publicProfileStore.getTeamStats(teamId.value, next);
+  publicProfileStore.getTeamRecentResults(teamId.value, next);
   if (activeTab.value === "games" || teamGamesInitialized.value) {
     fetchTeamGames(false);
   }
@@ -328,6 +332,7 @@ const loadAllTeamData = async () => {
   if (!loaded) return;
 
   publicProfileStore.getTeamStats(teamId.value, scope.value);
+  publicProfileStore.getTeamRecentResults(teamId.value, scope.value);
   if (activeTab.value === "games") {
     fetchTeamGames(false);
   } else if (activeTab.value === "roster") {

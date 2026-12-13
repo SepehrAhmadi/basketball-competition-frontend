@@ -185,6 +185,15 @@
         </CardContent>
       </Card>
 
+      <!-- Team Outcome Charts -->
+      <ViewPublicTeamWinLossDonutChart :summary="stats.summary" />
+
+      <ViewPublicTeamScoringTrendAreaChart
+        v-if="recentResults.length >= 2"
+        :team-id="teamId"
+        :games="recentResults"
+      />
+
       <!-- Team Box Score Averages Card -->
       <Card
         v-if="stats.summary.boxScoreGames > 0"
@@ -302,11 +311,14 @@ import type {
   SingleTeamStatsResult,
   TeamTopPlayerHighlight,
 } from "~/store/publicProfile/state";
+import type { CrossLeagueGameItem } from "~/store/schedule/state";
 
 const props = defineProps<{
+  teamId: number;
   availableScopes: AvailableScopes | null;
   scope: ScopeFilterValue;
   stats: SingleTeamStatsResult | null;
+  recentResults: CrossLeagueGameItem[];
   loading: boolean;
 }>();
 
