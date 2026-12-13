@@ -31,7 +31,7 @@
         class="h-auto!"
       >
         <NuxtLink
-          to="/directory"
+          :to="`/organizations/${org.id}`"
           class="block h-full"
           :aria-label="`مشاهده ${org.name}`"
         >

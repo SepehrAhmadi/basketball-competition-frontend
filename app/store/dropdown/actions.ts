@@ -74,9 +74,41 @@ export function useDropdownActions(state: StateType) {
       });
   };
 
+  const getEditionOptions = () => {
+    if (state.editionOptions.value.length > 0) {
+      return Promise.resolve(state.editionOptions.value);
+    }
+    const axios = useApi();
+
+    return axios
+      .get("/league-editions", { params: { pageSize: 100 } })
+      .then((res) => {
+        const items = res.data.data?.items ?? [];
+        state.editionOptions.value = items.map((item: any) => ({
+          value: Number(item.id),
+          label: [item.series?.name, item.season?.name]
+            .filter(Boolean)
+            .join(" · "),
+          seriesId: item.series?.id ? Number(item.series.id) : undefined,
+          seasonId: item.season?.id ? Number(item.season.id) : undefined,
+          ageCategoryId: item.ageCategory?.id
+            ? Number(item.ageCategory.id)
+            : undefined,
+        }));
+        return state.editionOptions.value;
+      })
+      .catch((err) => {
+        console.log(err);
+
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+      });
+  };
+
   return {
     getSeasonOptions,
     getAgeCategoryOptions,
     getSeriesOptions,
+    getEditionOptions,
   };
 }

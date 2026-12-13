@@ -1,16 +1,10 @@
 <template>
   <div>
     <div v-if="isFirstLoading" class="flex flex-col gap-2" aria-hidden="true">
-      <Card
+      <ViewScheduleGameCardSkeleton
         v-for="n in 4"
         :key="`schedule-res-skel-${n}`"
-        class="w-full shadow-xs! rounded-4xl gap-3 py-4"
-      >
-        <CardContent class="px-4 flex flex-col gap-3">
-          <Skeleton class="h-4 w-28 rounded-md" />
-          <Skeleton class="h-12 w-full rounded-lg" />
-        </CardContent>
-      </Card>
+      />
     </div>
 
     <Card
@@ -41,7 +35,7 @@
     <InfiniteScroll
       v-else
       :has-more="hasMore"
-      :loading="resultsLoading"
+      :loading="resultsLoading && page > 1"
       @load-more="loadMore"
     >
       <div class="flex flex-col gap-2">
@@ -84,7 +78,7 @@ const hasMore = computed(
 );
 
 const isFirstLoading = computed(
-  () => resultsLoading.value && !resultsInitialized.value,
+  () => resultsLoading.value && (!resultsInitialized.value || page.value === 1),
 );
 
 const load = (targetPage: number, append = false) =>

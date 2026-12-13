@@ -28,7 +28,7 @@
       <NuxtLink
         v-for="card in leaderCards"
         :key="card.key"
-        to="/reports"
+        :to="`/users/${card.item.userId}`"
         class="block"
         :aria-label="`${card.label}: ${card.item.fullName}`"
       >

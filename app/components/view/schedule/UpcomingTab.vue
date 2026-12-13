@@ -1,16 +1,24 @@
 <template>
   <div class="flex flex-col gap-4">
-    <div v-if="isFirstLoading" class="flex flex-col gap-2" aria-hidden="true">
-      <Card
-        v-for="n in 4"
-        :key="`schedule-up-skel-${n}`"
-        class="w-full shadow-xs! rounded-4xl gap-3 py-4"
-      >
-        <CardContent class="px-4 flex flex-col gap-3">
-          <Skeleton class="h-4 w-28 rounded-md" />
-          <Skeleton class="h-12 w-full rounded-lg" />
-        </CardContent>
-      </Card>
+    <div v-if="isFirstLoading" class="flex flex-col gap-4" aria-hidden="true">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2 px-1">
+          <Skeleton class="size-2 rounded-full shrink-0" />
+          <Skeleton class="h-3.5 w-24 rounded-md" />
+        </div>
+        <ViewScheduleGameCardSkeleton />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2 px-1">
+          <Skeleton class="size-3.75 rounded-md" />
+          <Skeleton class="h-3.5 w-24 rounded-md" />
+        </div>
+        <ViewScheduleGameCardSkeleton
+          v-for="n in 4"
+          :key="`schedule-up-skel-${n}`"
+        />
+      </div>
     </div>
 
     <template v-else>
@@ -74,7 +82,7 @@
         <InfiniteScroll
           v-else
           :has-more="hasMore"
-          :loading="upcomingLoading"
+          :loading="upcomingLoading && page > 1"
           @load-more="loadMore"
         >
           <div class="flex flex-col gap-2">
@@ -124,7 +132,8 @@ const hasMore = computed(
 );
 
 const isFirstLoading = computed(
-  () => upcomingLoading.value && !upcomingInitialized.value,
+  () =>
+    upcomingLoading.value && (!upcomingInitialized.value || page.value === 1),
 );
 
 const load = (targetPage: number, append = false) =>

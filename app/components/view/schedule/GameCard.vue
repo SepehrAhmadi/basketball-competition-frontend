@@ -62,7 +62,51 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
+        <NuxtLink
+          v-if="game.homeTeam?.team?.id"
+          :to="`/teams/${game.homeTeam.team.id}`"
+          class="flex flex-col items-center gap-1 min-w-0 flex-1 hover:opacity-80 transition-opacity"
+          :aria-label="`مشاهده تیم ${game.homeTeam?.team?.name ?? ''}`"
+          @click.stop
+        >
+          <div
+            class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
+          >
+            <img
+              v-if="game.homeTeam?.team?.logoUrl"
+              :src="game.homeTeam.team.logoUrl"
+              :alt="game.homeTeam?.team?.name ?? 'لوگوی تیم'"
+              class="object-cover w-full h-full rounded-full"
+            />
+            <img
+              v-else
+              :src="teamLogo"
+              alt="لوگوی تیم"
+              class="object-cover w-full h-full rounded-full p-1"
+            />
+          </div>
+          <span
+            :class="
+              cn(
+                'text-[10px] font-semibold truncate max-w-full',
+                game.status === 'CANCELED' && 'line-through',
+                game.winnerLeagueTeamId === game.homeTeam?.leagueTeamId &&
+                  'font-bold',
+              )
+            "
+            :title="game.homeTeam?.team?.name ?? '—'"
+          >
+            {{ game.homeTeam?.team?.name ?? "—" }}
+          </span>
+          <span
+            v-if="game.homeTeam?.organization"
+            class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+          >
+            {{ game.homeTeam.organization.name }}
+          </span>
+        </NuxtLink>
+
+        <div v-else class="flex flex-col items-center gap-1 min-w-0 flex-1">
           <div
             class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
           >
@@ -139,7 +183,51 @@
           </div>
         </div>
 
-        <div class="flex flex-col items-center gap-1 min-w-0 flex-1">
+        <NuxtLink
+          v-if="game.awayTeam?.team?.id"
+          :to="`/teams/${game.awayTeam.team.id}`"
+          class="flex flex-col items-center gap-1 min-w-0 flex-1 hover:opacity-80 transition-opacity"
+          :aria-label="`مشاهده تیم ${game.awayTeam?.team?.name ?? ''}`"
+          @click.stop
+        >
+          <div
+            class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
+          >
+            <img
+              v-if="game.awayTeam?.team?.logoUrl"
+              :src="game.awayTeam.team.logoUrl"
+              :alt="game.awayTeam?.team?.name ?? 'لوگوی تیم'"
+              class="object-cover w-full h-full rounded-full"
+            />
+            <img
+              v-else
+              :src="teamLogo"
+              alt="لوگوی تیم"
+              class="object-cover w-full h-full rounded-full p-1"
+            />
+          </div>
+          <span
+            :class="
+              cn(
+                'text-[10px] font-semibold truncate max-w-full',
+                game.status === 'CANCELED' && 'line-through',
+                game.winnerLeagueTeamId === game.awayTeam?.leagueTeamId &&
+                  'font-bold',
+              )
+            "
+            :title="game.awayTeam?.team?.name ?? '—'"
+          >
+            {{ game.awayTeam?.team?.name ?? "—" }}
+          </span>
+          <span
+            v-if="game.awayTeam?.organization"
+            class="text-[8px] text-gray-500 dark:text-gray-400 truncate max-w-full"
+          >
+            {{ game.awayTeam.organization.name }}
+          </span>
+        </NuxtLink>
+
+        <div v-else class="flex flex-col items-center gap-1 min-w-0 flex-1">
           <div
             class="shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-primary overflow-hidden"
           >

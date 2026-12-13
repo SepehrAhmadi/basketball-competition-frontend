@@ -22,6 +22,7 @@ const isLive = computed(() => props.game?.status === "LIVE");
 const teams = computed(() => [
   {
     key: "home",
+    teamId: props.game?.homeTeam?.team?.id ?? null,
     teamName: props.game?.homeTeam?.team?.name ?? "میزبان",
     logoUrl: props.game?.homeTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.homeScore ?? null,
@@ -30,6 +31,7 @@ const teams = computed(() => [
   },
   {
     key: "away",
+    teamId: props.game?.awayTeam?.team?.id ?? null,
     teamName: props.game?.awayTeam?.team?.name ?? "میهمان",
     logoUrl: props.game?.awayTeam?.team?.logoUrl ?? null,
     totalPoints: props.game?.awayScore ?? null,
@@ -54,7 +56,39 @@ const formatPct = (val: number | null | undefined): string => {
       <CardContent class="px-4 flex flex-col gap-3">
         <!-- Team Card Header -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
+          <NuxtLink
+            v-if="team.teamId"
+            :to="`/teams/${team.teamId}`"
+            class="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
+            :aria-label="`مشاهده تیم ${team.teamName}`"
+          >
+            <div
+              class="shrink-0 w-7 h-7 rounded-full border border-gray-300 bg-primary overflow-hidden"
+            >
+              <img
+                v-if="team.logoUrl"
+                :src="team.logoUrl"
+                :alt="team.teamName"
+                class="object-cover w-full h-full"
+              />
+              <img
+                v-else
+                :src="teamLogo"
+                alt="لوگوی تیم"
+                class="object-cover w-full h-full p-1"
+              />
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 class="text-[13px] font-semibold truncate">
+                {{ team.teamName }}
+              </h2>
+              <span class="text-[9px] text-gray-500 dark:text-gray-400">
+                برای مشاهده جزئیات روی بازیکن کلیک کنید
+              </span>
+            </div>
+          </NuxtLink>
+
+          <div v-else class="flex items-center gap-2 min-w-0">
             <div
               class="shrink-0 w-7 h-7 rounded-full border border-gray-300 bg-primary overflow-hidden"
             >

@@ -23,18 +23,18 @@
 
     <Swiper
       dir="rtl"
-      :slides-per-view="games.length > 1 ? 1.12 : 1"
+      :slides-per-view="mappedGames.length > 1 ? 1.08 : 1"
       :space-between="10"
-      :centered-slides="games.length > 1"
+      :centered-slides="mappedGames.length > 1"
       :grab-cursor="true"
-      :class="games.length > 1 ? 'items-stretch' : 'items-stretch px-3!'"
+      :class="mappedGames.length > 1 ? 'items-stretch' : 'items-stretch px-3!'"
     >
       <SwiperSlide
-        v-for="game in games"
+        v-for="game in mappedGames"
         :key="`home-live-${game.id}`"
         class="h-auto!"
       >
-        <ViewHomeMinimalGameCard :game="game" />
+        <ViewScheduleGameCard :game="game" />
       </SwiperSlide>
     </Swiper>
   </section>
@@ -44,8 +44,51 @@
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import type { MinimalGameItem } from "~/store/home/state";
+import type { CrossLeagueGameItem } from "~/store/schedule/state";
 
-defineProps<{
+const props = defineProps<{
   games: MinimalGameItem[];
 }>();
+
+const mappedGames = computed<CrossLeagueGameItem[]>(() =>
+  props.games.map((g) => ({
+    id: g.id,
+    status: g.status,
+    resultType: g.resultType,
+    group: null,
+    bracketSeries: null,
+    homeTeam: {
+      leagueTeamId: g.homeTeam.leagueTeamId,
+      team: {
+        id: g.homeTeam.teamId,
+        name: g.homeTeam.name,
+        logoUrl: g.homeTeam.logoUrl,
+      },
+      organization: null,
+    },
+    awayTeam: {
+      leagueTeamId: g.awayTeam.leagueTeamId,
+      team: {
+        id: g.awayTeam.teamId,
+        name: g.awayTeam.name,
+        logoUrl: g.awayTeam.logoUrl,
+      },
+      organization: null,
+    },
+    scheduledDate: g.scheduledDate,
+    scheduledTime: g.scheduledTime,
+    currentPeriod: g.currentPeriod,
+    homeScore: g.homeScore,
+    awayScore: g.awayScore,
+    winnerLeagueTeamId: g.winnerLeagueTeamId,
+    forfeitLeagueTeamId: null,
+    rescheduledFrom: null,
+    rescheduledTo: null,
+    league: {
+      ...g.league,
+      seriesLogoUrl: null,
+      editionStatus: "ACTIVE",
+    },
+  })),
+);
 </script>

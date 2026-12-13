@@ -1,20 +1,27 @@
 <template>
   <div class="flex flex-col gap-5">
-    <div v-if="isFirstLoading" class="flex flex-col gap-3" aria-hidden="true">
-      <div class="flex items-center gap-2">
-        <Skeleton class="size-4 rounded-md" />
-        <Skeleton class="h-4 w-24 rounded-md" />
+    <div v-if="isFirstLoading" class="flex flex-col gap-5" aria-hidden="true">
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <Skeleton class="size-3.75 rounded-md" />
+          <Skeleton class="h-3.5 w-32 rounded-md" />
+        </div>
+        <ViewScheduleGameCardSkeleton />
       </div>
-      <Card
-        v-for="n in 3"
-        :key="`my-games-skel-${n}`"
-        class="w-full shadow-xs! rounded-4xl gap-3 py-4"
-      >
-        <CardContent class="px-4 flex flex-col gap-3">
-          <Skeleton class="h-4 w-28 rounded-md" />
-          <Skeleton class="h-12 w-full rounded-lg" />
-        </CardContent>
-      </Card>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between items-center gap-2">
+          <div class="flex items-center gap-2">
+            <Skeleton class="size-3.75 rounded-md" />
+            <Skeleton class="h-3.5 w-28 rounded-md" />
+          </div>
+          <Skeleton class="h-8 w-16 rounded-md" />
+        </div>
+        <ViewScheduleGameCardSkeleton
+          v-for="n in 3"
+          :key="`my-games-skel-${n}`"
+        />
+      </div>
     </div>
 
     <template v-else>
@@ -126,7 +133,7 @@
         <InfiniteScroll
           v-else
           :has-more="hasMore"
-          :loading="myGamesLoading"
+          :loading="myGamesLoading && page > 1"
           @load-more="loadMore"
         >
           <div class="flex flex-col gap-2">
@@ -187,7 +194,7 @@ const hasMore = computed(
 );
 
 const isFirstLoading = computed(
-  () => myGamesLoading.value && !initialLoaded.value,
+  () => myGamesLoading.value && (!initialLoaded.value || page.value === 1),
 );
 
 const load = async (targetPage: number, append = false) => {
