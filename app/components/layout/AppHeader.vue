@@ -48,8 +48,8 @@ const toggleTheme = () => {
   setTheme(theme.value === "dark" ? "light" : "dark");
 };
 
-const goToProfileInfo = () => {
-  router.push({ path: "/profile", query: { tab: "info" } });
+const goToProfile = () => {
+  router.push(isLoggedIn.value ? "/profile" : "/auth");
 };
 
 const openNotifications = () => {
@@ -163,8 +163,8 @@ onBeforeUnmount(() => {
         variant="ghost"
         size="icon-sm"
         class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
-        aria-label="اطلاعات شخصی"
-        @click="goToProfileInfo"
+        aria-label="پروفایل"
+        @click="goToProfile"
       >
         <icon-user class="size-5" aria-hidden="true" />
       </Button>

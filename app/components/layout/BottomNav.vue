@@ -2,7 +2,7 @@
 import { ref, watch } from "vue";
 import type { Component } from "vue";
 import { useRoute } from "vue-router";
-import IconUser from "@/components/icon/user.vue";
+import IconChart from "@/components/icon/chart.vue";
 import IconHome from "@/components/icon/home.vue";
 import IconDate from "@/components/icon/date.vue";
 import IconCup from "@/components/icon/cup.vue";
@@ -17,8 +17,8 @@ type NavItem = {
 const items: NavItem[] = [
     { label: "خانه", to: "/", icon: IconHome },
     { label: "مسابقات", to: "/competitions", icon: IconCup },
-    { label: "زمان بندی", to: "/", icon: IconDate, noActive: true },
-    { label: "پروفایل", to: "/profile", icon: IconUser },
+    { label: "زمان‌بندی", to: "/schedule", icon: IconDate },
+    { label: "گزارشات", to: "/reports", icon: IconChart },
 ];
 
 const route = useRoute();
