@@ -34,7 +34,7 @@
           <div class="absolute left-2.5 flex items-center gap-1">
             <Spinner
               v-if="eligibleTeamsLoading && eligibleTeamOptions.length > 0"
-              class="size-4 text-primary"
+              class="size-4 text-primary dark:text-blue-200"
             />
             <button
               v-else-if="searchQuery"

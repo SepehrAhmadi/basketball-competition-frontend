@@ -58,7 +58,7 @@
       >
         <div class="flex items-center gap-3 min-w-0">
           <div
-            class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
+            class="w-10 h-10 rounded-2xl bg-primary/10 text-primary dark:bg-blue-500/20 dark:text-blue-200 flex items-center justify-center shrink-0"
           >
             <component :is="item.icon" class="size-5" />
           </div>

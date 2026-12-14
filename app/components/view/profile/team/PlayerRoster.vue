@@ -369,7 +369,7 @@
             <div class="absolute left-2.5 flex items-center gap-1">
               <Spinner
                 v-if="userSearchLoading"
-                class="size-4 text-primary"
+                class="size-4 text-primary dark:text-blue-200"
               />
               <button
                 v-else-if="searchQuery"
@@ -497,7 +497,7 @@
                   </span>
                   <span
                     v-else
-                    class="text-[10px] font-medium text-primary shrink-0"
+                    class="text-[10px] font-medium text-primary dark:text-blue-200 shrink-0"
                   >
                     انتخاب
                   </span>

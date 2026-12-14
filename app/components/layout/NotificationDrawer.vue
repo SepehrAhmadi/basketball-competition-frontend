@@ -224,7 +224,7 @@ watch(open, (isOpen) => {
                     v-if="getNotificationRoute(item)"
                     role="button"
                     tabindex="0"
-                    class="rounded-md bg-primary/10 px-2 py-0.5 text-primary font-semibold hover:bg-primary/20 transition-colors cursor-pointer"
+                    class="rounded-md bg-primary/10 dark:bg-blue-500/20 px-2 py-0.5 text-primary dark:text-blue-200 font-semibold hover:bg-primary/20 dark:hover:bg-blue-500/30 transition-colors cursor-pointer"
                     @click.stop="openNotificationTarget(item)"
                     @keydown.enter.stop="openNotificationTarget(item)"
                   >
