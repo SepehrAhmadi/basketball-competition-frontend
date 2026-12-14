@@ -272,6 +272,30 @@ export function useRequestActions(state: StateType) {
     }
   };
 
+  const fetchTeamPendingRequests = async (params: {
+    teamId: number;
+    seasonId: number | string;
+    role: "COACH" | "PLAYER";
+  }): Promise<MembershipRequestItem[]> => {
+    const axios = useApi();
+    try {
+      const res = await axios.get("/requests/sent", {
+        params: {
+          scope: "ALL",
+          teamId: params.teamId,
+          seasonId: Number(params.seasonId),
+          role: params.role,
+          status: "PENDING",
+          page: 1,
+          pageSize: 50,
+        },
+      });
+      return (res.data.data?.items ?? []) as MembershipRequestItem[];
+    } catch {
+      return [];
+    }
+  };
+
   const handleRealtimeNotification = (notification: UserNotificationItem) => {
     if (notification.entityType !== "MEMBERSHIP_REQUEST") return;
     void fetchSummary();
@@ -296,6 +320,7 @@ export function useRequestActions(state: StateType) {
     fetchSummary,
     fetchIncoming,
     fetchSent,
+    fetchTeamPendingRequests,
     createRequest,
     acceptRequest,
     rejectRequest,

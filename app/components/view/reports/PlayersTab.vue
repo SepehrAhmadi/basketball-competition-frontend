@@ -135,7 +135,7 @@
                   )
                 "
               >
-                #{{ player.rank }}
+                {{ player.rank }}
               </span>
 
               <div

@@ -24,8 +24,27 @@
             </div>
 
             <div class="min-w-0 flex flex-col gap-0.5">
-              <div class="text-[12.5px] font-bold truncate">
-                {{ request.team?.name }}
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[12.5px] font-bold truncate">
+                  {{ request.team?.name }}
+                </span>
+                <template
+                  v-if="
+                    request.status === 'PENDING' &&
+                    request.remainingDays !== null
+                  "
+                >
+                  <span class="text-muted-foreground text-[10px]">|</span>
+                  <span
+                    class="text-[10px] font-medium text-amber-700 dark:text-amber-300 shrink-0"
+                  >
+                    {{
+                      request.remainingDays === 0
+                        ? "امروز منقضی می‌شود"
+                        : `${request.remainingDays} روز باقی‌مانده`
+                    }}
+                  </span>
+                </template>
               </div>
               <div
                 class="text-[10.5px] text-gray-600 dark:text-gray-400 truncate"
@@ -48,16 +67,6 @@
             >
               {{ statusLabel }}
             </span>
-            <span
-              v-if="request.status === 'PENDING' && request.remainingDays !== null"
-              class="text-[9.5px] text-amber-700 dark:text-amber-300"
-            >
-              {{
-                request.remainingDays === 0
-                  ? "امروز منقضی می‌شود"
-                  : `${request.remainingDays} روز باقی‌مانده`
-              }}
-            </span>
           </div>
         </div>
 
@@ -67,13 +76,13 @@
         >
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="inline-flex items-center rounded-md bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-semibold"
+              class="inline-flex items-center rounded-md bg-primary/10 text-primary dark:bg-blue-500/20 dark:text-blue-200 px-2 py-0.5 text-[10px] font-semibold"
             >
               {{ roleLabel }}
             </span>
             <span
               v-if="request.role === 'PLAYER' && request.jerseyNumber !== null"
-              class="inline-flex items-center rounded-md bg-background border border-border/70 px-2 py-0.5 text-[10px] font-medium"
+              class="inline-flex items-center rounded-md bg-background border border-border/70 dark:bg-white/10 dark:border-white/15 dark:text-gray-200 px-2 py-0.5 text-[10px] font-medium"
             >
               شماره پیراهن پیشنهادی: {{ request.jerseyNumber }}
             </span>
@@ -131,7 +140,7 @@
         <!-- Optional notes -->
         <div
           v-if="request.note"
-          class="text-[11px] text-gray-700 dark:text-gray-300 bg-background/80 border border-border/60 rounded-xl px-3 py-1.5"
+          class="rounded-2xl bg-muted/50 dark:bg-muted/30 px-3 py-2 text-[11px] text-gray-700 dark:text-gray-300"
         >
           <span class="text-muted-foreground text-[10px]">پیام دعوت: </span>
           {{ request.note }}

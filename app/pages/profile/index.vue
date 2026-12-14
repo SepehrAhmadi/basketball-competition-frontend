@@ -19,9 +19,23 @@
             class="w-full h-full object-cover p-1"
           />
         </div>
-        <div class="min-w-0 flex-1 flex flex-col gap-0.5">
-          <div class="text-[14px] font-bold truncate">
-            {{ userProfile?.fullName || "حساب کاربری" }}
+        <div class="min-w-0 flex-1 flex flex-col items-start gap-1">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="text-[14px] font-bold truncate">
+              {{ userProfile?.fullName || "حساب کاربری" }}
+            </div>
+            <div
+              v-if="roleLabels.length > 0"
+              class="flex flex-wrap items-center justify-end gap-1 shrink-0"
+            >
+              <span
+                v-for="role in roleLabels"
+                :key="role"
+                class="inline-flex items-center rounded-full bg-primary/10 text-primary dark:bg-blue-500/20 dark:text-blue-200 px-2 py-0.5 text-[9.5px] font-semibold"
+              >
+                {{ role }}
+              </span>
+            </div>
           </div>
           <div
             v-if="userProfile?.phone"
@@ -68,18 +82,45 @@
           <icon-arrow-left class="size-4 text-muted-foreground" />
         </div>
       </NuxtLink>
+
+      <!-- Logout Menu Item -->
+      <button
+        type="button"
+        :disabled="authStore.loading"
+        class="w-full rounded-3xl border border-red-200/80 dark:border-red-900/50 bg-card p-3.5 shadow-xs flex items-center justify-between gap-3 text-right hover:bg-red-50/70 dark:hover:bg-red-950/30 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+        @click="handleLogout"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-10 h-10 rounded-2xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0"
+          >
+            <Spinner v-if="authStore.loading" class="size-4.5" />
+            <icon-logout v-else class="size-5" />
+          </div>
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="text-[13px] font-bold text-red-600 dark:text-red-400">
+              خروج از حساب کاربری
+            </div>
+            <div class="text-[10.5px] text-muted-foreground truncate">
+              خروج امن از نشست فعلی حساب کاربری
+            </div>
+          </div>
+        </div>
+        <icon-arrow-left class="size-4 text-red-400 shrink-0" />
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch, type Component } from "vue";
+import { computed, onMounted, watch, type Component } from "vue";
 import defaultAvatar from "~/assets/img/avatar.png";
 import IconDate from "~/components/icon/date.vue";
 import IconCup from "~/components/icon/cup.vue";
 import IconBuilding from "~/components/icon/building.vue";
 import IconUserAdd from "~/components/icon/user-add.vue";
 import IconUser from "~/components/icon/user.vue";
+import { useAuthStore } from "~/store/auth";
 import { useUserStore } from "~/store/user";
 import { useRequestStore } from "~/store/request";
 
@@ -88,9 +129,27 @@ definePageMeta({
 });
 
 const route = useRoute();
+const authStore = useAuthStore();
 const userStore = useUserStore();
 const requestStore = useRequestStore();
 const { userProfile } = storeToRefs(userStore);
+
+const ROLE_LABELS_FA: Record<string, string> = {
+  PLAYER: "بازیکن",
+  COACH: "مربی",
+  REFEREE: "داور",
+};
+
+const roleLabels = computed(() =>
+  ((userProfile.value?.roles as string[] | undefined) ?? [])
+    .map((r) => ROLE_LABELS_FA[r] ?? r)
+    .filter(Boolean),
+);
+
+const handleLogout = () => {
+  if (authStore.loading) return;
+  authStore.logout();
+};
 
 type ProfileSection = "games" | "leagues" | "organizations" | "requests" | "info";
 
