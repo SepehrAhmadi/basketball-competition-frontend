@@ -72,6 +72,17 @@ export interface HomeOrganizationCard {
   activeTeamsCount: number;
 }
 
+export interface LiveGameSummaryPayload {
+  gameId: number;
+  leagueEditionId: number;
+  status: string;
+  currentPeriod: number | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  resultType: string | null;
+  timestamp?: string;
+}
+
 export interface HomeFeedData {
   myStatus: HomeMyStatus | null;
   liveGames: MinimalGameItem[];

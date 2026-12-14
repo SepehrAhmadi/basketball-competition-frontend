@@ -190,13 +190,15 @@
                 <div
                   class="flex flex-wrap items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400"
                 >
-                  <span v-if="player.position">پست {{ player.position }}</span>
+                  <span v-if="player.positions?.length"
+                    >پست {{ player.positions.join(", ") }}</span
+                  >
                   <template v-if="player.age">
-                    <span v-if="player.position">·</span>
+                    <span v-if="player.positions?.length">·</span>
                     <span>{{ player.age }} ساله</span>
                   </template>
                   <template v-if="player.height">
-                    <span v-if="player.position || player.age">·</span>
+                    <span v-if="player.positions?.length || player.age">·</span>
                     <span>{{ player.height }} سانتی‌متر</span>
                   </template>
                 </div>

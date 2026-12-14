@@ -13,7 +13,7 @@ export interface BoxScorePlayerRow {
   fullName: string;
   photoUrl: string | null;
   age: number | null;
-  position: string | null;
+  positions: string[];
   height: number | null;
   jerseyNumber: number | null;
   isStarter: boolean;

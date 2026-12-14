@@ -97,8 +97,11 @@ const roleBadges = computed(() =>
 
 const attributeItems = computed(() => {
   const items: Array<{ label: string; value: string }> = [];
-  if (props.user.player?.position) {
-    items.push({ label: "پست", value: props.user.player.position });
+  if (props.user.player?.positions?.length) {
+    items.push({
+      label: "پست",
+      value: props.user.player.positions.join(", "),
+    });
   }
   if (props.user.player?.height) {
     items.push({ label: "قد", value: `${props.user.player.height} سانتی‌متر` });

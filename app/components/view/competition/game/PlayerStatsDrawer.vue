@@ -123,7 +123,9 @@ const detailRows = computed(() => {
 
               <DrawerDescription class="text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>{{ teamName }}</span>
-                <span v-if="player.position">· پست {{ player.position }}</span>
+                <span v-if="player.positions?.length"
+                  >· پست {{ player.positions.join(", ") }}</span
+                >
                 <span v-if="player.age">· {{ player.age }} ساله</span>
                 <span v-if="player.height">· {{ player.height }} سانتی‌متر</span>
               </DrawerDescription>
