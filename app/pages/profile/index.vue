@@ -1,132 +1,167 @@
 <template>
-  <div class="px-3!">
-    <Tabs v-model="activeTab" dir="rtl" class="mt-2 w-full">
-      <TabsList
-        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+  <div class="px-3! pb-6">
+    <!-- User Header Card -->
+    <Card class="card-decor w-full shadow-xs! rounded-4xl py-4 mt-2 mb-4">
+      <CardContent class="px-4 flex items-center gap-3">
+        <div
+          class="shrink-0 w-14 h-14 rounded-full border border-gray-300 dark:border-gray-700 overflow-hidden bg-primary"
+        >
+          <img
+            v-if="userProfile?.avatarUrl"
+            :src="userProfile.avatarUrl"
+            alt="آواتار کاربر"
+            class="w-full h-full object-cover"
+          />
+          <img
+            v-else
+            :src="defaultAvatar"
+            alt="آواتار کاربر"
+            class="w-full h-full object-cover p-1"
+          />
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+          <div class="text-[14px] font-bold truncate">
+            {{ userProfile?.fullName || "حساب کاربری" }}
+          </div>
+          <div
+            v-if="userProfile?.phone"
+            class="text-[11.5px] text-muted-foreground"
+            dir="ltr"
+          >
+            {{ userProfile.phone }}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- 5 Vertical Menu Items -->
+    <div class="flex flex-col gap-2.5">
+      <NuxtLink
+        v-for="item in menuItems"
+        :key="item.to"
+        :to="item.to"
+        class="w-full rounded-3xl border border-border/70 bg-card p-3.5 shadow-xs flex items-center justify-between gap-3 hover:border-primary/40 hover:bg-accent/40 active:scale-[0.99] transition-all"
       >
-        <TabsTrigger
-          value="games"
-          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-date class="size-3.5 shrink-0" />
-          بازی‌های من
-        </TabsTrigger>
-        <TabsTrigger
-          value="leagues"
-          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-cup class="size-3.5 shrink-0" />
-          لیگ‌های من
-        </TabsTrigger>
-        <TabsTrigger
-          value="organizations"
-          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-building class="size-3.5 shrink-0" />
-          سازمان‌ها
-        </TabsTrigger>
-        <TabsTrigger
-          value="info"
-          class="rounded-full text-[10px] px-1.5 gap-1 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-user class="size-3.5 shrink-0" />
-          اطلاعات شخصی
-        </TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="games" class="mt-3">
-        <view-profile-games />
-      </TabsContent>
-
-      <TabsContent value="leagues" class="mt-3">
-        <view-profile-league />
-      </TabsContent>
-
-      <TabsContent value="organizations" class="mt-3">
-        <view-profile-organization />
-      </TabsContent>
-
-      <TabsContent
-        value="info"
-        class="mt-3 flex flex-col min-h-[calc(100dvh-14.5rem)]"
-      >
-        <div>
-          <view-profile-edit-profile />
-          <div class="mt-6">
-            <div class="flex items-center gap-2">
-              <icon-document class="size-3.75 text-gray-500 dark:text-gray-300" />
-              <div class="text-[11px] text-gray-500 dark:text-gray-300">
-                اطلاعات تکمیلی
-              </div>
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
+          >
+            <component :is="item.icon" class="size-5" />
+          </div>
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="text-[13px] font-bold text-foreground truncate">
+              {{ item.label }}
             </div>
-            <view-profile-coach v-if="canSetCoachInfo" />
-            <view-profile-referee v-if="canSetRefereeInfo" />
-            <view-profile-player v-if="canSetPlayerInfo" />
+            <div class="text-[10.5px] text-muted-foreground truncate">
+              {{ item.description }}
+            </div>
           </div>
         </div>
 
-        <div class="mt-auto pt-6">
-          <div class="pt-4 border-t border-border/60">
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="authStore.loading"
-              class="w-full h-11 rounded-xl border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-700 cursor-pointer"
-              @click="handleLogout"
-            >
-              <Spinner v-if="authStore.loading" />
-              <template v-else>
-                <icon-logout class="size-4 ml-2" />
-                <span>خروج از حساب کاربری</span>
-              </template>
-            </Button>
-          </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span
+            v-if="item.key === 'requests' && requestStore.incomingPendingCount > 0"
+            class="min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold inline-flex items-center justify-center leading-none"
+          >
+            {{ requestStore.incomingPendingCount }}
+          </span>
+          <icon-arrow-left class="size-4 text-muted-foreground" />
         </div>
-      </TabsContent>
-    </Tabs>
+      </NuxtLink>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuthStore } from "~/store/auth";
-
-const route = useRoute();
-const authStore = useAuthStore();
-const { canSetCoachInfo, canSetRefereeInfo, canSetPlayerInfo } =
-  usePermissions();
-
-type ProfileTab = "games" | "leagues" | "organizations" | "info";
-
-const resolveTab = (raw: unknown): ProfileTab => {
-  if (
-    raw === "games" ||
-    raw === "info" ||
-    raw === "organizations" ||
-    raw === "leagues"
-  ) {
-    return raw;
-  }
-  return "leagues";
-};
-
-const activeTab = ref<ProfileTab>(resolveTab(route.query.tab));
-
-watch(
-  () => route.query.tab,
-  (nextTab) => {
-    if (nextTab) {
-      activeTab.value = resolveTab(nextTab);
-    }
-  },
-);
-
-const handleLogout = () => {
-  if (authStore.loading) return;
-  authStore.logout();
-};
+import { onMounted, watch, type Component } from "vue";
+import defaultAvatar from "~/assets/img/avatar.png";
+import IconDate from "~/components/icon/date.vue";
+import IconCup from "~/components/icon/cup.vue";
+import IconBuilding from "~/components/icon/building.vue";
+import IconUserAdd from "~/components/icon/user-add.vue";
+import IconUser from "~/components/icon/user.vue";
+import { useUserStore } from "~/store/user";
+import { useRequestStore } from "~/store/request";
 
 definePageMeta({
   middleware: ["auth"],
+});
+
+const route = useRoute();
+const userStore = useUserStore();
+const requestStore = useRequestStore();
+const { userProfile } = storeToRefs(userStore);
+
+type ProfileSection = "games" | "leagues" | "organizations" | "requests" | "info";
+
+interface ProfileMenuItem {
+  key: ProfileSection;
+  to: string;
+  label: string;
+  description: string;
+  icon: Component;
+}
+
+const menuItems: ProfileMenuItem[] = [
+  {
+    key: "games",
+    to: "/profile/games",
+    label: "بازی‌های من",
+    description: "برنامه و نتایج مسابقات تیم‌های شما",
+    icon: IconDate,
+  },
+  {
+    key: "leagues",
+    to: "/profile/leagues",
+    label: "لیگ‌های من",
+    description: "لیگ‌ها و راسترهای ثبت‌شده شما",
+    icon: IconCup,
+  },
+  {
+    key: "organizations",
+    to: "/profile/organizations",
+    label: "سازمان‌ها",
+    description: "مدیریت سازمان‌ها و تیم‌های زیرمجموعه",
+    icon: IconBuilding,
+  },
+  {
+    key: "requests",
+    to: "/profile/requests",
+    label: "درخواست‌ها",
+    description: "دعوت‌های دریافتی و درخواست‌های ارسالی",
+    icon: IconUserAdd,
+  },
+  {
+    key: "info",
+    to: "/profile/info",
+    label: "اطلاعات شخصی",
+    description: "ویرایش پروفایل، اطلاعات ورزشی و خروج",
+    icon: IconUser,
+  },
+];
+
+const validSections = new Set<string>(menuItems.map((m) => m.key));
+
+const redirectIfLegacyTab = () => {
+  const raw = route.query.tab;
+  if (typeof raw === "string" && validSections.has(raw)) {
+    return navigateTo(`/profile/${raw}`, { replace: true });
+  }
+};
+
+redirectIfLegacyTab();
+
+watch(
+  () => route.query.tab,
+  () => {
+    redirectIfLegacyTab();
+  },
+);
+
+onMounted(() => {
+  if (!userProfile.value) {
+    userStore.getUserMe();
+  }
+  requestStore.fetchSummary();
 });
 </script>
