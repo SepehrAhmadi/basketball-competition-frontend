@@ -159,8 +159,57 @@
             </p>
           </div>
         </div>
+
+        <!-- Self-Leave Action or Lock Notice (scoped to active roster tab) -->
+        <div
+          v-if="selectedSeason && hasSeasonAccess && activeMyMembership"
+          class="mt-3 pt-3 border-t border-border/60"
+        >
+          <Button
+            v-if="activeMyMembership.can?.leave"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="w-full h-9 rounded-xl text-[11px] border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            @click="leaveDialogOpen = true"
+          >
+            <icon-logout class="size-3.75 ml-1.5" />
+            <span>{{ leaveActionLabel }}</span>
+          </Button>
+          <div
+            v-else-if="activeMyMembership.leaveLock"
+            class="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30 px-3 py-2 text-[10.5px] text-amber-800 dark:text-amber-200"
+          >
+            <icon-lock class="size-3.5 shrink-0" />
+            <span>{{ activeMyMembership.leaveLock.message }}</span>
+          </div>
+        </div>
       </CardContent>
     </Card>
+
+    <!-- Confirm Self-Leave Dialog -->
+    <AlertDialog v-model:open="leaveDialogOpen">
+      <AlertDialogContent dir="rtl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{ leaveActionLabel }}</AlertDialogTitle>
+          <AlertDialogDescription>
+            آیا از {{ leaveActionLabel }} در تیم «{{ teamDetail?.name }}» برای
+            این فصل مطمئن هستید؟
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>انصراف</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            :disabled="handlerStore.loadingBtn"
+            @click="confirmLeave"
+          >
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>بله، خارج می‌شوم</span>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- Ended season read-only notice -->
     <Card
@@ -433,6 +482,54 @@ const isSelectedSeasonEnded = computed(() => {
     (r: any) => r.season?.isEditable === false,
   );
 });
+
+const activeMyMembership = computed(() => {
+  if (selectedSeason.value == null || !hasSeasonAccess.value) return null;
+  const targetId = Number(selectedSeason.value);
+  const roster: any =
+    activeRosterTab.value === "players"
+      ? playerRoster.value
+      : coachRoster.value;
+  if (!roster || Number(roster?.season?.id) !== targetId) return null;
+  return roster.myMembership ?? null;
+});
+
+const leaveActionLabel = computed(() =>
+  activeRosterTab.value === "players"
+    ? "خروج از لیست بازیکنان"
+    : "خروج از کادر مربیان",
+);
+
+const leaveDialogOpen = ref(false);
+
+const confirmLeave = async () => {
+  if (
+    handlerStore.loadingBtn ||
+    !activeMyMembership.value ||
+    selectedSeason.value == null
+  ) {
+    return;
+  }
+
+  const ok = await teamStore.leaveRosterMember(
+    teamId.value,
+    activeMyMembership.value.id,
+    selectedSeason.value,
+  );
+  if (!ok) return;
+
+  leaveDialogOpen.value = false;
+  if (teamDetail.value?.can?.edit) {
+    await teamStore.getRoster(teamId.value, {
+      role: activeRosterTab.value === "players" ? "PLAYER" : "COACH",
+      seasonId: selectedSeason.value,
+      page: 1,
+      pageSize: 10,
+    });
+  } else {
+    await navigateTo("/profile/organizations");
+  }
+};
 
 watch(selectedSeason, () => {
   playerRoster.value = null;

@@ -5,6 +5,7 @@ import type { UserNotificationItem } from "~/store/notification/state";
 
 const open = defineModel<boolean>("open", { default: false });
 
+const router = useRouter();
 const notificationStore = useNotificationStore();
 const expandedId = ref<number | null>(null);
 
@@ -20,9 +21,38 @@ const ACTION_LABELS: Record<string, string> = {
   status_change: "تغییر وضعیت",
   result: "نتیجه بازی",
   password_reset: "تغییر رمز",
+  invite: "دعوت به تیم",
+  accept: "تأیید درخواست",
+  reject: "رد درخواست",
+  cancel: "لغو درخواست",
 };
 
 const getActionLabel = (action: string) => ACTION_LABELS[action] ?? action;
+
+const getNotificationRoute = (item: UserNotificationItem): string | null => {
+  const routeMeta = item.metadata?.route;
+  if (routeMeta === "/profile?tab=requests" || item.entityType === "MEMBERSHIP_REQUEST") {
+    return "/profile/requests";
+  }
+  if (typeof routeMeta === "string" && routeMeta.startsWith("/")) {
+    return routeMeta;
+  }
+  return null;
+};
+
+const openNotificationTarget = async (item: UserNotificationItem) => {
+  const route = getNotificationRoute(item);
+  if (!route) return;
+  if (
+    !item.isRead &&
+    !notificationStore.markingAll &&
+    !notificationStore.markingIds.includes(item.id)
+  ) {
+    await notificationStore.markRead(item.id);
+  }
+  open.value = false;
+  await router.push(route);
+};
 
 const formatDate = (iso: string) => {
   try {
@@ -186,9 +216,21 @@ watch(open, (isOpen) => {
                 v-if="expandedId === item.id"
                 class="mt-2.5 pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted-foreground"
               >
-                <span class="rounded-md bg-muted px-2 py-0.5 text-foreground/80">
-                  {{ getActionLabel(item.action) }}
-                </span>
+                <div class="flex items-center gap-2">
+                  <span class="rounded-md bg-muted px-2 py-0.5 text-foreground/80">
+                    {{ getActionLabel(item.action) }}
+                  </span>
+                  <span
+                    v-if="getNotificationRoute(item)"
+                    role="button"
+                    tabindex="0"
+                    class="rounded-md bg-primary/10 px-2 py-0.5 text-primary font-semibold hover:bg-primary/20 transition-colors cursor-pointer"
+                    @click.stop="openNotificationTarget(item)"
+                    @keydown.enter.stop="openNotificationTarget(item)"
+                  >
+                    مشاهده درخواست‌ها
+                  </span>
+                </div>
                 <span>{{ formatFullDate(item.createdAt) }}</span>
               </div>
             </button>

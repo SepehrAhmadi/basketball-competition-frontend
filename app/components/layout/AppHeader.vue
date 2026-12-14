@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useNotificationStore } from "~/store/notification";
 import type { UserNotificationItem } from "~/store/notification/state";
+import { useRequestStore } from "~/store/request";
 import logoLight from "~/assets/img/logo.png";
 import logoDark from "~/assets/img/logo-dark.png";
 
@@ -9,6 +10,7 @@ const props = defineProps<{ scrolled?: boolean }>();
 
 const router = useRouter();
 const notificationStore = useNotificationStore();
+const requestStore = useRequestStore();
 const { $socket } = useNuxtApp();
 
 type Theme = "light" | "dark";
@@ -26,6 +28,12 @@ const badgeText = computed(() =>
   notificationStore.unreadCount > 99
     ? "99+"
     : String(notificationStore.unreadCount),
+);
+
+const requestBadgeText = computed(() =>
+  requestStore.incomingPendingCount > 99
+    ? "99+"
+    : String(requestStore.incomingPendingCount),
 );
 
 const applyTheme = (value: Theme) => {
@@ -62,11 +70,13 @@ const openNotifications = () => {
 
 const onIncomingNotification = (payload: UserNotificationItem) => {
   notificationStore.pushIncoming(payload);
+  requestStore.handleRealtimeNotification(payload);
 };
 
 const syncRealtimeSession = (hasToken: boolean) => {
   if (!hasToken) {
     notificationStore.reset();
+    requestStore.reset();
     if ($socket?.connected) {
       $socket.disconnect();
     }
@@ -74,6 +84,7 @@ const syncRealtimeSession = (hasToken: boolean) => {
   }
 
   notificationStore.fetchUnreadCount();
+  requestStore.fetchSummary();
   if ($socket) {
     $socket.off("notification:new", onIncomingNotification);
     $socket.on("notification:new", onIncomingNotification);
@@ -162,11 +173,17 @@ onBeforeUnmount(() => {
         type="button"
         variant="ghost"
         size="icon-sm"
-        class="cursor-pointer overflow-hidden rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
+        class="relative cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
         aria-label="پروفایل"
         @click="goToProfile"
       >
         <icon-user class="size-5" aria-hidden="true" />
+        <span
+          v-if="requestStore.incomingPendingCount > 0"
+          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center leading-none"
+        >
+          {{ requestBadgeText }}
+        </span>
       </Button>
     </div>
 

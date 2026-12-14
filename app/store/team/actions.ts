@@ -321,6 +321,30 @@ state.loading.value = false;
       });
   };
 
+  const leaveRosterMember = async (
+    teamId: number | string,
+    memberId: number | string,
+    seasonId: number | string,
+  ): Promise<boolean> => {
+    const axios = useApi();
+    handlerStore.loadingBtn = true;
+
+    try {
+      const res = await axios.post(
+        `/teams/${teamId}/roster/${memberId}/leave`,
+        { seasonId: Number(seasonId) },
+      );
+      handlerStore.setSuccess(res.data.message);
+      return true;
+    } catch (err: any) {
+      const message = err.response?.data?.message || "خطای سرور";
+      handlerStore.setError(message);
+      return false;
+    } finally {
+      handlerStore.loadingBtn = false;
+    }
+  };
+
   return {
     getTeams,
     getTeamById,
@@ -332,5 +356,6 @@ state.loading.value = false;
     addRosterMember,
     updateRosterMember,
     removeRosterMember,
+    leaveRosterMember,
   };
 }

@@ -12,9 +12,9 @@
           class="w-full text-[11px] dark:text-gray-300"
           size="sm"
           @click="openAddDrawer"
-          aria-label="افزودن بازیکن"
+          aria-label="دعوت بازیکن"
         >
-          افزودن بازیکن
+          دعوت بازیکن
         </Button>
       </div>
     </div>
@@ -69,7 +69,7 @@
       </Card>
     </template>
     <Card
-      v-else-if="!(playerRoster?.items?.length)"
+      v-else-if="pendingRequests.length === 0 && !(playerRoster?.items?.length)"
       class="w-full shadow-xs! rounded-4xl"
     >
       <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
@@ -79,12 +79,107 @@
         </p>
       </CardContent>
     </Card>
-    <InfiniteScroll
-      v-else
-      :has-more="hasMore"
-      :loading="loadingMore"
-      @load-more="loadMore"
-    >
+    <template v-else>
+      <!-- Pending Invites (shown first, faded) -->
+      <div
+        v-for="req in pendingRequests"
+        :key="`pending-player-${req.id}`"
+        class="mb-2"
+      >
+        <Card
+          class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 opacity-75 border-dashed border-amber-300/80 dark:border-amber-700/60 bg-muted/40"
+        >
+          <CardContent class="px-3">
+            <div class="flex justify-start items-center gap-1">
+              <div class="w-full flex justify-start items-center gap-2">
+                <div class="relative mb-2 shrink-0">
+                  <div
+                    class="w-15 h-15 rounded-full border border-gray-300"
+                    :class="req.targetUser?.avatarUrl ? '' : 'bg-primary/70'"
+                  >
+                    <img
+                      v-if="req.targetUser?.avatarUrl"
+                      :src="req.targetUser.avatarUrl"
+                      class="w-full h-full object-cover rounded-full grayscale-[25%]"
+                      alt="آواتار بازیکن"
+                    />
+                    <img
+                      v-else
+                      :src="defaultAvatar"
+                      class="w-full h-full object-cover rounded-full p-1.5"
+                      alt="آواتار بازیکن"
+                    />
+                  </div>
+                  <span
+                    v-if="req.jerseyNumber != null"
+                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-muted-foreground text-white text-[9px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
+                    dir="ltr"
+                  >
+                    {{ req.jerseyNumber }}
+                  </span>
+                </div>
+                <div
+                  class="shrink w-full flex-1 flex justify-between items-center gap-2 min-w-0"
+                >
+                  <div class="min-w-0 flex flex-col gap-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[12px] font-semibold truncate">
+                        {{ req.targetUser?.fullName ?? "—" }}
+                      </span>
+                      <span
+                        class="inline-flex items-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200 px-2 py-0.5 text-[9px] font-semibold shrink-0"
+                      >
+                        درخواست ارسال شده
+                      </span>
+                    </div>
+                    <div
+                      class="text-[10px] text-gray-600 dark:text-gray-400 font-medium flex items-center gap-2"
+                    >
+                      <span>پیراهن پیشنهادی: {{ req.jerseyNumber ?? "—" }}</span>
+                      <span
+                        v-if="req.remainingDays !== null"
+                        class="text-amber-700 dark:text-amber-300"
+                      >
+                        ·
+                        {{
+                          req.remainingDays === 0
+                            ? "انقضا امروز"
+                            : `${req.remainingDays} روز`
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <Button
+                    v-if="req.can?.cancel"
+                    type="button"
+                    class="text-[10px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    size="sm"
+                    variant="ghost"
+                    aria-label="لغو درخواست"
+                    :disabled="requestStore.actionLoadingId === req.id"
+                    @click="openCancelConfirm(req)"
+                  >
+                    <Spinner
+                      v-if="requestStore.actionLoadingId === req.id"
+                      class="size-4"
+                    />
+                    <icon-close v-else class="size-4.5" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <InfiniteScroll
+        v-if="playerRoster?.items?.length"
+        :has-more="hasMore"
+        :loading="loadingMore"
+        @load-more="loadMore"
+      >
       <!-- Real content: shown after player roster is loaded -->
       <div
         v-for="member in playerRoster?.items"
@@ -194,16 +289,48 @@
         </div>
       </div>
     </InfiniteScroll>
+    </template>
+
+    <!-- Cancel Pending Request AlertDialog -->
+    <AlertDialog v-model:open="cancelDialogOpen">
+      <AlertDialogContent dir="rtl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>لغو درخواست دعوت بازیکن</AlertDialogTitle>
+          <AlertDialogDescription>
+            آیا از لغو درخواست ارسال‌شده برای «{{
+              cancelTarget?.targetUser?.fullName
+            }}» مطمئن هستید؟
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>انصراف</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            :disabled="
+              !cancelTarget || requestStore.actionLoadingId === cancelTarget.id
+            "
+            @click="confirmCancelPending"
+          >
+            <Spinner
+              v-if="
+                cancelTarget && requestStore.actionLoadingId === cancelTarget.id
+              "
+            />
+            <span v-else>بله، لغو شود</span>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- Add Player Drawer -->
     <Drawer v-model:open="addDrawerOpen">
       <DrawerContent class="h-screen max-h-screen mt-0 rounded-none flex flex-col">
         <DrawerHeader class="shrink-0">
-          <DrawerTitle>افزودن بازیکن</DrawerTitle>
+          <DrawerTitle>دعوت بازیکن</DrawerTitle>
           <DrawerDescription>
             {{
               selectedUser
-                ? "شماره پیراهن بازیکن را وارد و ثبت کنید"
+                ? "شماره پیراهن پیشنهادی و پیام دعوت را وارد و ارسال کنید"
                 : "نام یا شماره موبایل بازیکن را جستجو و انتخاب کنید"
             }}
           </DrawerDescription>
@@ -310,10 +437,10 @@
                   v-for="user in userSearchResults"
                   :key="user.id"
                   type="button"
-                  :disabled="isAlreadyInRoster(user.id)"
+                  :disabled="isAlreadyInRoster(user.id) || hasPendingInvite(user.id)"
                   class="w-full text-right rounded-2xl border p-3 flex items-center justify-between gap-3 transition-all duration-200"
                   :class="
-                    isAlreadyInRoster(user.id)
+                    isAlreadyInRoster(user.id) || hasPendingInvite(user.id)
                       ? 'opacity-55 cursor-not-allowed bg-muted/40 border-gray-200 dark:border-gray-800'
                       : 'border-gray-200 dark:border-gray-700/80 bg-card hover:border-primary/40 hover:bg-accent/40 active:scale-[0.99]'
                   "
@@ -361,6 +488,12 @@
                     class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[8.5px] font-medium shrink-0"
                   >
                     در ترکیب فعلی
+                  </span>
+                  <span
+                    v-else-if="hasPendingInvite(user.id)"
+                    class="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200 px-2 py-0.5 text-[8.5px] font-medium shrink-0"
+                  >
+                    درخواست ارسال شده
                   </span>
                   <span
                     v-else
@@ -435,7 +568,7 @@
 
               <!-- Jersey Number -->
               <div class="flex flex-col gap-1">
-                <CustomLabel :is-required="true" label="شماره پیراهن" />
+                <CustomLabel :is-required="true" label="شماره پیراهن پیشنهادی" />
                 <Input
                   ref="jerseyInputRef"
                   v-model="addJerseyNumber"
@@ -444,6 +577,17 @@
                   aria-label="شماره پیراهن"
                   class="custom-input-focus text-[11px] text-gray-700 dark:text-gray-300"
                   placeholder="شماره پیراهن را وارد کنید"
+                />
+              </div>
+
+              <!-- Optional invite note -->
+              <div class="flex flex-col gap-1">
+                <CustomLabel label="پیام دعوت (اختیاری)" />
+                <Textarea
+                  v-model="addNote"
+                  placeholder="در صورت تمایل پیام کوتاهی برای بازیکن بنویسید..."
+                  class="custom-input-focus text-[11px]"
+                  :maxlength="500"
                 />
               </div>
             </div>
@@ -460,7 +604,7 @@
             <template v-else>
               {{
                 selectedUser
-                  ? `ثبت «${selectedUser.fullName}»`
+                  ? `ارسال درخواست به «${selectedUser.fullName}»`
                   : "ابتدا یک بازیکن انتخاب کنید"
               }}
             </template>
@@ -540,6 +684,7 @@ import defaultAvatar from "../../../../assets/img/avatar.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
+import { Textarea } from "~/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -555,6 +700,8 @@ import {
 import { useTeamStore } from "~/store/team";
 import { useUserStore } from "~/store/user";
 import { useHandlerStore } from "~/store/handler";
+import { useRequestStore } from "~/store/request";
+import type { MembershipRequestItem } from "~/store/request/state";
 
 const props = defineProps<{
   seasonId?: number | string | null;
@@ -563,6 +710,7 @@ const props = defineProps<{
 const teamStore = useTeamStore();
 const userStore = useUserStore();
 const handlerStore = useHandlerStore();
+const requestStore = useRequestStore();
 const {
   playerRoster,
   playerRosterMeta,
@@ -590,9 +738,13 @@ const addDrawerOpen = ref(false);
 const searchQuery = ref("");
 const selectedUser = ref<any>(null);
 const addJerseyNumber = ref<string>("");
+const addNote = ref<string>("");
 const onlyEligible = ref(true);
 const searchInputRef = ref<any>(null);
 const jerseyInputRef = ref<any>(null);
+const pendingRequests = ref<MembershipRequestItem[]>([]);
+const cancelDialogOpen = ref(false);
+const cancelTarget = ref<MembershipRequestItem | null>(null);
 const rosterAgeCategory = computed(() => playerRoster.value?.ageCategory ?? null);
 const hasSeasonCutoff = computed(() =>
   Boolean(rosterAgeCategory.value?.id && rosterAgeCategory.value?.minBirthDate),
@@ -608,8 +760,16 @@ const existingRosterUserIds = computed(
       ),
     ),
 );
+const pendingInviteUserIds = computed(
+  () =>
+    new Set(
+      pendingRequests.value.map((r) => Number(r.targetUser?.id)),
+    ),
+);
 const isAlreadyInRoster = (userId: number) =>
   existingRosterUserIds.value.has(Number(userId));
+const hasPendingInvite = (userId: number) =>
+  pendingInviteUserIds.value.has(Number(userId));
 
 const triggerUserSearch = (queryText: string) => {
   const params: {
@@ -664,7 +824,7 @@ onBeforeUnmount(() => {
 });
 
 const selectUser = async (user: any) => {
-  if (isAlreadyInRoster(user.id)) return;
+  if (isAlreadyInRoster(user.id) || hasPendingInvite(user.id)) return;
   selectedUser.value = user;
   await nextTick();
   const el = jerseyInputRef.value?.$el ?? jerseyInputRef.value;
@@ -687,28 +847,52 @@ const resetAddForm = () => {
   searchQuery.value = "";
   selectedUser.value = null;
   addJerseyNumber.value = "";
+  addNote.value = "";
   onlyEligible.value = true;
   usersSearchResult.value = null;
 };
 
-const handleAddSubmit = () => {
+const handleAddSubmit = async () => {
   if (!selectedUser.value || !addJerseyNumber.value || handlerStore.loadingBtn) {
     return;
   }
 
-  const payload = {
+  const result = await requestStore.createRequest({
+    teamId: teamId.value,
+    seasonId: Number(props.seasonId),
     userId: selectedUser.value.id,
-    seasonId: props.seasonId,
     role: "PLAYER",
     jerseyNumber: Number(addJerseyNumber.value),
-  };
-
-  teamStore.addRosterMember(teamId.value, payload).then(() => {
-    addDrawerOpen.value = false;
-    resetAddForm();
-    page.value = 1;
-    loadRoster(false);
+    ...(addNote.value.trim() ? { note: addNote.value.trim() } : {}),
   });
+
+  if (!result) return;
+
+  addDrawerOpen.value = false;
+  resetAddForm();
+  if (result.mode === "DIRECT") {
+    page.value = 1;
+    await loadRoster(false);
+  } else {
+    await loadPendingRequests();
+  }
+};
+
+const openCancelConfirm = (req: MembershipRequestItem) => {
+  cancelTarget.value = req;
+  cancelDialogOpen.value = true;
+};
+
+const confirmCancelPending = async () => {
+  if (!cancelTarget.value) return;
+  const updated = await requestStore.cancelRequest(cancelTarget.value.id);
+  if (updated) {
+    pendingRequests.value = pendingRequests.value.filter(
+      (r) => r.id !== cancelTarget.value?.id,
+    );
+    cancelDialogOpen.value = false;
+    cancelTarget.value = null;
+  }
 };
 
 // ─── Edit Drawer state ─────────────────────────────────────────────────
@@ -757,9 +941,21 @@ const confirmDelete = (member: any) => {
 
 // ─── Data loading ──────────────────────────────────────────────────────
 
-const loadRoster = (append = false) => {
+const loadPendingRequests = async () => {
+  if (!props.seasonId || !playerRoster.value?.can?.managePlayers) {
+    pendingRequests.value = [];
+    return;
+  }
+  pendingRequests.value = await requestStore.fetchTeamPendingRequests({
+    teamId: teamId.value,
+    seasonId: props.seasonId,
+    role: "PLAYER",
+  });
+};
+
+const loadRoster = async (append = false) => {
   if (!props.seasonId) return;
-  return teamStore.getRoster(
+  await teamStore.getRoster(
     teamId.value,
     {
       role: "PLAYER",
@@ -769,6 +965,9 @@ const loadRoster = (append = false) => {
     },
     append,
   );
+  if (!append) {
+    await loadPendingRequests();
+  }
 };
 
 const loadMore = () => {
@@ -780,6 +979,16 @@ const loadMore = () => {
 watch(
   () => props.seasonId,
   () => {
+    page.value = 1;
+    pendingRequests.value = [];
+    loadRoster(false);
+  },
+);
+
+watch(
+  () => requestStore.realtimeTick,
+  () => {
+    if (!props.seasonId) return;
     page.value = 1;
     loadRoster(false);
   },
