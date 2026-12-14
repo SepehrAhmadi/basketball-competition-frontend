@@ -206,7 +206,7 @@ export interface PublicTeamRoster {
     photoUrl: string | null;
     age: number | null;
     jerseyNumber: number | null;
-    position: string | null;
+    positions: string[];
     height: number | null;
   }[];
 }
@@ -217,7 +217,7 @@ export interface PublicUserDetail {
   photoUrl: string | null;
   age: number | null;
   roles: string[];
-  player: { position: string | null; height: number | null } | null;
+  player: { positions: string[]; height: number | null } | null;
   coach: { degree: string | null } | null;
   referee: { licenseLevel: string | null } | null;
   managedOrganizations: {

@@ -56,12 +56,12 @@
       <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
         <DrawerHeader>
           <DrawerTitle>اطلاعات بازیکن</DrawerTitle>
-          <DrawerDescription>قد و پست بازی خود را وارد کنید</DrawerDescription>
+          <DrawerDescription>قد و پست بازی خود را انتخاب کنید</DrawerDescription>
         </DrawerHeader>
 
         <div class="flex flex-col gap-4 px-4">
           <div class="flex flex-col gap-1">
-             <CustomLabel label="قد" />
+            <CustomLabel label="قد" />
             <Input
               id="player-height"
               v-model.number="height"
@@ -74,22 +74,74 @@
 
           <div class="flex flex-col gap-1">
             <CustomLabel label="پست بازی" />
-            <Input
-              id="player-position"
-              v-model="position"
-              type="text"
-              placeholder="پست بازی"
-              aria-label="پست بازی"
-            />
+            <Combobox
+              v-model="selectedPositions"
+              multiple
+              by="label"
+              for="player-positions"
+              class="rtl"
+              dir="rtl"
+            >
+              <ComboboxAnchor as-child class="rtl">
+                <ComboboxTrigger as-child>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    class="w-full! justify-between"
+                    aria-label="پست بازی"
+                  >
+                    <span
+                      v-if="selectedPositions.length > 0"
+                      class="truncate text-gray-700 dark:text-gray-200 text-[12px]"
+                      dir="ltr"
+                    >
+                      {{
+                        selectedPositions
+                          .map((pos) => pos.label)
+                          .join(", ")
+                      }}
+                    </span>
+                    <span
+                      v-else
+                      class="truncate text-gray-500 dark:text-gray-400 text-[10px]"
+                    >
+                      انتخاب پست بازی (اختیاری)
+                    </span>
+                    <icon-arrow-down class="opacity-50" />
+                  </Button>
+                </ComboboxTrigger>
+              </ComboboxAnchor>
+              <ComboboxList class="w-full z-60" align="start">
+                <ComboboxInput dir="ltr" placeholder="جستجو پست" />
+                <ComboboxEmpty dir="rtl">پستی یافت نشد.</ComboboxEmpty>
+                <ComboboxGroup dir="ltr">
+                  <ComboboxItem
+                    v-for="pos in playerPositionList"
+                    :key="pos.value"
+                    :value="pos"
+                  >
+                    <div
+                      class="border-input data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground pointer-events-none size-4 shrink-0 rounded-lg border transition-all select-none *:[svg]:opacity-0 data-[selected=true]:*:[svg]:opacity-100"
+                      :data-selected="
+                        selectedPositions.some(
+                          (item) => item.value === pos.value,
+                        )
+                      "
+                    >
+                      <icon-check class="size-3.5 text-white" />
+                    </div>
+                    {{ pos.label }}
+                  </ComboboxItem>
+                </ComboboxGroup>
+              </ComboboxList>
+            </Combobox>
           </div>
         </div>
 
         <DrawerFooter>
           <Button
-          class="dark:text-gray-300"
-            :disabled="
-              height === undefined || !position || handlerStore.loadingBtn
-            "
+            class="dark:text-gray-300"
+            :disabled="isHeightInvalid || handlerStore.loadingBtn"
             @click="save"
           >
             <Spinner v-if="handlerStore.loadingBtn" />
@@ -106,9 +158,14 @@ import ball from "../../../assets/img/icon/ball.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { usePeopleStore } from "~/store/people";
 import { useHandlerStore } from "~/store/handler";
+import { useBaseStore } from "~/store/base";
+
+type PositionOption = { value: string; label: string };
 
 const peopleStore = usePeopleStore();
 const handlerStore = useHandlerStore();
+const baseStore = useBaseStore();
+const { playerPositions: playerPositionList } = storeToRefs(baseStore);
 const { playerProfile, loading: peopleLoading } = storeToRefs(peopleStore);
 const isPlayerLoading = computed(
   () => peopleLoading.value && !playerProfile.value,
@@ -116,30 +173,64 @@ const isPlayerLoading = computed(
 
 const open = ref(false);
 const height = ref<number | undefined>(undefined);
-const position = ref<string | undefined>(undefined);
+const selectedPositions = ref<PositionOption[]>([]);
+
+const isHeightInvalid = computed(
+  () =>
+    height.value === undefined ||
+    height.value === null ||
+    (height.value as unknown) === "" ||
+    Number.isNaN(Number(height.value)) ||
+    Number(height.value) <= 0,
+);
+
+const syncPositionsFromProfile = (profile: any) => {
+  const profilePositions: string[] = profile?.positions ?? [];
+  const available: PositionOption[] = playerPositionList.value ?? [];
+  selectedPositions.value = profilePositions.map(
+    (posValue: string) =>
+      available.find((item) => item.value === posValue) ?? {
+        value: posValue,
+        label: posValue,
+      },
+  );
+};
 
 const openDrawer = () => {
   open.value = true;
+  if (!playerPositionList.value.length) {
+    baseStore.getPlayerPositions();
+  }
   peopleStore.getPlayerMe();
 };
 
 watch(playerProfile, (newValue) => {
   if (newValue) {
-    height.value = newValue.height;
-    position.value = newValue.position;
+    height.value = newValue.height ?? undefined;
+    syncPositionsFromProfile(newValue);
+  }
+});
+
+watch(playerPositionList, () => {
+  if (playerProfile.value) {
+    syncPositionsFromProfile(playerProfile.value);
   }
 });
 
 onMounted(() => {
+  baseStore.getPlayerPositions();
   if (!playerProfile.value) return;
   peopleStore.getPlayerMe();
 });
 
 const save = () => {
-  if (height.value === undefined || !position.value) return;
+  if (isHeightInvalid.value) return;
 
   peopleStore
-    .updatePlayerMe({ height: height.value, position: position.value })
+    .updatePlayerMe({
+      height: Number(height.value),
+      positions: selectedPositions.value.map((pos) => pos.value),
+    })
     .then(() => {
       open.value = false;
     });

@@ -5,6 +5,7 @@ export function useBaseState() {
   const roles = ref<any>(null);
   const coachDegree = ref<any>(null);
   const refereeDegrees = ref<any>(null);
+  const playerPositions = ref<{ value: string; label: string }[]>([]);
   const seasons = ref<any>(null);
   const ageCategories = ref<{ value: number; label: string }[]>([]);
 
@@ -13,6 +14,7 @@ export function useBaseState() {
     roles,
     coachDegree,
     refereeDegrees,
+    playerPositions,
     seasons,
     ageCategories,
   };
