@@ -22,7 +22,7 @@
       </Card>
     </div>
 
-    <ViewHomeHomeSkeleton
+    <ViewHomeSkeleton
       v-else-if="!homeInitialized || (homeLoading && !homeData)"
     />
 
