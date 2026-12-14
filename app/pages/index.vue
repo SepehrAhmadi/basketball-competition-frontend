@@ -1,6 +1,30 @@
 <template>
   <div class="mt-2">
-    <ViewHomeHomeSkeleton v-if="homeLoading && !homeInitialized" />
+    <div v-if="loadFailed && !homeData" class="px-3!">
+      <Card class="w-full shadow-xs! rounded-4xl">
+        <CardContent
+          class="flex flex-col justify-center items-center gap-3 p-6"
+        >
+          <icon-close-circle class="size-8 text-gray-400 dark:text-gray-300" />
+          <div class="text-[12px] text-gray-500 dark:text-gray-300 text-center">
+            دریافت اطلاعات صفحه اصلی با خطا مواجه شد
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            :disabled="homeLoading"
+            @click="loadHome"
+          >
+            <icon-refresh class="size-3.5" />
+            تلاش مجدد
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+
+    <ViewHomeHomeSkeleton
+      v-else-if="!homeInitialized || (homeLoading && !homeData)"
+    />
 
     <template v-else-if="homeData">
       <!-- 1. Personal status block (only for authenticated users with active team/game activity) -->
@@ -164,6 +188,7 @@
 import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import { useHomeStore } from "~/store/home";
+import type { LiveGameSummaryPayload } from "~/store/home/state";
 
 const homeStore = useHomeStore();
 const {
@@ -172,16 +197,78 @@ const {
   initialized: homeInitialized,
 } = storeToRefs(homeStore);
 
+const { $socket } = useNuxtApp();
 const tokenCookie = useCookie<string | null>("token");
+const loadFailed = ref(false);
+
+const loadHome = async () => {
+  loadFailed.value = false;
+  const result = await homeStore.getHomeFeed();
+  if (!result && !homeData.value) {
+    loadFailed.value = true;
+  }
+};
+
+// ─── Realtime live-games updates (public — works for guests too) ─────
+const subscribeLiveGames = () => {
+  if (!$socket) return;
+  $socket.emit("live-games:subscribe");
+};
+
+const ensureSocketConnected = () => {
+  if (!$socket) return;
+  if (!$socket.connected && !$socket.active) {
+    $socket.connect();
+  }
+};
+
+const onLiveGameUpdated = (payload: LiveGameSummaryPayload) => {
+  homeStore.applyLiveGameUpdate(payload);
+};
+
+const onSocketConnect = () => {
+  subscribeLiveGames();
+  if (homeInitialized.value) {
+    void homeStore.getHomeFeed({ silent: true });
+  }
+};
+
+const onSocketDisconnect = (reason: string) => {
+  if (reason === "io client disconnect") {
+    setTimeout(ensureSocketConnected, 50);
+  }
+};
 
 watch(tokenCookie, () => {
   if (import.meta.client) {
-    homeStore.getHomeFeed();
+    loadHome();
+    setTimeout(ensureSocketConnected, 0);
   }
 });
 
 onMounted(() => {
-  homeStore.getHomeFeed();
+  loadHome();
+  if ($socket) {
+    $socket.on("connect", onSocketConnect);
+    $socket.on("disconnect", onSocketDisconnect);
+    $socket.on("live-games:updated", onLiveGameUpdated);
+    if ($socket.connected) {
+      subscribeLiveGames();
+    } else {
+      ensureSocketConnected();
+    }
+  }
+});
+
+onUnmounted(() => {
+  if ($socket) {
+    $socket.off("connect", onSocketConnect);
+    $socket.off("disconnect", onSocketDisconnect);
+    $socket.off("live-games:updated", onLiveGameUpdated);
+    if ($socket.connected) {
+      $socket.emit("live-games:unsubscribe");
+    }
+  }
 });
 
 const registerOpen = ref(false);
