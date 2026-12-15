@@ -64,6 +64,7 @@ const detailRows = computed(() => {
       label: "پرتاب آزاد (FT)",
       value: formatShooting(p.ftm, p.fta, p.ftPct),
     },
+    { label: "مجموع ریباند (REB)", value: String(p.trb) },
     { label: "ریباند حمله (ORB)", value: String(p.orb) },
     { label: "ریباند دفاع (DRB)", value: String(p.drb) },
     { label: "پاس گل (AST)", value: String(p.ast) },

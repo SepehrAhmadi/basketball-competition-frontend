@@ -194,50 +194,88 @@
         :games="recentResults"
       />
 
-      <!-- Team Box Score Averages Card -->
-      <Card
-        v-if="stats.summary.boxScoreGames > 0"
-        class="w-full shadow-xs! rounded-4xl py-4 gap-0"
-      >
-        <CardContent class="px-4 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] font-semibold">میانگین آمار تیمی</span>
-            <span class="text-[9px] text-gray-500 dark:text-gray-400">
-              بر اساس {{ stats.summary.boxScoreGames }} بازی دارای آمار
-            </span>
-          </div>
-
-          <div class="grid grid-cols-4 gap-2">
-            <div
-              v-for="pill in boxScorePills"
-              :key="pill.label"
-              class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-muted/40 py-2.5 px-2 flex flex-col items-center gap-0.5"
-            >
-              <span class="text-sm font-bold tabular-nums">
-                {{ pill.value }}
-              </span>
-              <span class="text-[10px] text-gray-500 dark:text-gray-400">
-                {{ pill.label }}
-              </span>
-            </div>
-          </div>
-
-          <div
-            class="rounded-3xl border border-gray-100 dark:border-gray-800 px-3.5 divide-y divide-gray-100 dark:divide-gray-800"
+      <!-- Team Box Score Averages / Totals Card -->
+      <template v-if="stats.summary.boxScoreGames > 0">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            :aria-pressed="displayMode === 'perGame'"
+            :class="
+              cn(
+                'rounded-full px-3.5 py-1.5 text-[10px] transition-colors cursor-pointer',
+                displayMode === 'perGame'
+                  ? 'bg-primary text-white font-semibold shadow-xs'
+                  : 'bg-card border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300',
+              )
+            "
+            @click="displayMode = 'perGame'"
           >
-            <div
-              v-for="row in boxScoreRows"
-              :key="row.label"
-              class="flex items-center justify-between py-2.5 text-[11px]"
-            >
-              <span class="text-gray-500 dark:text-gray-400">
-                {{ row.label }}
+            میانگین هر بازی
+          </button>
+          <button
+            type="button"
+            :aria-pressed="displayMode === 'total'"
+            :class="
+              cn(
+                'rounded-full px-3.5 py-1.5 text-[10px] transition-colors cursor-pointer',
+                displayMode === 'total'
+                  ? 'bg-primary text-white font-semibold shadow-xs'
+                  : 'bg-card border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300',
+              )
+            "
+            @click="displayMode = 'total'"
+          >
+            مجموع کل
+          </button>
+        </div>
+
+        <Card class="w-full shadow-xs! rounded-4xl py-4 gap-0">
+          <CardContent class="px-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-semibold">
+                {{
+                  displayMode === "perGame"
+                    ? "میانگین آمار تیمی"
+                    : "مجموع آمار تیمی"
+                }}
               </span>
-              <span class="font-semibold tabular-nums">{{ row.value }}</span>
+              <span class="text-[9px] text-gray-500 dark:text-gray-400">
+                بر اساس {{ stats.summary.boxScoreGames }} بازی دارای آمار
+              </span>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+
+            <div class="grid grid-cols-4 gap-2">
+              <div
+                v-for="pill in boxScorePills"
+                :key="pill.label"
+                class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-muted/40 py-2.5 px-2 flex flex-col items-center gap-0.5"
+              >
+                <span class="text-sm font-bold tabular-nums">
+                  {{ pill.value }}
+                </span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                  {{ pill.label }}
+                </span>
+              </div>
+            </div>
+
+            <div
+              class="rounded-3xl border border-gray-100 dark:border-gray-800 px-3.5 divide-y divide-gray-100 dark:divide-gray-800"
+            >
+              <div
+                v-for="row in boxScoreRows"
+                :key="row.label"
+                class="flex items-center justify-between py-2.5 text-[11px]"
+              >
+                <span class="text-gray-500 dark:text-gray-400">
+                  {{ row.label }}
+                </span>
+                <span class="font-semibold tabular-nums">{{ row.value }}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </template>
 
       <!-- Top Players Grid -->
       <div v-if="topPlayerCards.length > 0" class="flex flex-col gap-2">
@@ -304,6 +342,7 @@
 
 <script setup lang="ts">
 import { Skeleton } from "~/components/ui/skeleton";
+import { cn } from "~/lib/utils";
 import defaultAvatar from "~/assets/img/avatar.png";
 import type {
   AvailableScopes,
@@ -326,9 +365,22 @@ const emit = defineEmits<{
   (e: "update:scope", value: ScopeFilterValue): void;
 }>();
 
+const displayMode = ref<"perGame" | "total">("perGame");
+
 const formatPct = (val: number | null | undefined): string => {
   if (val === null || val === undefined) return "—";
   return `${val}%`;
+};
+
+const formatRatioPct = (
+  made: number,
+  att: number,
+  pct: number | null | undefined,
+): string => {
+  if (displayMode.value === "perGame") return formatPct(pct);
+  const ratio = `${made}/${att}`;
+  if (pct === null || pct === undefined) return ratio;
+  return `${ratio} (${pct}%)`;
 };
 
 const formattedPointDiff = computed(() => {
@@ -338,26 +390,51 @@ const formattedPointDiff = computed(() => {
 });
 
 const boxScorePills = computed(() => {
-  const perGame = props.stats?.summary.perGame;
-  if (!perGame) return [];
+  const summary = props.stats?.summary;
+  if (!summary) return [];
+  const src =
+    displayMode.value === "perGame" ? summary.perGame : summary.totals;
   return [
-    { label: "ریباند", value: perGame.trb },
-    { label: "پاس گل", value: perGame.ast },
-    { label: "توپ‌ربایی", value: perGame.stl },
-    { label: "بلاک", value: perGame.blk },
+    { label: "ریباند", value: src.trb },
+    { label: "پاس گل", value: src.ast },
+    { label: "توپ‌ربایی", value: src.stl },
+    { label: "بلاک", value: src.blk },
   ];
 });
 
 const boxScoreRows = computed(() => {
   const summary = props.stats?.summary;
   if (!summary) return [];
+  const src =
+    displayMode.value === "perGame" ? summary.perGame : summary.totals;
   return [
-    { label: "درصد شوت کل (FG%)", value: formatPct(summary.totals.fgPct) },
-    { label: "درصد ۳ امتیازی (3P%)", value: formatPct(summary.totals.fg3Pct) },
-    { label: "درصد پرتاب آزاد (FT%)", value: formatPct(summary.totals.ftPct) },
-    { label: "ترن‌اور (TOV)", value: String(summary.perGame.tov) },
-    { label: "خطای تیمی (PF)", value: String(summary.perGame.pf) },
-    { label: "کارایی تیمی (EFF)", value: String(summary.perGame.eff) },
+    {
+      label: "درصد شوت کل (FG%)",
+      value: formatRatioPct(
+        summary.totals.fgm,
+        summary.totals.fga,
+        summary.totals.fgPct,
+      ),
+    },
+    {
+      label: "درصد ۳ امتیازی (3P%)",
+      value: formatRatioPct(
+        summary.totals.fg3m,
+        summary.totals.fg3a,
+        summary.totals.fg3Pct,
+      ),
+    },
+    {
+      label: "درصد پرتاب آزاد (FT%)",
+      value: formatRatioPct(
+        summary.totals.ftm,
+        summary.totals.fta,
+        summary.totals.ftPct,
+      ),
+    },
+    { label: "ترن‌اور (TOV)", value: String(src.tov) },
+    { label: "خطای تیمی (PF)", value: String(src.pf) },
+    { label: "کارایی تیمی (EFF)", value: String(src.eff) },
   ];
 });
 

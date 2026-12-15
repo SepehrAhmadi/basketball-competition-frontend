@@ -172,6 +172,9 @@
 
               <span class="text-[8px] text-gray-500 dark:text-gray-400 tabular-nums">
                 {{ player.gamesPlayed }} بازی
+                <template v-if="metric === 'rpg'">
+                  · مجموع {{ player.totals.trb }}
+                </template>
               </span>
             </NuxtLink>
           </div>
@@ -235,11 +238,19 @@
                   </div>
                 </div>
 
-                <span
-                  class="shrink-0 text-[12px] font-bold tabular-nums rounded-full px-2.5 py-1 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-                >
-                  {{ formatMetricValue(player.metricValue) }}
-                </span>
+                <div class="shrink-0 flex flex-col items-end gap-0.5">
+                  <span
+                    class="text-[12px] font-bold tabular-nums rounded-full px-2.5 py-1 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
+                  >
+                    {{ formatMetricValue(player.metricValue) }}
+                  </span>
+                  <span
+                    v-if="metric === 'rpg'"
+                    class="text-[8px] text-gray-500 dark:text-gray-400 tabular-nums px-1"
+                  >
+                    مجموع {{ player.totals.trb }}
+                  </span>
+                </div>
               </CardContent>
             </Card>
           </NuxtLink>
