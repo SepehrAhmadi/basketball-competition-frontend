@@ -9,17 +9,30 @@ export function useNotificationActions(state: StateType) {
 
   const fetchList = async (options: { page?: number; append?: boolean } = {}) => {
     const axios = useApi();
-    const targetPage = options.page ?? 1;
+    const targetPage =
+      options.page ??
+      (options.append
+        ? Math.max(
+            1,
+            Math.floor(state.items.value.length / state.pageSize.value) + 1,
+          )
+        : 1);
     state.loading.value = true;
 
     try {
       const res = await axios.get("/notifications", {
-        params: { page: targetPage, pageSize: state.pageSize.value },
+        params: {
+          page: targetPage,
+          pageSize: state.pageSize.value,
+          unreadOnly: true,
+        },
       });
       const data = res.data.data;
-      const incoming: UserNotificationItem[] = data.items ?? [];
+      const incoming: UserNotificationItem[] = (data.items ?? []).filter(
+        (i: UserNotificationItem) => !i.isRead,
+      );
 
-      if (options.append && targetPage > 1) {
+      if (options.append) {
         const existingIds = new Set(state.items.value.map((i) => i.id));
         state.items.value = [
           ...state.items.value,
@@ -51,24 +64,46 @@ export function useNotificationActions(state: StateType) {
   };
 
   const markRead = async (id: number): Promise<boolean> => {
-    const target = state.items.value.find((i) => i.id === id);
-    if (target?.isRead) return true;
     if (state.markingAll.value || state.markingIds.value.includes(id)) {
       return false;
+    }
+
+    const removedIndex = state.items.value.findIndex((i) => i.id === id);
+    const removedItem =
+      removedIndex !== -1 ? state.items.value[removedIndex] : null;
+    const prevTotal = state.total.value;
+    const prevUnreadCount = state.unreadCount.value;
+
+    // Optimistic removal so swipe/dismiss feels instant
+    if (removedItem) {
+      state.items.value = state.items.value.filter((i) => i.id !== id);
+      state.total.value = Math.max(0, state.total.value - 1);
+    }
+    if (state.unreadCount.value > 0) {
+      state.unreadCount.value -= 1;
     }
 
     const axios = useApi();
     state.markingIds.value = [...state.markingIds.value, id];
     try {
       await axios.patch(`/notifications/${id}/read`);
-      if (target) {
-        target.isRead = true;
-      }
-      if (state.unreadCount.value > 0) {
-        state.unreadCount.value -= 1;
-      }
       return true;
-    } catch {
+    } catch (err: any) {
+      // Roll back on failure
+      if (removedItem && !state.items.value.some((i) => i.id === id)) {
+        const restored = [...state.items.value];
+        restored.splice(
+          Math.min(removedIndex, restored.length),
+          0,
+          removedItem,
+        );
+        state.items.value = restored;
+      }
+      state.total.value = prevTotal;
+      state.unreadCount.value = prevUnreadCount;
+      const message =
+        err.response?.data?.message || "خطا در ثبت خوانده شدن اعلان";
+      handlerStore.setError(message);
       return false;
     } finally {
       state.markingIds.value = state.markingIds.value.filter((x) => x !== id);
@@ -81,10 +116,10 @@ export function useNotificationActions(state: StateType) {
     state.markingAll.value = true;
     try {
       await axios.patch("/notifications/read-all");
-      state.items.value.forEach((i) => {
-        i.isRead = true;
-      });
+      state.items.value = [];
+      state.total.value = 0;
       state.unreadCount.value = 0;
+      state.page.value = 1;
       return true;
     } catch (err: any) {
       const message = err.response?.data?.message || "خطا در خواندن اعلان‌ها";
@@ -95,15 +130,14 @@ export function useNotificationActions(state: StateType) {
     }
   };
 
-  const pushIncoming = (notification: UserNotificationItem) => {
-    if (notification.scope !== "USER") return;
-    if (state.items.value.some((i) => i.id === notification.id)) return;
+  const pushIncoming = (notification: UserNotificationItem): boolean => {
+    if (notification.scope !== "USER" || notification.isRead) return false;
+    if (state.items.value.some((i) => i.id === notification.id)) return false;
 
     state.items.value = [notification, ...state.items.value];
     state.total.value += 1;
-    if (!notification.isRead) {
-      state.unreadCount.value += 1;
-    }
+    state.unreadCount.value += 1;
+    return true;
   };
 
   const reset = () => {

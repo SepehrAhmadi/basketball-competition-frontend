@@ -136,12 +136,20 @@
                 </div>
               </div>
 
-              <span
-                :dir="metric === 'pointDiff' ? 'ltr' : undefined"
-                class="shrink-0 text-[12px] font-bold tabular-nums rounded-full px-2.5 py-1 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
-              >
-                {{ formatMetricValue(team.metricValue) }}
-              </span>
+              <div class="shrink-0 flex flex-col items-end gap-0.5">
+                <span
+                  :dir="metric === 'pointDiff' ? 'ltr' : undefined"
+                  class="text-[12px] font-bold tabular-nums rounded-full px-2.5 py-1 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100"
+                >
+                  {{ formatMetricValue(team.metricValue) }}
+                </span>
+                <span
+                  v-if="metric === 'trb'"
+                  class="text-[8px] text-gray-500 dark:text-gray-400 tabular-nums px-1"
+                >
+                  مجموع {{ team.summary.totals.trb }}
+                </span>
+              </div>
             </CardContent>
           </Card>
         </NuxtLink>

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useNotificationStore } from "~/store/notification";
 import type { UserNotificationItem } from "~/store/notification/state";
+import { getNotificationRoute } from "~/utils/notificationRoute";
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -29,29 +30,22 @@ const ACTION_LABELS: Record<string, string> = {
 
 const getActionLabel = (action: string) => ACTION_LABELS[action] ?? action;
 
-const getNotificationRoute = (item: UserNotificationItem): string | null => {
-  const routeMeta = item.metadata?.route;
-  if (routeMeta === "/profile?tab=requests" || item.entityType === "MEMBERSHIP_REQUEST") {
-    return "/profile/requests";
-  }
-  if (typeof routeMeta === "string" && routeMeta.startsWith("/")) {
-    return routeMeta;
-  }
-  return null;
-};
-
 const openNotificationTarget = async (item: UserNotificationItem) => {
   const route = getNotificationRoute(item);
   if (!route) return;
-  if (
-    !item.isRead &&
-    !notificationStore.markingAll &&
-    !notificationStore.markingIds.includes(item.id)
-  ) {
-    await notificationStore.markRead(item.id);
+  if (expandedId.value === item.id) {
+    expandedId.value = null;
   }
+  void notificationStore.markRead(item.id);
   open.value = false;
   await router.push(route);
+};
+
+const dismissNotification = (item: UserNotificationItem) => {
+  if (expandedId.value === item.id) {
+    expandedId.value = null;
+  }
+  void notificationStore.markRead(item.id);
 };
 
 const formatDate = (iso: string) => {
@@ -81,23 +75,13 @@ const formatFullDate = (iso: string) => {
   }
 };
 
-const onSelectItem = async (item: UserNotificationItem) => {
+const onSelectItem = (item: UserNotificationItem) => {
   expandedId.value = expandedId.value === item.id ? null : item.id;
-  if (
-    !item.isRead &&
-    !notificationStore.markingAll &&
-    !notificationStore.markingIds.includes(item.id)
-  ) {
-    await notificationStore.markRead(item.id);
-  }
 };
 
 const loadMore = () => {
   if (notificationStore.loading) return;
-  notificationStore.fetchList({
-    page: notificationStore.page + 1,
-    append: true,
-  });
+  notificationStore.fetchList({ append: true });
 };
 
 watch(open, (isOpen) => {
@@ -170,70 +154,100 @@ watch(open, (isOpen) => {
             class="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground"
           >
             <icon-bell class="size-9 opacity-40" />
-            <span class="text-xs">هنوز اعلانی برای شما ثبت نشده است</span>
+            <span class="text-xs">اعلان خوانده‌نشده‌ای ندارید</span>
           </div>
 
           <template v-else>
-            <button
-              v-for="item in notificationStore.items"
-              :key="item.id"
-              type="button"
-              :disabled="
-                notificationStore.markingAll ||
-                notificationStore.markingIds.includes(item.id)
-              "
-              class="w-full text-right rounded-xl border p-3 transition-colors cursor-pointer disabled:opacity-60"
-              :class="
-                !item.isRead
-                  ? 'border-primary/30 bg-primary/5 hover:bg-primary/10'
-                  : 'border-border/70 bg-card hover:bg-accent/50'
-              "
-              @click="onSelectItem(item)"
+            <p class="text-[10.5px] text-muted-foreground/80 px-0.5">
+              برای خوانده شدن هر اعلان، آن را به چپ یا راست بکشید
+            </p>
+
+            <TransitionGroup
+              name="notif-list"
+              tag="div"
+              class="space-y-2.5"
             >
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span
-                    v-if="!item.isRead"
-                    class="size-2 rounded-full bg-primary shrink-0"
-                  />
-                  <span class="text-xs font-bold text-foreground truncate">
-                    {{ item.title }}
-                  </span>
-                </div>
-                <span class="text-[10px] text-muted-foreground shrink-0">
-                  {{ formatDate(item.createdAt) }}
-                </span>
-              </div>
-
-              <p
-                class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
-                :class="expandedId === item.id ? '' : 'line-clamp-2'"
+              <layout-swipeable-notification-card
+                v-for="item in notificationStore.items"
+                :key="item.id"
+                :disabled="
+                  notificationStore.markingAll ||
+                  notificationStore.markingIds.includes(item.id)
+                "
+                @dismiss="dismissNotification(item)"
               >
-                {{ item.message }}
-              </p>
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="w-full text-right rounded-xl border border-primary/30 bg-card hover:bg-accent/40 p-3 transition-colors cursor-pointer"
+                  :class="
+                    notificationStore.markingAll ||
+                    notificationStore.markingIds.includes(item.id)
+                      ? 'opacity-60 pointer-events-none'
+                      : ''
+                  "
+                  @click="onSelectItem(item)"
+                  @keydown.enter.self="onSelectItem(item)"
+                  @keydown.space.self.prevent="onSelectItem(item)"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span
+                        class="size-2 rounded-full bg-primary shrink-0"
+                      />
+                      <span class="text-xs font-bold text-foreground truncate">
+                        {{ item.title }}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-[10px] text-muted-foreground">
+                        {{ formatDate(item.createdAt) }}
+                      </span>
+                      <button
+                        type="button"
+                        data-no-swipe
+                        class="inline-flex items-center justify-center size-6 rounded-full text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                        title="خوانده شد"
+                        aria-label="علامت‌گذاری به عنوان خوانده‌شده"
+                        @click.stop="dismissNotification(item)"
+                      >
+                        <icon-check class="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
 
-              <div
-                v-if="expandedId === item.id"
-                class="mt-2.5 pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted-foreground"
-              >
-                <div class="flex items-center gap-2">
-                  <span class="rounded-md bg-muted px-2 py-0.5 text-foreground/80">
-                    {{ getActionLabel(item.action) }}
-                  </span>
-                  <span
-                    v-if="getNotificationRoute(item)"
-                    role="button"
-                    tabindex="0"
-                    class="rounded-md bg-primary/10 dark:bg-blue-500/20 px-2 py-0.5 text-primary dark:text-blue-200 font-semibold hover:bg-primary/20 dark:hover:bg-blue-500/30 transition-colors cursor-pointer"
-                    @click.stop="openNotificationTarget(item)"
-                    @keydown.enter.stop="openNotificationTarget(item)"
+                  <p
+                    class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground"
+                    :class="expandedId === item.id ? '' : 'line-clamp-2'"
                   >
-                    مشاهده درخواست‌ها
-                  </span>
+                    {{ item.message }}
+                  </p>
+
+                  <div
+                    v-if="expandedId === item.id"
+                    class="mt-2.5 pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted-foreground"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="rounded-md bg-muted px-2 py-0.5 text-foreground/80"
+                      >
+                        {{ getActionLabel(item.action) }}
+                      </span>
+                      <button
+                        v-if="getNotificationRoute(item)"
+                        type="button"
+                        data-no-swipe
+                        class="rounded-md bg-primary/10 dark:bg-blue-500/20 px-2 py-0.5 text-primary dark:text-blue-200 font-semibold hover:bg-primary/20 dark:hover:bg-blue-500/30 transition-colors cursor-pointer"
+                        @click.stop="openNotificationTarget(item)"
+                      >
+                        مشاهده درخواست‌ها
+                      </button>
+                    </div>
+                    <span>{{ formatFullDate(item.createdAt) }}</span>
+                  </div>
                 </div>
-                <span>{{ formatFullDate(item.createdAt) }}</span>
-              </div>
-            </button>
+              </layout-swipeable-notification-card>
+            </TransitionGroup>
 
             <div v-if="hasMore" class="pt-1">
               <Button
@@ -263,3 +277,25 @@ watch(open, (isOpen) => {
     </DrawerContent>
   </Drawer>
 </template>
+
+<style scoped>
+.notif-list-move {
+  transition: transform 0.22s ease;
+}
+
+.notif-list-leave-active {
+  transition:
+    opacity 0.18s ease,
+    max-height 0.22s ease,
+    margin 0.22s ease;
+  max-height: 240px;
+  overflow: hidden;
+}
+
+.notif-list-leave-to {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+</style>

@@ -172,9 +172,9 @@
         <NuxtLink
           v-for="entry in gameRecordCards"
           :key="entry.key"
-          :to="`/competitions/${entry.item.league.seriesId}/games/${entry.item.gameId}?editionId=${entry.item.leagueEditionId}`"
+          :to="`/competitions/${entry.league.seriesId}/games/${entry.gameId}?editionId=${entry.leagueEditionId}`"
           class="block"
-          :aria-label="`${entry.title}: ${entry.item.homeTeam.name} مقابل ${entry.item.awayTeam.name}`"
+          :aria-label="`${entry.title}: ${entry.teamsLabel}`"
         >
           <Card
             class="w-full shadow-xs! rounded-4xl py-4 gap-0 transition hover:shadow-glow-primary"
@@ -193,13 +193,13 @@
 
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold truncate flex-1">
-                  {{ entry.item.homeTeam.name }} - {{ entry.item.awayTeam.name }}
+                  {{ entry.teamsLabel }}
                 </span>
                 <span
                   dir="ltr"
                   class="shrink-0 text-[12px] font-bold tabular-nums px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800"
                 >
-                  {{ entry.item.homeScore }} - {{ entry.item.awayScore }}
+                  {{ entry.scoreLabel }}
                 </span>
               </div>
 
@@ -207,11 +207,11 @@
                 class="flex items-center justify-between gap-2 text-[9px] text-gray-500 dark:text-gray-400"
               >
                 <span class="truncate">
-                  {{ entry.item.league.seriesName }} ·
-                  {{ entry.item.league.season.name }}
+                  {{ entry.league.seriesName }} ·
+                  {{ entry.league.season.name }}
                 </span>
-                <span v-if="entry.item.scheduledDate" class="shrink-0">
-                  {{ entry.item.scheduledDate }}
+                <span v-if="entry.scheduledDate" class="shrink-0">
+                  {{ entry.scheduledDate }}
                 </span>
               </div>
             </CardContent>
@@ -227,7 +227,6 @@ import { Skeleton } from "~/components/ui/skeleton";
 import defaultAvatar from "~/assets/img/avatar.png";
 import type {
   RecordsReportResult,
-  SingleGameMatchRecord,
   SingleGamePlayerRecord,
 } from "~/store/reports/state";
 
@@ -287,46 +286,80 @@ const playerRecordCards = computed(() => {
 const gameRecordCards = computed(() => {
   const highs = props.records?.gameHighs;
   if (!highs) return [];
-  const list: Array<{
+  const entries: Array<{
     key: string;
     title: string;
     badge: string;
-    item: SingleGameMatchRecord | null;
-  }> = [
-    {
+    teamsLabel: string;
+    scoreLabel: string;
+    gameId: number;
+    leagueEditionId: number;
+    scheduledDate: string | null;
+    league: {
+      seriesId: number;
+      seriesName: string;
+      ageCategory: { id: number; name: string };
+      season: { id: number; name: string };
+    };
+  }> = [];
+
+  if (highs.highestScoringGame) {
+    const g = highs.highestScoringGame;
+    entries.push({
       key: "highestScoringGame",
       title: "پرگل‌ترین بازی",
-      badge: highs.highestScoringGame
-        ? `مجموع ${highs.highestScoringGame.totalPoints} امتیاز`
-        : "",
-      item: highs.highestScoringGame,
-    },
-    {
+      badge: `مجموع ${g.totalPoints} امتیاز`,
+      teamsLabel: `${g.homeTeam.name} - ${g.awayTeam.name}`,
+      scoreLabel: `${g.homeScore} - ${g.awayScore}`,
+      gameId: g.gameId,
+      leagueEditionId: g.leagueEditionId,
+      scheduledDate: g.scheduledDate,
+      league: g.league,
+    });
+  }
+  if (highs.closestGame) {
+    const g = highs.closestGame;
+    entries.push({
       key: "closestGame",
       title: "نزدیک‌ترین بازی",
-      badge: highs.closestGame
-        ? `اختلاف ${highs.closestGame.margin} امتیاز`
-        : "",
-      item: highs.closestGame,
-    },
-    {
+      badge: `اختلاف ${g.margin} امتیاز`,
+      teamsLabel: `${g.homeTeam.name} - ${g.awayTeam.name}`,
+      scoreLabel: `${g.homeScore} - ${g.awayScore}`,
+      gameId: g.gameId,
+      leagueEditionId: g.leagueEditionId,
+      scheduledDate: g.scheduledDate,
+      league: g.league,
+    });
+  }
+  if (highs.largestMarginGame) {
+    const g = highs.largestMarginGame;
+    entries.push({
       key: "largestMarginGame",
       title: "بیشترین اختلاف امتیاز",
-      badge: highs.largestMarginGame
-        ? `اختلاف ${highs.largestMarginGame.margin} امتیاز`
-        : "",
-      item: highs.largestMarginGame,
-    },
-  ];
-  return list.filter(
-    (
-      entry,
-    ): entry is {
-      key: string;
-      title: string;
-      badge: string;
-      item: SingleGameMatchRecord;
-    } => entry.item !== null,
-  );
+      badge: `اختلاف ${g.margin} امتیاز`,
+      teamsLabel: `${g.homeTeam.name} - ${g.awayTeam.name}`,
+      scoreLabel: `${g.homeScore} - ${g.awayScore}`,
+      gameId: g.gameId,
+      leagueEditionId: g.leagueEditionId,
+      scheduledDate: g.scheduledDate,
+      league: g.league,
+    });
+  }
+  if (highs.mostTeamRebounds) {
+    const t = highs.mostTeamRebounds;
+    entries.push({
+      key: "mostTeamRebounds",
+      title: "بیشترین ریباند تیمی در یک بازی",
+      badge: `مجموع ${t.value} ریباند`,
+      teamsLabel: `${t.team.name} مقابل ${t.opponent.name}`,
+      scoreLabel: `${t.teamScore ?? "—"} - ${t.opponentScore ?? "—"}`,
+      gameId: t.gameId,
+      leagueEditionId: t.leagueEditionId,
+      scheduledDate: t.scheduledDate,
+      league: t.league,
+    });
+  }
+
+  return entries;
 });
 </script>

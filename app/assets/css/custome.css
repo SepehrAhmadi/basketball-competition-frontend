@@ -233,3 +233,60 @@ html[dir="ltr"] .vpd-clear-btn {
   color: var(--primary-foreground) !important;
   border-radius: var(--radius) !important;
 }
+
+/* ======= vue-sonner toast overrides ======= */
+[data-sonner-toaster],
+[data-sonner-toaster] [data-sonner-toast],
+[data-sonner-toaster] [data-sonner-toast] [data-button],
+[data-sonner-toaster] [data-sonner-toast] [data-cancel] {
+  font-family: "iranyekan", system-ui, sans-serif !important;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  gap: 10px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) [data-content] {
+  padding-inline-end: 8px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-description] {
+  margin-top: 2px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-action-toast [data-title] {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-action-toast [data-description] {
+  font-size: 11.5px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  height: 28px;
+  border-radius: 8px;
+  padding-inline: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--primary) !important;
+  color: #fafafa !important;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button]:hover {
+  background: color-mix(in oklab, var(--primary), transparent 12%) !important;
+}
+
+.dark [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  background: var(--primary) !important;
+  color: #e5e7eb !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.dark [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button]:hover {
+  background: color-mix(in oklab, var(--primary), white 10%) !important;
+}

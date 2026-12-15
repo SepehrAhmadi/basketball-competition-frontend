@@ -1,5 +1,18 @@
 import { ref } from "vue";
 
+export type ToastVariant = "success" | "error" | "warning" | "info";
+
+export interface ActionToastPayload {
+  id?: string | number;
+  variant?: ToastVariant;
+  title: string;
+  description?: string;
+  actionLabel: string;
+  to?: string;
+  duration?: number;
+  onAction?: () => void | Promise<void>;
+}
+
 export function useHandlerState() {
   const loading = ref<boolean>(false);
   const loadingBtn = ref<boolean>(false);
@@ -10,6 +23,7 @@ export function useHandlerState() {
   const errorMessage = ref<string | null>(null);
   const warningMessage = ref<string | null>(null);
   const infoMessage = ref<string | null>(null);
+  const actionToastQueue = ref<ActionToastPayload[]>([]);
 
   const unauthorized = ref<boolean>(false);
   const forbidden = ref<boolean>(false);
@@ -24,6 +38,7 @@ export function useHandlerState() {
     errorMessage,
     warningMessage,
     infoMessage,
+    actionToastQueue,
     unauthorized,
     forbidden,
     redirectTo,
