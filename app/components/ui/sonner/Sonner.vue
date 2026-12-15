@@ -23,6 +23,7 @@ const props = defineProps<ToasterProps>()
       '--normal-text': 'var(--popover-foreground)',
       '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      fontFamily: 'iranyekan, system-ui, sans-serif',
     }"
     v-bind="props"
   >

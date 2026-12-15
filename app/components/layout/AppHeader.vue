@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useHandlerStore } from "~/store/handler";
 import { useNotificationStore } from "~/store/notification";
 import type { UserNotificationItem } from "~/store/notification/state";
 import { useRequestStore } from "~/store/request";
+import { getNotificationRoute } from "~/utils/notificationRoute";
 import logoLight from "~/assets/img/logo.png";
 import logoDark from "~/assets/img/logo-dark.png";
 
 const props = defineProps<{ scrolled?: boolean }>();
 
+const route = useRoute();
 const router = useRouter();
+const handlerStore = useHandlerStore();
 const notificationStore = useNotificationStore();
 const requestStore = useRequestStore();
 const { $socket } = useNuxtApp();
@@ -69,8 +73,34 @@ const openNotifications = () => {
 };
 
 const onIncomingNotification = (payload: UserNotificationItem) => {
-  notificationStore.pushIncoming(payload);
+  const isNew = notificationStore.pushIncoming(payload);
   requestStore.handleRealtimeNotification(payload);
+
+  if (!isNew) return;
+  if (payload.entityType !== "MEMBERSHIP_REQUEST") return;
+  if (drawerOpen.value) return;
+
+  const targetRoute = getNotificationRoute(payload);
+  if (!targetRoute || route.path === targetRoute) return;
+
+  const variant =
+    payload.action === "accept"
+      ? "success"
+      : payload.action === "reject" || payload.action === "cancel"
+        ? "warning"
+        : "info";
+
+  handlerStore.pushActionToast({
+    id: `notif-${payload.id}`,
+    variant,
+    title: payload.title,
+    description: payload.message,
+    actionLabel: "مشاهده",
+    to: targetRoute,
+    onAction: () => {
+      void notificationStore.markRead(payload.id);
+    },
+  });
 };
 
 const syncRealtimeSession = (hasToken: boolean) => {

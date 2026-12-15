@@ -1,4 +1,4 @@
-import type { useHandlerState } from "./state";
+import type { ActionToastPayload, useHandlerState } from "./state";
 
 type StateType = ReturnType<typeof useHandlerState>;
 
@@ -43,6 +43,18 @@ export function useHandlerActions(state: StateType) {
     state.infoMessage.value = null;
   };
 
+  const pushActionToast = (payload: ActionToastPayload) => {
+    state.actionToastQueue.value = [...state.actionToastQueue.value, payload];
+  };
+
+  const drainActionToasts = (): ActionToastPayload[] => {
+    const items = state.actionToastQueue.value;
+    if (items.length > 0) {
+      state.actionToastQueue.value = [];
+    }
+    return items;
+  };
+
   const setUnauthorized = () => {
     state.unauthorized.value = true;
   };
@@ -70,5 +82,7 @@ export function useHandlerActions(state: StateType) {
     clearFlags,
     setWarning,
     setInfo,
+    pushActionToast,
+    drainActionToasts,
   };
 }
