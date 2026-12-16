@@ -10,6 +10,26 @@
         </DrawerHeader>
 
         <div class="flex-1 overflow-y-auto flex flex-col gap-4 px-4 pb-4">
+          <div class="flex flex-col gap-1">
+            <CustomLabel label="نوع درخواست" />
+            <Select v-model="draft.type" dir="rtl">
+              <SelectTrigger class="w-full" aria-label="انتخاب نوع درخواست">
+                <SelectValue placeholder="همه درخواست‌ها" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectGroup>
+                  <SelectItem value="ALL" class="px-3">همه درخواست‌ها</SelectItem>
+                  <SelectItem value="TEAM_INVITE" class="px-3">
+                    دعوت عضویت تیم
+                  </SelectItem>
+                  <SelectItem value="LEAGUE_REGISTRATION" class="px-3">
+                    ثبت‌نام لیگ
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+
           <template v-if="mode === 'profile' && hasManagedOrgs">
             <div class="flex flex-col gap-1">
               <CustomLabel label="محدوده درخواست‌ها" />
@@ -99,7 +119,7 @@
             </Select>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div v-if="draft.type !== 'LEAGUE_REGISTRATION'" class="flex flex-col gap-1">
             <CustomLabel label="نقش" />
             <Select v-model="draft.role" dir="rtl">
               <SelectTrigger class="w-full" aria-label="انتخاب نقش">
@@ -125,10 +145,10 @@
                 <SelectGroup>
                   <SelectItem value="all" class="px-3">همه وضعیت‌ها</SelectItem>
                   <SelectItem value="PENDING" class="px-3">
-                    در انتظار پاسخ
+                    در انتظار بررسی
                   </SelectItem>
                   <SelectItem value="ACCEPTED" class="px-3">
-                    پذیرفته‌شده
+                    پذیرفته‌شده / تاییدشده
                   </SelectItem>
                   <SelectItem value="REJECTED" class="px-3">ردشده</SelectItem>
                   <SelectItem value="CANCELED" class="px-3">لغوشده</SelectItem>
@@ -138,6 +158,37 @@
                 </SelectGroup>
               </SelectContent>
             </Select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <CustomLabel label="از تاریخ" />
+              <date-picker
+                v-model="draft.fromDate"
+                simple
+                clearable
+                id="req-filter-fromDate"
+                format="jYYYY/jMM/jDD"
+                display-format="jYYYY/jMM/jDD"
+                placeholder="انتخاب تاریخ"
+                class="default-scroll tw:text-gray-300! tw:text-[11px]! tw:text-center!"
+                color="#1d202e"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <CustomLabel label="تا تاریخ" />
+              <date-picker
+                v-model="draft.toDate"
+                simple
+                clearable
+                id="req-filter-toDate"
+                format="jYYYY/jMM/jDD"
+                display-format="jYYYY/jMM/jDD"
+                placeholder="انتخاب تاریخ"
+                class="default-scroll tw:text-gray-300! tw:text-[11px]! tw:text-center!"
+                color="#1d202e"
+              />
+            </div>
           </div>
         </div>
 
@@ -162,15 +213,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import type { MembershipRequestStatus } from "~/store/request/state";
+import type {
+  MembershipRequestStatus,
+  SentRequestType,
+} from "~/store/request/state";
 
 export interface RequestFilterValue {
+  type: SentRequestType;
   scope: "ALL" | "MINE";
   organizationId: number | null;
   teamId: number | null;
   seasonId: number | null;
   role: "COACH" | "PLAYER" | null;
   status: MembershipRequestStatus | null;
+  fromDate: string;
+  toDate: string;
 }
 
 const props = defineProps<{
@@ -189,12 +246,15 @@ const emit = defineEmits<{
 }>();
 
 const draft = reactive({
+  type: "ALL" as SentRequestType,
   scope: "ALL" as "ALL" | "MINE",
   organizationId: "all",
   teamId: "all",
   seasonId: "all",
   role: "all",
   status: "all",
+  fromDate: "",
+  toDate: "",
 });
 
 const hasManagedOrgs = computed(
@@ -221,6 +281,7 @@ const showTeamSelect = computed(() => {
 });
 
 const syncFromModel = (val: RequestFilterValue) => {
+  draft.type = val.type ?? "ALL";
   draft.scope = val.scope;
   draft.organizationId =
     val.organizationId !== null ? String(val.organizationId) : "all";
@@ -228,6 +289,8 @@ const syncFromModel = (val: RequestFilterValue) => {
   draft.seasonId = val.seasonId !== null ? String(val.seasonId) : "all";
   draft.role = val.role ?? "all";
   draft.status = val.status ?? "all";
+  draft.fromDate = val.fromDate ?? "";
+  draft.toDate = val.toDate ?? "";
 };
 
 watch(
@@ -235,6 +298,15 @@ watch(
   (isOpen) => {
     if (isOpen) {
       syncFromModel(props.modelValue);
+    }
+  },
+);
+
+watch(
+  () => draft.type,
+  (nextType) => {
+    if (nextType === "LEAGUE_REGISTRATION") {
+      draft.role = "all";
     }
   },
 );
@@ -261,28 +333,37 @@ watch(
 
 const applyFilters = () => {
   emit("update:modelValue", {
+    type: draft.type,
     scope: draft.scope,
     organizationId:
       draft.organizationId !== "all" ? Number(draft.organizationId) : null,
     teamId: draft.teamId !== "all" ? Number(draft.teamId) : null,
     seasonId: draft.seasonId !== "all" ? Number(draft.seasonId) : null,
-    role: draft.role !== "all" ? (draft.role as "COACH" | "PLAYER") : null,
+    role:
+      draft.type !== "LEAGUE_REGISTRATION" && draft.role !== "all"
+        ? (draft.role as "COACH" | "PLAYER")
+        : null,
     status:
       draft.status !== "all"
         ? (draft.status as MembershipRequestStatus)
         : null,
+    fromDate: draft.fromDate || "",
+    toDate: draft.toDate || "",
   });
   emit("update:open", false);
 };
 
 const clearFilters = () => {
   const empty: RequestFilterValue = {
+    type: "ALL",
     scope: "ALL",
     organizationId: null,
     teamId: null,
     seasonId: null,
     role: null,
     status: null,
+    fromDate: "",
+    toDate: "",
   };
   syncFromModel(empty);
   emit("update:modelValue", empty);

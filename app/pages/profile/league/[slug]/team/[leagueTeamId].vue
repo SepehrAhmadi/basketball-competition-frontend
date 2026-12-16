@@ -101,6 +101,49 @@
       </CardContent>
     </Card>
 
+    <!-- Player Limits & Roster Advisories -->
+    <div
+      v-if="
+        !isDetailLoading &&
+        (minPlayersPerTeam !== null ||
+          maxPlayersPerTeam !== null ||
+          rosterIssues.length > 0 ||
+          addPlayersLock)
+      "
+      class="mt-3 rounded-3xl border border-gray-200 dark:border-gray-700 bg-card px-4 py-2.5 flex flex-col gap-1.5"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="text-gray-600 dark:text-gray-300">
+          بازیکنان انتخاب‌شده:
+          <strong class="text-foreground">{{ playersCount }}</strong>
+          <template v-if="maxPlayersPerTeam !== null">
+            از {{ maxPlayersPerTeam }}
+          </template>
+        </span>
+        <span
+          v-if="minPlayersPerTeam !== null"
+          class="text-[10px] text-gray-500 dark:text-gray-400"
+        >
+          حداقل بازیکن مجاز: {{ minPlayersPerTeam }}
+        </span>
+      </div>
+
+      <div v-if="rosterIssues.length > 0" class="flex flex-wrap gap-1">
+        <AdvisoryChip
+          v-for="issue in rosterIssues"
+          :key="issue.code"
+          :advisory="issue"
+        />
+      </div>
+
+      <div
+        v-if="addPlayersLock"
+        class="text-[10.5px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-2.5 py-1.5"
+      >
+        {{ addPlayersLock.message }}
+      </div>
+    </div>
+
     <!-- Rosters -->
     <Tabs v-model="activeTab" dir="rtl" class="mt-4 w-full">
       <TabsList
@@ -287,6 +330,11 @@ const PAGE_SIZE = 15;
 const isDetailLoading = ref(true);
 const busyId = ref<number | null>(null);
 const activeTab = ref<"COACH" | "PLAYER">("COACH");
+const playersCount = ref<number>(0);
+const minPlayersPerTeam = ref<number | null>(null);
+const maxPlayersPerTeam = ref<number | null>(null);
+const rosterIssues = ref<any[]>([]);
+const addPlayersLock = ref<any>(null);
 
 const createRoleState = () => ({
   items: [] as any[],
@@ -340,8 +388,15 @@ const isManageMode = computed(
 );
 
 // The backend is the source of truth: team-level `can` plus per-row `canToggle`.
-const isLocked = (person: any): boolean =>
-  teamDetail.value?.can?.manageRoster !== true || person.canToggle !== true;
+const isLocked = (person: any): boolean => {
+  if (teamDetail.value?.can?.manageRoster !== true || person.canToggle !== true) {
+    return true;
+  }
+  if (!person.selected && person.role !== "COACH" && addPlayersLock.value) {
+    return true;
+  }
+  return false;
+};
 
 const loadDetail = async () => {
   await leagueStore.getLeagueTeamById(leagueId.value, leagueTeamId.value);
@@ -373,6 +428,13 @@ const fetchRoleRoster = async (
         );
 
     state.error = !data;
+    if (data) {
+      if (typeof data.playersCount === "number") playersCount.value = data.playersCount;
+      if (data.minPlayersPerTeam !== undefined) minPlayersPerTeam.value = data.minPlayersPerTeam ?? null;
+      if (data.maxPlayersPerTeam !== undefined) maxPlayersPerTeam.value = data.maxPlayersPerTeam ?? null;
+      if (Array.isArray(data.issues)) rosterIssues.value = data.issues;
+      if (data.addPlayersLock !== undefined) addPlayersLock.value = data.addPlayersLock ?? null;
+    }
     const incoming = data?.items ?? [];
     if (append) {
       const existingIds = new Set(
@@ -430,6 +492,11 @@ const refreshRole = async (role: "COACH" | "PLAYER") => {
   let latestTotal = 0;
   for (const data of results) {
     if (!data) continue;
+    if (typeof data.playersCount === "number") playersCount.value = data.playersCount;
+    if (data.minPlayersPerTeam !== undefined) minPlayersPerTeam.value = data.minPlayersPerTeam ?? null;
+    if (data.maxPlayersPerTeam !== undefined) maxPlayersPerTeam.value = data.maxPlayersPerTeam ?? null;
+    if (Array.isArray(data.issues)) rosterIssues.value = data.issues;
+    if (data.addPlayersLock !== undefined) addPlayersLock.value = data.addPlayersLock ?? null;
     latestTotal = data.total ?? latestTotal;
     for (const item of data.items ?? []) {
       const id = Number(item.teamSeasonMemberId);

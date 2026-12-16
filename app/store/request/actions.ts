@@ -2,20 +2,27 @@ import { useApi } from "~/composables/useApi";
 import { useHandlerStore } from "../handler";
 import type { UserNotificationItem } from "../notification/state";
 import type {
+  LeagueRegistrationRequestItem,
+  LeagueRegistrationRequestStatus,
   MembershipRequestItem,
   MembershipRequestStatus,
+  SentRequestItem,
+  SentRequestType,
   useRequestState,
 } from "./state";
 
 type StateType = ReturnType<typeof useRequestState>;
 
 export interface FetchSentOptions {
+  type?: SentRequestType;
   scope?: "ALL" | "MINE";
   organizationId?: number;
   teamId?: number;
   seasonId?: number;
   role?: "COACH" | "PLAYER";
-  status?: MembershipRequestStatus;
+  status?: MembershipRequestStatus | LeagueRegistrationRequestStatus;
+  fromDate?: string;
+  toDate?: string;
   page?: number;
   pageSize?: number;
   append?: boolean;
@@ -130,6 +137,9 @@ export function useRequestActions(state: StateType) {
           page: targetPage,
           pageSize: options.pageSize ?? state.pageSize.value,
           scope: options.scope ?? "ALL",
+          ...(options.type && options.type !== "ALL"
+            ? { type: options.type }
+            : {}),
           ...(options.organizationId
             ? { organizationId: options.organizationId }
             : {}),
@@ -137,16 +147,21 @@ export function useRequestActions(state: StateType) {
           ...(options.seasonId ? { seasonId: options.seasonId } : {}),
           ...(options.role ? { role: options.role } : {}),
           ...(options.status ? { status: options.status } : {}),
+          ...(options.fromDate ? { fromDate: options.fromDate } : {}),
+          ...(options.toDate ? { toDate: options.toDate } : {}),
         },
       });
       const data = res.data.data;
-      const incoming: MembershipRequestItem[] = data?.items ?? [];
+      const incoming: SentRequestItem[] = data?.items ?? [];
+
+      const sentKey = (i: SentRequestItem) =>
+        `${i.itemType ?? "TEAM_INVITE"}-${i.id}`;
 
       if (isAppend) {
-        const existingIds = new Set(itemsRef.value.map((i) => i.id));
+        const existingKeys = new Set(itemsRef.value.map(sentKey));
         itemsRef.value = [
           ...itemsRef.value,
-          ...incoming.filter((i) => !existingIds.has(i.id)),
+          ...incoming.filter((i) => !existingKeys.has(sentKey(i))),
         ];
       } else {
         itemsRef.value = incoming;
@@ -184,10 +199,16 @@ export function useRequestActions(state: StateType) {
     }
   };
 
-  const replaceInList = (
-    list: MembershipRequestItem[],
-    updated: MembershipRequestItem,
-  ) => list.map((item) => (item.id === updated.id ? updated : item));
+  const replaceInList = <T extends SentRequestItem>(
+    list: T[],
+    updated: T,
+  ) =>
+    list.map((item) =>
+      (item.itemType ?? "TEAM_INVITE") === (updated.itemType ?? "TEAM_INVITE") &&
+      item.id === updated.id
+        ? updated
+        : item,
+    );
 
   const acceptRequest = async (requestId: number) => {
     const axios = useApi();
@@ -255,10 +276,44 @@ export function useRequestActions(state: StateType) {
       const res = await axios.post(`/requests/${requestId}/cancel`);
       const updated = res.data.data as MembershipRequestItem;
       if (updated) {
-        state.sentItems.value = replaceInList(state.sentItems.value, updated);
+        const normalized: MembershipRequestItem = {
+          ...updated,
+          itemType: "TEAM_INVITE",
+        };
+        state.sentItems.value = replaceInList(state.sentItems.value, normalized);
         state.orgSentItems.value = replaceInList(
           state.orgSentItems.value,
-          updated,
+          normalized,
+        );
+      }
+      handlerStore.setSuccess(res.data.message);
+      return updated;
+    } catch (err: any) {
+      const message = err.response?.data?.message || "خطا در لغو درخواست";
+      handlerStore.setError(message);
+      return null;
+    } finally {
+      state.actionLoadingId.value = null;
+    }
+  };
+
+  const cancelLeagueRegistrationRequest = async (requestId: number) => {
+    const axios = useApi();
+    state.actionLoadingId.value = requestId;
+    try {
+      const res = await axios.post(
+        `/league-registration-requests/${requestId}/cancel`,
+      );
+      const updated = res.data.data as LeagueRegistrationRequestItem;
+      if (updated) {
+        const normalized: LeagueRegistrationRequestItem = {
+          ...updated,
+          itemType: "LEAGUE_REGISTRATION",
+        };
+        state.sentItems.value = replaceInList(state.sentItems.value, normalized);
+        state.orgSentItems.value = replaceInList(
+          state.orgSentItems.value,
+          normalized,
         );
       }
       handlerStore.setSuccess(res.data.message);
@@ -281,6 +336,7 @@ export function useRequestActions(state: StateType) {
     try {
       const res = await axios.get("/requests/sent", {
         params: {
+          type: "TEAM_INVITE",
           scope: "ALL",
           teamId: params.teamId,
           seasonId: Number(params.seasonId),
@@ -297,9 +353,14 @@ export function useRequestActions(state: StateType) {
   };
 
   const handleRealtimeNotification = (notification: UserNotificationItem) => {
-    if (notification.entityType !== "MEMBERSHIP_REQUEST") return;
-    void fetchSummary();
-    state.realtimeTick.value += 1;
+    if (notification.entityType === "MEMBERSHIP_REQUEST") {
+      void fetchSummary();
+      state.realtimeTick.value += 1;
+      return;
+    }
+    if (notification.entityType === "LEAGUE_REGISTRATION_REQUEST") {
+      state.realtimeTick.value += 1;
+    }
   };
 
   const reset = () => {
@@ -325,6 +386,7 @@ export function useRequestActions(state: StateType) {
     acceptRequest,
     rejectRequest,
     cancelRequest,
+    cancelLeagueRegistrationRequest,
     handleRealtimeNotification,
     reset,
   };

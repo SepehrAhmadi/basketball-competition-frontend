@@ -171,14 +171,24 @@
           :loading="requestStore.sentLoadingMore"
           @load-more="loadMoreSent"
         >
-          <ViewProfileRequestsRequestCard
+          <template
             v-for="item in requestStore.sentItems"
-            :key="item.id"
-            :request="item"
-            mode="sent"
-            :busy="requestStore.actionLoadingId === item.id"
-            @cancel="openCancelConfirm"
-          />
+            :key="`${item.itemType ?? 'TEAM_INVITE'}-${item.id}`"
+          >
+            <ViewProfileRequestsLeagueRegistrationRequestCard
+              v-if="item.itemType === 'LEAGUE_REGISTRATION'"
+              :request="item"
+              :busy="requestStore.actionLoadingId === item.id"
+              @cancel="openCancelConfirm"
+            />
+            <ViewProfileRequestsRequestCard
+              v-else
+              :request="item"
+              mode="sent"
+              :busy="requestStore.actionLoadingId === item.id"
+              @cancel="openCancelConfirm"
+            />
+          </template>
         </InfiniteScroll>
       </TabsContent>
     </Tabs>
@@ -234,11 +244,24 @@
     <AlertDialog v-model:open="cancelDialogOpen">
       <AlertDialogContent dir="rtl">
         <AlertDialogHeader>
-          <AlertDialogTitle>لغو درخواست عضویت</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{
+              cancelTarget?.itemType === "LEAGUE_REGISTRATION"
+                ? "لغو درخواست ثبت‌نام در لیگ"
+                : "لغو درخواست عضویت"
+            }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            آیا از لغو دعوت ارسال‌شده برای «{{
-              cancelTarget?.targetUser?.fullName
-            }}» در تیم «{{ cancelTarget?.team?.name }}» مطمئن هستید؟
+            <template v-if="cancelTarget?.itemType === 'LEAGUE_REGISTRATION'">
+              آیا از لغو درخواست ثبت‌نام تیم «{{ cancelTarget?.team?.name }}» در
+              دوره «{{ cancelTarget?.edition?.series?.name ?? "لیگ" }}» مطمئن
+              هستید؟
+            </template>
+            <template v-else>
+              آیا از لغو دعوت ارسال‌شده برای «{{
+                cancelTarget?.targetUser?.fullName
+              }}» در تیم «{{ cancelTarget?.team?.name }}» مطمئن هستید؟
+            </template>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -294,14 +317,25 @@ import { useRequestStore } from "~/store/request";
 import type {
   MembershipRequestItem,
   MembershipRequestStatus,
+  SentRequestItem,
+  SentRequestType,
 } from "~/store/request/state";
 import type { RequestFilterValue } from "./requests/FilterDrawer.vue";
 
+const route = useRoute();
 const requestStore = useRequestStore();
 const baseStore = useBaseStore();
 const { seasons } = storeToRefs(baseStore);
 
-const activeSubTab = ref<"incoming" | "sent">("incoming");
+const resolveInitialType = (): SentRequestType => {
+  const t = route.query.type;
+  if (t === "TEAM_INVITE" || t === "LEAGUE_REGISTRATION") return t;
+  return "ALL";
+};
+
+const activeSubTab = ref<"incoming" | "sent">(
+  route.query.tab === "sent" ? "sent" : "incoming",
+);
 const incomingStatus = ref<MembershipRequestStatus | null>(null);
 
 const STATUS_CHIPS: { label: string; value: MembershipRequestStatus | null }[] = [
@@ -341,12 +375,15 @@ const loadMoreIncoming = () => {
 
 const filterDrawerOpen = ref(false);
 const sentFilter = ref<RequestFilterValue>({
+  type: resolveInitialType(),
   scope: "ALL",
   organizationId: null,
   teamId: null,
   seasonId: null,
   role: null,
   status: null,
+  fromDate: "",
+  toDate: "",
 });
 
 const managedOrganizations = ref<{ id: number; name: string }[]>([]);
@@ -357,12 +394,15 @@ const seasonOptions = computed(() =>
 
 const activeFilterCount = computed(() => {
   let count = 0;
+  if (sentFilter.value.type !== "ALL") count += 1;
   if (sentFilter.value.scope === "MINE") count += 1;
   if (sentFilter.value.organizationId !== null) count += 1;
   if (sentFilter.value.teamId !== null) count += 1;
   if (sentFilter.value.seasonId !== null) count += 1;
   if (sentFilter.value.role !== null) count += 1;
   if (sentFilter.value.status !== null) count += 1;
+  if (sentFilter.value.fromDate) count += 1;
+  if (sentFilter.value.toDate) count += 1;
   return count;
 });
 
@@ -371,6 +411,7 @@ const loadSent = (page = 1, append = false) => {
     page,
     append,
     target: "profile",
+    type: sentFilter.value.type,
     scope: sentFilter.value.scope,
     ...(sentFilter.value.organizationId
       ? { organizationId: sentFilter.value.organizationId }
@@ -381,6 +422,8 @@ const loadSent = (page = 1, append = false) => {
       : {}),
     ...(sentFilter.value.role ? { role: sentFilter.value.role } : {}),
     ...(sentFilter.value.status ? { status: sentFilter.value.status } : {}),
+    ...(sentFilter.value.fromDate ? { fromDate: sentFilter.value.fromDate } : {}),
+    ...(sentFilter.value.toDate ? { toDate: sentFilter.value.toDate } : {}),
   });
 };
 
@@ -490,16 +533,19 @@ const confirmReject = async () => {
 };
 
 const cancelDialogOpen = ref(false);
-const cancelTarget = ref<MembershipRequestItem | null>(null);
+const cancelTarget = ref<SentRequestItem | null>(null);
 
-const openCancelConfirm = (req: MembershipRequestItem) => {
+const openCancelConfirm = (req: SentRequestItem) => {
   cancelTarget.value = req;
   cancelDialogOpen.value = true;
 };
 
 const confirmCancel = async () => {
   if (!cancelTarget.value) return;
-  const updated = await requestStore.cancelRequest(cancelTarget.value.id);
+  const updated =
+    cancelTarget.value.itemType === "LEAGUE_REGISTRATION"
+      ? await requestStore.cancelLeagueRegistrationRequest(cancelTarget.value.id)
+      : await requestStore.cancelRequest(cancelTarget.value.id);
   if (updated) {
     cancelDialogOpen.value = false;
     cancelTarget.value = null;
@@ -507,7 +553,11 @@ const confirmCancel = async () => {
 };
 
 onMounted(() => {
-  requestStore.fetchIncoming({ page: 1 });
+  if (activeSubTab.value === "sent") {
+    loadSent(1, false);
+  } else {
+    requestStore.fetchIncoming({ page: 1 });
+  }
   loadManagedOrganizations();
   if (!seasons.value?.length) {
     baseStore.getSeasons();

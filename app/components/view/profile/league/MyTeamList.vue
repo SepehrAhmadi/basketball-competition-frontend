@@ -36,8 +36,76 @@
     </template>
 
     <template v-else>
+      <div v-if="myPendingRequests.length > 0" class="mb-3 flex flex-col gap-2">
+        <Card
+          v-for="req in myPendingRequests"
+          :key="`pending-req-${req.id}`"
+          class="w-full shadow-xs! rounded-4xl gap-3 py-3 px-1 border-amber-300/60 dark:border-amber-500/30"
+        >
+          <CardContent class="px-3 flex flex-col gap-2">
+            <div class="w-full flex justify-start items-center gap-2">
+              <div
+                class="w-14 h-14 bg-primary rounded-full border border-gray-200 dark:border-gray-700 shrink-0 overflow-hidden"
+              >
+                <img
+                  v-if="req.team?.logoUrl"
+                  :src="req.team.logoUrl"
+                  class="w-full h-full object-cover rounded-full"
+                  alt="لوگوی تیم"
+                />
+                <img
+                  v-else
+                  :src="teamLogo"
+                  class="w-full h-full object-cover rounded-full p-1.5"
+                  alt="لوگوی تیم"
+                />
+              </div>
+
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div class="text-[12px] font-semibold truncate">
+                    {{ req.team?.name ?? "—" }}
+                  </div>
+                  <span
+                    class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                  >
+                    در انتظار تایید ثبت‌نام
+                  </span>
+                </div>
+
+                <div
+                  class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
+                >
+                  {{ req.organization?.name ?? "—" }}
+                </div>
+              </div>
+
+              <Button
+                v-if="req.can?.cancel"
+                type="button"
+                variant="outline"
+                size="sm"
+                class="h-7 px-2.5 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 shrink-0"
+                :disabled="cancelingId !== null"
+                @click="cancelPending(req.id)"
+              >
+                <Spinner v-if="cancelingId === req.id" class="size-3" />
+                <span v-else>لغو درخواست</span>
+              </Button>
+            </div>
+
+            <div
+              v-if="req.note"
+              class="text-[10px] text-gray-600 dark:text-gray-300 bg-muted/40 rounded-xl px-2.5 py-1.5"
+            >
+              یادداشت: {{ req.note }}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card
-        v-if="myTeams.length <= 0"
+        v-if="myTeams.length <= 0 && myPendingRequests.length <= 0"
         class="w-full shadow-xs! rounded-4xl"
       >
         <CardContent
@@ -113,13 +181,31 @@
 <script setup lang="ts">
 import teamLogo from "~/assets/img/icon/team.png";
 import { Skeleton } from "~/components/ui/skeleton";
+import { Spinner } from "~/components/ui/spinner";
 import { useLeagueStore } from "~/store/league";
 
-defineProps<{
+const props = defineProps<{
   editionId: number | string;
 }>();
 
 const leagueStore = useLeagueStore();
-const { myTeams, myTeamsLoading } = storeToRefs(leagueStore);
+const { myTeams, myPendingRequests, myTeamsLoading } = storeToRefs(leagueStore);
 const { getLeagueRoleLabel } = useLeagueFormatters();
+
+const cancelingId = ref<number | null>(null);
+
+const cancelPending = async (requestId: number) => {
+  cancelingId.value = requestId;
+  try {
+    const updated = await leagueStore.cancelEditionRegistrationRequest(
+      props.editionId,
+      requestId,
+    );
+    if (updated) {
+      await leagueStore.getMyLeagueTeams(props.editionId);
+    }
+  } finally {
+    cancelingId.value = null;
+  }
+};
 </script>

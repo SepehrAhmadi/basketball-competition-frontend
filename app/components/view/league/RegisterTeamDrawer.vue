@@ -2,9 +2,15 @@
   <Drawer :open="open" @update:open="emit('update:open', $event)">
     <DrawerContent class="h-screen max-h-screen mt-0 rounded-none flex flex-col">
       <DrawerHeader class="shrink-0">
-        <DrawerTitle>ثبت تیم در لیگ</DrawerTitle>
+        <DrawerTitle>
+          {{ isApprovalRequired ? "ارسال درخواست ثبت‌نام" : "ثبت تیم در لیگ" }}
+        </DrawerTitle>
         <DrawerDescription>
-          تیم مورد نظر را انتخاب کنید
+          {{
+            isApprovalRequired
+              ? "تیم مورد نظر را انتخاب کنید تا درخواست ثبت‌نام برای ادمین ارسال شود"
+              : "تیم مورد نظر را انتخاب کنید"
+          }}
         </DrawerDescription>
       </DrawerHeader>
 
@@ -100,10 +106,10 @@
               v-for="item in eligibleTeamOptions"
               :key="item.team.id"
               type="button"
-              :disabled="item.alreadyRegistered"
+              :disabled="isUnavailable(item)"
               class="w-full text-right rounded-2xl border p-3 flex items-center justify-between gap-3 transition-all duration-200"
               :class="[
-                item.alreadyRegistered
+                isUnavailable(item)
                   ? 'opacity-55 cursor-not-allowed bg-muted/40 border-gray-200 dark:border-gray-800'
                   : isSelected(item)
                     ? 'border-primary bg-primary/8 dark:bg-primary/15 ring-2 ring-primary/25 shadow-xs'
@@ -157,15 +163,31 @@
                       — {{ item.activeRosterCount }} نفر
                     </template>
                   </span>
+                  <div
+                    v-if="(item.issues?.length ?? 0) > 0"
+                    class="flex flex-wrap items-center gap-1 mt-0.5"
+                  >
+                    <AdvisoryChip
+                      v-for="issue in item.issues ?? []"
+                      :key="issue.code"
+                      :advisory="issue"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div class="shrink-0 flex items-center">
                 <span
-                  v-if="item.alreadyRegistered"
+                  v-if="item.registrationStatus === 'REGISTERED' || item.alreadyRegistered"
                   class="rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 text-[8.5px] font-medium"
                 >
                   ثبت شده
+                </span>
+                <span
+                  v-else-if="item.registrationStatus === 'PENDING'"
+                  class="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200 px-2 py-0.5 text-[8.5px] font-medium"
+                >
+                  در انتظار تایید
                 </span>
                 <span
                   v-else-if="isSelected(item)"
@@ -183,7 +205,18 @@
         </InfiniteScroll>
       </div>
 
-      <DrawerFooter class="shrink-0 border-t border-gray-200/70 dark:border-gray-800 pt-3">
+      <DrawerFooter class="shrink-0 border-t border-gray-200/70 dark:border-gray-800 pt-3 flex flex-col gap-2">
+        <div v-if="isApprovalRequired" class="flex flex-col gap-1">
+          <CustomLabel label="یادداشت برای ادمین (اختیاری)" />
+          <Textarea
+            v-model="requestNote"
+            rows="2"
+            :maxlength="500"
+            placeholder="توضیحی درباره تیم یا وضعیت بازیکنان..."
+            class="custom-input-focus text-[11px]"
+          />
+        </div>
+
         <Button
           :disabled="!selectedTeam || handlerStore.loadingBtn"
           aria-label="ثبت تیم"
@@ -194,7 +227,9 @@
           <template v-else>
             {{
               selectedTeam
-                ? `ثبت «${selectedTeam.team.name}»`
+                ? isApprovalRequired
+                  ? `ارسال درخواست «${selectedTeam.team.name}»`
+                  : `ثبت «${selectedTeam.team.name}»`
                 : "ابتدا یک تیم انتخاب کنید"
             }}
           </template>
@@ -209,12 +244,14 @@ import teamLogo from "~/assets/img/icon/team.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
+import { Textarea } from "~/components/ui/textarea";
 import { useLeagueStore } from "~/store/league";
 import { useHandlerStore } from "~/store/handler";
 
 const props = defineProps<{
   open: boolean;
   editionId: number | string | null;
+  registrationMode?: "OPEN" | "APPROVAL_REQUIRED";
 }>();
 
 const emit = defineEmits<{
@@ -229,13 +266,21 @@ const {
   eligibleTeamsMeta,
   eligibleTeamsLoading,
   eligibleTeamsLoadingMore,
+  leagueDetail,
 } = storeToRefs(leagueStore);
+
+const isApprovalRequired = computed(
+  () =>
+    (props.registrationMode ?? leagueDetail.value?.registrationMode) ===
+    "APPROVAL_REQUIRED",
+);
 
 const page = ref(1);
 const pageSize = 15;
 const searchQuery = ref("");
 const sameAgeCategoryOnly = ref(false);
 const selectedTeam = ref<any>(null);
+const requestNote = ref("");
 
 const eligibleTeamOptions = computed(() => eligibleTeams.value ?? []);
 const hasMore = computed(
@@ -279,6 +324,7 @@ const resetForm = () => {
   searchQuery.value = "";
   sameAgeCategoryOnly.value = false;
   selectedTeam.value = null;
+  requestNote.value = "";
   page.value = 1;
 };
 
@@ -310,8 +356,15 @@ onBeforeUnmount(() => {
   if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
 });
 
+const isUnavailable = (item: any) =>
+  Boolean(
+    item.alreadyRegistered ||
+    item.registrationStatus === "REGISTERED" ||
+    item.registrationStatus === "PENDING",
+  );
+
 const handleTeamSelect = (item: any) => {
-  if (item.alreadyRegistered) return;
+  if (isUnavailable(item)) return;
   if (isSelected(item)) {
     selectedTeam.value = null;
   } else {
@@ -327,14 +380,21 @@ const handleRegisterSubmit = async () => {
   }
 
   try {
-    await leagueStore.registerTeam(props.editionId, {
-      teamId: selectedTeam.value.team.id,
-    });
+    if (isApprovalRequired.value) {
+      await leagueStore.submitRegistrationRequest(props.editionId, {
+        teamId: selectedTeam.value.team.id,
+        note: requestNote.value,
+      });
+    } else {
+      await leagueStore.registerTeam(props.editionId, {
+        teamId: selectedTeam.value.team.id,
+      });
+    }
     emit("update:open", false);
     resetForm();
     emit("registered");
   } catch {
-    // Error toast is already handled by leagueStore.registerTeam
+    // Error toast is already handled by leagueStore
   }
 };
 </script>

@@ -13,5 +13,11 @@ export function getNotificationRoute(
   if (typeof routeMeta === "string" && routeMeta.startsWith("/")) {
     return routeMeta;
   }
+  if (item.entityType === "LEAGUE_REGISTRATION_REQUEST") {
+    return "/profile/requests?tab=sent&type=LEAGUE_REGISTRATION";
+  }
+  if (item.entityType === "LEAGUE_EDITION" || item.entityType === "LEAGUE_TEAM") {
+    return "/profile/leagues";
+  }
   return null;
 }

@@ -185,16 +185,30 @@
                 </div>
               </div>
             </div>
-            <span
-              :class="
-                cn(
-                  'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
-                  getLeagueStatusClass(leagueDetail?.status),
-                )
-              "
-            >
-              {{ getLeagueStatusLabel(leagueDetail?.status) }}
-            </span>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                :class="
+                  cn(
+                    'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
+                    getLeagueStatusClass(leagueDetail?.status),
+                  )
+                "
+              >
+                {{ getLeagueStatusLabel(leagueDetail?.status) }}
+              </span>
+              <span
+                v-if="leagueDetail?.isFull"
+                class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+              >
+                تکمیل ظرفیت
+              </span>
+              <span
+                v-else-if="leagueDetail?.registrationMode === 'APPROVAL_REQUIRED'"
+                class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+              >
+                ثبت‌نام نیازمند تایید ادمین
+              </span>
+            </div>
           </div>
 
           <div
@@ -227,12 +241,81 @@
             <Button
               class="w-full px-4 text-[11px] dark:text-gray-300"
               size="sm"
-              aria-label="ثبت تیم در لیگ"
+              :aria-label="
+                leagueDetail?.registrationMode === 'APPROVAL_REQUIRED'
+                  ? 'ارسال درخواست ثبت‌نام'
+                  : 'ثبت تیم در لیگ'
+              "
               @click="registerOpen = true"
             >
               <icon-plus class="size-5" />
-              ثبت تیم در لیگ
+              {{
+                leagueDetail?.registrationMode === "APPROVAL_REQUIRED"
+                  ? "ارسال درخواست ثبت‌نام"
+                  : "ثبت تیم در لیگ"
+              }}
             </Button>
+          </div>
+          <div
+            v-else-if="leagueDetail?.registerLock"
+            class="px-6 pt-1"
+          >
+            <div
+              class="rounded-2xl border border-amber-300/70 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-950/30 px-3 py-2 text-[10.5px] text-amber-800 dark:text-amber-200"
+            >
+              {{ leagueDetail.registerLock.message }}
+            </div>
+          </div>
+
+          <div
+            v-if="myEditionRequests.length > 0"
+            class="px-6 pt-2 flex flex-col gap-2"
+          >
+            <div class="text-[11px] font-semibold text-gray-700 dark:text-gray-200">
+              درخواست‌های ثبت‌نام شما برای این دوره
+            </div>
+            <div
+              v-for="req in myEditionRequests"
+              :key="req.id"
+              class="rounded-2xl border border-gray-200 dark:border-gray-700/80 p-3 flex flex-col gap-1.5 text-[10.5px]"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold truncate">{{ req.team?.name }}</span>
+                <span
+                  class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
+                  :class="reqStatusClass(req.status)"
+                >
+                  {{ reqStatusLabel(req.status) }}
+                </span>
+              </div>
+              <div
+                v-if="req.note"
+                class="text-[10px] text-gray-600 dark:text-gray-300"
+              >
+                یادداشت: {{ req.note }}
+              </div>
+              <div
+                v-if="req.status === 'REJECTED' && req.responseNote"
+                class="text-[10px] text-red-700 dark:text-red-300"
+              >
+                دلیل رد: {{ req.responseNote }}
+              </div>
+              <div
+                v-if="req.can?.cancel"
+                class="flex justify-end pt-1"
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400"
+                  :disabled="handlerStore.loadingBtn"
+                  @click="cancelMyEditionRequest(req.id)"
+                >
+                  لغو درخواست
+                </Button>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -286,6 +369,7 @@
     <ViewLeagueRegisterTeamDrawer
       v-model:open="registerOpen"
       :edition-id="selectedEditionId"
+      :registration-mode="leagueDetail?.registrationMode"
       @registered="onTeamRegistered"
     />
   </div>
@@ -297,6 +381,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
 import { useCompetitionStore } from "~/store/competition";
+import { useHandlerStore } from "~/store/handler";
 import IconDateNumber from "~/components/icon/date-number.vue";
 import IconDatePlus from "~/components/icon/date-plus.vue";
 import IconDate from "~/components/icon/date.vue";
@@ -311,11 +396,14 @@ const seriesId = computed(() => String(route.params.slug));
 
 const leagueStore = useLeagueStore();
 const competitionStore = useCompetitionStore();
+const handlerStore = useHandlerStore();
+const token = useCookie("token");
 const {
   seriesDetail,
   seriesDetailLoading,
   leagueDetail,
   leagueDetailLoading,
+  myEditionRequests,
 } = storeToRefs(leagueStore);
 
 const {
@@ -397,9 +485,13 @@ const resolveDefaultEditionId = (series: any): number | null => {
 
 const loadEditionData = (editionId: number) => {
   leagueDetail.value = null;
+  myEditionRequests.value = [];
   leagueStore.getLeagueById(editionId);
   competitionStore.getPublicGroups(editionId);
   competitionStore.getPublicBracket(editionId);
+  if (token.value) {
+    leagueStore.getMyEditionRequests(editionId, { silent: true });
+  }
 };
 
 const selectSeason = (entry: any) => {
@@ -444,48 +536,129 @@ const onTeamRegistered = () => {
   if (selectedEditionId.value == null) return;
   leagueStore.getLeagueById(selectedEditionId.value);
   competitionStore.getPublicGroups(selectedEditionId.value);
+  if (token.value) {
+    leagueStore.getMyEditionRequests(selectedEditionId.value, { silent: true });
+  }
 };
 
-const infoItems = computed(() => [
-  {
-    label: "تاریخ شروع",
-    value: leagueDetail.value?.startDate ?? "—",
-    icon: IconDateNumber,
-  },
-  {
-    label: "تاریخ پایان",
-    value: leagueDetail.value?.endDate ?? "—",
-    icon: IconDateNumber,
-  },
-  {
-    label: "مهلت ثبت‌نام",
-    value: leagueDetail.value?.rosterDeadline ?? "—",
-    icon: IconDatePlus,
-  },
-  {
-    label: "حداقل تاریخ تولد",
-    value: leagueDetail.value?.minBirthDate ?? "—",
-    icon: IconDate,
-  },
-  {
-    label: "ساختار",
-    value: getLeagueFormatLabel(leagueDetail.value?.format),
-    icon: IconDocument,
-  },
-  {
-    label: "امتیاز برد",
-    value: leagueDetail.value?.winPoints ?? "—",
-    icon: IconCheckCircle,
-  },
-  {
-    label: "امتیاز باخت",
-    value: leagueDetail.value?.lossPoints ?? "—",
-    icon: IconCloseCircle,
-  },
-  {
-    label: "نوع دور گروهی",
-    value: getGroupRoundTypeLabel(leagueDetail.value?.groupRoundType),
-    icon: IconRefresh,
-  },
-]);
+const cancelMyEditionRequest = async (requestId: number) => {
+  if (selectedEditionId.value == null) return;
+  const updated = await leagueStore.cancelEditionRegistrationRequest(
+    selectedEditionId.value,
+    requestId,
+  );
+  if (updated) {
+    leagueStore.getLeagueById(selectedEditionId.value);
+  }
+};
+
+const reqStatusLabel = (status: string) => {
+  switch (status) {
+    case "PENDING":
+      return "در انتظار بررسی";
+    case "APPROVED":
+      return "تایید شده";
+    case "REJECTED":
+      return "رد شده";
+    case "CANCELED":
+      return "لغو شده";
+    case "EXPIRED":
+      return "منقضی شده";
+    default:
+      return status;
+  }
+};
+
+const reqStatusClass = (status: string) => {
+  switch (status) {
+    case "PENDING":
+      return "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200";
+    case "APPROVED":
+      return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200";
+    case "REJECTED":
+      return "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300";
+    default:
+      return "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300";
+  }
+};
+
+const infoItems = computed(() => {
+  const minP = leagueDetail.value?.minPlayersPerTeam;
+  const maxP = leagueDetail.value?.maxPlayersPerTeam;
+  const playerRange =
+    minP || maxP
+      ? minP && maxP
+        ? `${minP} تا ${maxP} بازیکن`
+        : minP
+          ? `حداقل ${minP} بازیکن`
+          : `حداکثر ${maxP} بازیکن`
+      : null;
+
+  return [
+    {
+      label: "ظرفیت دوره",
+      value: leagueDetail.value?.maxTeams
+        ? `${leagueDetail.value?.teamsCount ?? 0} از ${leagueDetail.value.maxTeams} تیم`
+        : `${leagueDetail.value?.teamsCount ?? 0} تیم (نامحدود)`,
+      icon: IconDocument,
+    },
+    {
+      label: "نحوه ثبت‌نام",
+      value:
+        leagueDetail.value?.registrationMode === "APPROVAL_REQUIRED"
+          ? "نیازمند تایید ادمین"
+          : "ثبت‌نام آزاد",
+      icon: IconCheckCircle,
+    },
+    ...(playerRange
+      ? [
+          {
+            label: "تعداد بازیکن هر تیم",
+            value: playerRange,
+            icon: IconDocument,
+          },
+        ]
+      : []),
+    {
+      label: "تاریخ شروع",
+      value: leagueDetail.value?.startDate ?? "—",
+      icon: IconDateNumber,
+    },
+    {
+      label: "تاریخ پایان",
+      value: leagueDetail.value?.endDate ?? "—",
+      icon: IconDateNumber,
+    },
+    {
+      label: "مهلت ثبت‌نام",
+      value: leagueDetail.value?.rosterDeadline ?? "—",
+      icon: IconDatePlus,
+    },
+    {
+      label: "حداقل تاریخ تولد",
+      value: leagueDetail.value?.minBirthDate ?? "—",
+      icon: IconDate,
+    },
+    {
+      label: "ساختار",
+      value: getLeagueFormatLabel(leagueDetail.value?.format),
+      icon: IconDocument,
+    },
+    {
+      label: "امتیاز برد",
+      value: leagueDetail.value?.winPoints ?? "—",
+      icon: IconCheckCircle,
+    },
+    {
+      label: "امتیاز باخت",
+      value: leagueDetail.value?.lossPoints ?? "—",
+      icon: IconCloseCircle,
+    },
+    {
+      label: "نوع دور گروهی",
+      value: getGroupRoundTypeLabel(leagueDetail.value?.groupRoundType),
+      icon: IconRefresh,
+    },
+  ];
+});
 </script>

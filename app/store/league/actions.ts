@@ -170,7 +170,14 @@ export function useLeagueActions(state: StateType) {
   // ─── Profile: My series & My editions ──────────────────────────────────
 
   const getMySeries = (
-    query: { page?: number; pageSize?: number } = {},
+    query: {
+      page?: number;
+      pageSize?: number;
+      status?: "PENDING_APPROVAL" | "REGISTRATION" | "ACTIVE" | "FINISHED" | null;
+      seasonId?: number | string | null;
+      ageCategoryId?: number | string | null;
+      search?: string | null;
+    } = {},
     append = false,
   ) => {
     const axios = useApi();
@@ -322,6 +329,7 @@ export function useLeagueActions(state: StateType) {
         if (requestId !== myTeamsRequestId) return res.data.data;
         const data = res.data.data;
         state.myTeams.value = data?.items ?? [];
+        state.myPendingRequests.value = data?.pendingRequests ?? [];
         state.myTeamsEdition.value = data?.edition ?? null;
         state.myTeamsMeta.value = data
           ? { total: data.total ?? state.myTeams.value.length }
@@ -498,6 +506,95 @@ export function useLeagueActions(state: StateType) {
 
   // ─── Mutation actions ──────────────────────────────────────────────────
 
+  const getMyEditionRequests = (
+    editionId: number | string,
+    options: { silent?: boolean } = {},
+  ) => {
+    const axios = useApi();
+    state.myEditionRequestsLoading.value = true;
+
+    return axios
+      .get(`/league-editions/${editionId}/registration-requests/my`)
+      .then((res) => {
+        const items = res.data.data?.items ?? [];
+        state.myEditionRequests.value = items;
+        return res.data.data;
+      })
+      .catch((err) => {
+        if (!options.silent) {
+          const message = err.response?.data?.message || "خطای سرور";
+          handlerStore.setError(message);
+        }
+        return null;
+      })
+      .finally(() => {
+        state.myEditionRequestsLoading.value = false;
+      });
+  };
+
+  const submitRegistrationRequest = (
+    editionId: number | string,
+    data: { teamId: number | string; note?: string },
+  ) => {
+    const axios = useApi();
+    handlerStore.loadingBtn = true;
+
+    return axios
+      .post(`/league-editions/${editionId}/registration-requests`, {
+        teamId: Number(data.teamId),
+        ...(data.note?.trim() ? { note: data.note.trim() } : {}),
+      })
+      .then((res) => {
+        handlerStore.setSuccess(res.data.message);
+        return res.data.data;
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        throw err;
+      })
+      .finally(() => {
+        handlerStore.loadingBtn = false;
+      });
+  };
+
+  const cancelEditionRegistrationRequest = (
+    editionId: number | string,
+    requestId: number | string,
+  ) => {
+    const axios = useApi();
+    handlerStore.loadingBtn = true;
+
+    return axios
+      .post(
+        `/league-editions/${editionId}/registration-requests/${requestId}/cancel`,
+      )
+      .then((res) => {
+        const updated = res.data.data;
+        if (updated) {
+          state.myEditionRequests.value = state.myEditionRequests.value.map(
+            (item: any) =>
+              Number(item.id) === Number(requestId) ? updated : item,
+          );
+        }
+        state.myPendingRequests.value = state.myPendingRequests.value.filter(
+          (item: any) => Number(item.id) !== Number(requestId),
+        );
+        handlerStore.setSuccess(res.data.message);
+        return updated;
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return null;
+      })
+      .finally(() => {
+        handlerStore.loadingBtn = false;
+      });
+  };
+
   const registerTeam = (
     editionId: number | string,
     data: { teamId: number | string },
@@ -620,6 +717,9 @@ export function useLeagueActions(state: StateType) {
     getLeagueTeamMembers,
     getEligibleTeams,
     getMemberCandidates,
+    getMyEditionRequests,
+    submitRegistrationRequest,
+    cancelEditionRegistrationRequest,
     registerTeam,
     unregisterTeam,
     addMembers,
