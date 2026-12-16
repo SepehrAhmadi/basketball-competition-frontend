@@ -55,30 +55,24 @@
         <div
           class="rounded-2xl bg-muted/50 dark:bg-muted/30 px-3 py-2 flex flex-col gap-1.5 text-[11px]"
         >
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span
-              class="inline-flex items-center rounded-md bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-200 px-2 py-0.5 text-[10px] font-semibold"
-            >
-              ثبت‌نام لیگ
-            </span>
-            <AdvisoryChip
-              v-for="issue in request.issues ?? []"
-              :key="issue.code"
-              :advisory="issue"
-            />
-          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span
+                class="inline-flex items-center rounded-md bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-200 px-2 py-0.5 text-[10px] font-semibold"
+              >
+                ثبت‌نام لیگ
+              </span>
+              <AdvisoryChip
+                v-for="issue in request.issues ?? []"
+                :key="issue.code"
+                :advisory="issue"
+              />
+            </div>
 
-          <div
-            v-if="request.requestedBy?.fullName"
-            class="flex items-center justify-between gap-2 text-gray-700 dark:text-gray-300"
-          >
-            <span>
-              ارسال توسط:
-              <strong class="font-semibold">{{
-                request.requestedBy.fullName
-              }}</strong>
-            </span>
-            <span class="text-[10px] text-muted-foreground">
+            <span
+              v-if="request.createdAt"
+              class="text-[10px] text-muted-foreground shrink-0"
+            >
               {{ formatDate(request.createdAt) }}
             </span>
           </div>
