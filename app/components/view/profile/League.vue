@@ -11,7 +11,7 @@
           dir="rtl"
           placeholder="جستجوی نام لیگ..."
           aria-label="جستجوی نام لیگ"
-          class="custom-input-focus text-[11px] h-9 pr-9 pl-8 rounded-full"
+          class="custom-input-focus bg-white dark:bg-card text-[11px] h-9 pr-9 pl-8 rounded-full"
         />
         <button
           v-if="searchQuery"
