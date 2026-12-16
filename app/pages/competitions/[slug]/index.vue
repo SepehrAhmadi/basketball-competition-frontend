@@ -183,32 +183,30 @@
                   <span>|</span>
                   <span>{{ leagueDetail?.ageCategory?.name ?? "—" }}</span>
                 </div>
+                <span
+                  v-if="leagueDetail?.isFull"
+                  class="mt-0.5 w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+                >
+                  تکمیل ظرفیت
+                </span>
+                <span
+                  v-else-if="leagueDetail?.registrationMode === 'APPROVAL_REQUIRED'"
+                  class="mt-0.5 w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                >
+                  ثبت‌نام نیازمند تایید ادمین
+                </span>
               </div>
             </div>
-            <div class="flex flex-col items-end gap-1 shrink-0">
-              <span
-                :class="
-                  cn(
-                    'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
-                    getLeagueStatusClass(leagueDetail?.status),
-                  )
-                "
-              >
-                {{ getLeagueStatusLabel(leagueDetail?.status) }}
-              </span>
-              <span
-                v-if="leagueDetail?.isFull"
-                class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300"
-              >
-                تکمیل ظرفیت
-              </span>
-              <span
-                v-else-if="leagueDetail?.registrationMode === 'APPROVAL_REQUIRED'"
-                class="w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-              >
-                ثبت‌نام نیازمند تایید ادمین
-              </span>
-            </div>
+            <span
+              :class="
+                cn(
+                  'w-fit shrink-0 text-[7px] font-semibold rounded-full px-2 py-0.5',
+                  getLeagueStatusClass(leagueDetail?.status),
+                )
+              "
+            >
+              {{ getLeagueStatusLabel(leagueDetail?.status) }}
+            </span>
           </div>
 
           <div
@@ -319,7 +317,7 @@
                 variant="outline"
                 class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
                 :disabled="handlerStore.loadingBtn"
-                @click="cancelRequestTarget = req"
+                @click="openCancelDialog(req)"
               >
                 لغو درخواست
               </Button>
@@ -381,10 +379,7 @@
       @registered="onTeamRegistered"
     />
 
-    <AlertDialog
-      :open="Boolean(cancelRequestTarget)"
-      @update:open="(v) => !v && (cancelRequestTarget = null)"
-    >
+    <AlertDialog v-model:open="cancelDialogOpen">
       <AlertDialogContent dir="rtl">
         <AlertDialogHeader>
           <AlertDialogTitle>لغو درخواست ثبت‌نام</AlertDialogTitle>
@@ -394,11 +389,11 @@
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
+          <AlertDialogCancel :disabled="handlerStore.loadingBtn">انصراف</AlertDialogCancel>
           <AlertDialogAction
             class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
             :disabled="!cancelRequestTarget || handlerStore.loadingBtn"
-            @click="confirmCancelEditionRequest"
+            @click.prevent="confirmCancelEditionRequest"
           >
             <Spinner v-if="handlerStore.loadingBtn" />
             <span v-else>بله، لغو شود</span>
@@ -586,7 +581,13 @@ const onTeamRegistered = () => {
   }
 };
 
+const cancelDialogOpen = ref(false);
 const cancelRequestTarget = ref<any>(null);
+
+const openCancelDialog = (req: any) => {
+  cancelRequestTarget.value = req;
+  cancelDialogOpen.value = true;
+};
 
 const confirmCancelEditionRequest = async () => {
   if (selectedEditionId.value == null || !cancelRequestTarget.value) return;
@@ -596,6 +597,7 @@ const confirmCancelEditionRequest = async () => {
     requestId,
   );
   if (updated) {
+    cancelDialogOpen.value = false;
     cancelRequestTarget.value = null;
     leagueStore.getLeagueById(selectedEditionId.value);
   }
