@@ -290,12 +290,14 @@
           />
         </button>
 
-        <div v-show="requestsSectionOpen" class="flex flex-col gap-2.5">
-          <Card
-            v-for="req in myEditionRequests"
-            :key="req.id"
-            class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
-          >
+        <Transition name="requests-collapse">
+          <div v-show="requestsSectionOpen" class="requests-collapse-wrap">
+            <div class="overflow-hidden flex flex-col gap-2.5">
+              <Card
+                v-for="req in myEditionRequests"
+                :key="req.id"
+                class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
+              >
             <CardContent class="px-4 py-1 flex items-center justify-between gap-4 text-[10.5px]">
               <div class="min-w-0 flex-1 flex flex-col gap-1.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -338,9 +340,11 @@
                   لغو درخواست
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+              </Card>
+            </div>
+          </div>
+        </Transition>
       </div>
 
       <Tabs
@@ -731,3 +735,23 @@ const infoItems = computed(() => {
   ];
 });
 </script>
+
+<style scoped>
+.requests-collapse-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.requests-collapse-enter-active,
+.requests-collapse-leave-active {
+  transition:
+    grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.requests-collapse-enter-from,
+.requests-collapse-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+</style>
