@@ -5,7 +5,6 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ["vue-sonner/style.css", "~/assets/css/main.css"],
   modules: [
-    "@nuxtjs/tailwindcss",
     "shadcn-nuxt",
     "@pinia/nuxt",
     "@vite-pwa/nuxt",
@@ -63,17 +62,17 @@ export default defineNuxtConfig({
 
     workbox: {
       navigateFallback: "/",
-      globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,ttf,woff}"],
+      globPatterns: ["**/*.{js,css,html,ico}"],
 
       runtimeCaching: [
         {
-          urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+          urlPattern: /\.(?:woff2?|png|webp|svg)$/i,
           handler: "CacheFirst",
           options: {
-            cacheName: "google-fonts",
+            cacheName: "static-assets",
             expiration: {
-              maxEntries: 10,
-              maxAgeSeconds: 60 * 60 * 24 * 365,
+              maxEntries: 60,
+              maxAgeSeconds: 60 * 60 * 24 * 30,
             },
           },
         },
