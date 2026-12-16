@@ -267,58 +267,61 @@
             </div>
           </div>
 
-          <div
-            v-if="myEditionRequests.length > 0"
-            class="px-6 pt-2 flex flex-col gap-2"
-          >
-            <div class="text-[11px] font-semibold text-gray-700 dark:text-gray-200">
-              درخواست‌های ثبت‌نام شما برای این دوره
-            </div>
-            <div
-              v-for="req in myEditionRequests"
-              :key="req.id"
-              class="rounded-2xl border border-gray-200 dark:border-gray-700/80 p-3 flex flex-col gap-1.5 text-[10.5px]"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold truncate">{{ req.team?.name }}</span>
-                <span
-                  class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
-                  :class="reqStatusClass(req.status)"
-                >
-                  {{ reqStatusLabel(req.status) }}
-                </span>
-              </div>
-              <div
-                v-if="req.note"
-                class="text-[10px] text-gray-600 dark:text-gray-300"
-              >
-                یادداشت: {{ req.note }}
-              </div>
-              <div
-                v-if="req.status === 'REJECTED' && req.responseNote"
-                class="text-[10px] text-red-700 dark:text-red-300"
-              >
-                دلیل رد: {{ req.responseNote }}
-              </div>
-              <div
-                v-if="req.can?.cancel"
-                class="flex justify-end pt-1"
-              >
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400"
-                  :disabled="handlerStore.loadingBtn"
-                  @click="cancelMyEditionRequest(req.id)"
-                >
-                  لغو درخواست
-                </Button>
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
+
+      <div
+        v-if="myEditionRequests.length > 0"
+        class="mt-4 flex flex-col gap-2.5"
+      >
+        <div class="px-1 text-[11px] font-semibold text-gray-700 dark:text-gray-200">
+          درخواست‌های ثبت‌نام شما برای این دوره
+        </div>
+        <Card
+          v-for="req in myEditionRequests"
+          :key="req.id"
+          class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
+        >
+          <CardContent class="px-4 flex flex-col gap-2 text-[10.5px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold truncate">{{ req.team?.name }}</span>
+              <span
+                class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
+                :class="reqStatusClass(req.status)"
+              >
+                {{ reqStatusLabel(req.status) }}
+              </span>
+            </div>
+            <div
+              v-if="req.note"
+              class="text-[10px] text-gray-600 dark:text-gray-300"
+            >
+              یادداشت: {{ req.note }}
+            </div>
+            <div
+              v-if="req.status === 'REJECTED' && req.responseNote"
+              class="text-[10px] text-red-700 dark:text-red-300"
+            >
+              دلیل رد: {{ req.responseNote }}
+            </div>
+            <div
+              v-if="req.can?.cancel"
+              class="flex justify-end pt-2"
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400"
+                :disabled="handlerStore.loadingBtn"
+                @click="cancelMyEditionRequest(req.id)"
+              >
+                لغو درخواست
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <Tabs
         v-model="activeTab"
