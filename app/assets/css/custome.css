@@ -108,6 +108,10 @@
 
 /* ======= date picker ======= */
 .vpd-input-group {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
   border: 1px solid var(--input) !important;
   border-radius: var(--radius) !important;
   background-color: transparent !important;
@@ -119,6 +123,9 @@
 }
 
 .vpd-input-group input {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
   border: none !important;
   background-color: transparent !important;
   color: var(--foreground) !important;
