@@ -1,4 +1,8 @@
-import VuePersianDatetimePicker from "vue3-persian-datetime-picker";
+import { defineAsyncComponent } from "vue";
+
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.vueApp.component("date-picker", VuePersianDatetimePicker);
+  nuxtApp.vueApp.component(
+    "date-picker",
+    defineAsyncComponent(() => import("vue3-persian-datetime-picker")),
+  );
 });
