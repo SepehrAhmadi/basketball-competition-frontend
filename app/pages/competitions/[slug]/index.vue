@@ -272,58 +272,75 @@
         v-if="myEditionRequests.length > 0"
         class="mt-4 flex flex-col gap-2.5"
       >
-        <div class="px-1 text-[11px] font-semibold text-gray-700 dark:text-gray-200">
-          درخواست‌های ثبت‌نام شما برای این دوره
-        </div>
-        <Card
-          v-for="req in myEditionRequests"
-          :key="req.id"
-          class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
+        <button
+          type="button"
+          :aria-expanded="requestsSectionOpen"
+          class="w-full px-1 flex items-center justify-between gap-2 text-gray-600 dark:text-gray-200 cursor-pointer"
+          @click="requestsSectionOpen = !requestsSectionOpen"
         >
-          <CardContent class="px-4 py-1 flex items-center justify-between gap-4 text-[10.5px]">
-            <div class="min-w-0 flex-1 flex flex-col gap-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-[11.5px] truncate">
-                  {{ req.team?.name }}
-                </span>
-                <span
-                  class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
-                  :class="reqStatusClass(req.status)"
-                >
-                  {{ reqStatusLabel(req.status) }}
-                </span>
-              </div>
-              <div
-                v-if="req.note"
-                class="text-[10px] leading-relaxed text-gray-600 dark:text-gray-300 wrap-break-word"
-              >
-                یادداشت: {{ req.note }}
-              </div>
-              <div
-                v-if="req.status === 'REJECTED' && req.responseNote"
-                class="text-[10px] leading-relaxed text-red-700 dark:text-red-300 wrap-break-word"
-              >
-                دلیل رد: {{ req.responseNote }}
-              </div>
-            </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <icon-document class="size-3.75 shrink-0" />
+            <span class="text-[11px] font-medium truncate">
+              درخواست‌های ثبت‌نام
+            </span>
+          </div>
+          <icon-arrow-down
+            class="size-4 shrink-0 text-gray-500 dark:text-gray-300 transition-transform duration-200"
+            :class="requestsSectionOpen ? 'rotate-180' : ''"
+          />
+        </button>
 
-            <div
-              v-if="req.can?.cancel"
-              class="shrink-0 self-center"
-            >
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
-                :disabled="handlerStore.loadingBtn"
-                @click="openCancelDialog(req)"
+        <div v-show="requestsSectionOpen" class="flex flex-col gap-2.5">
+          <Card
+            v-for="req in myEditionRequests"
+            :key="req.id"
+            class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
+          >
+            <CardContent class="px-4 py-1 flex items-center justify-between gap-4 text-[10.5px]">
+              <div class="min-w-0 flex-1 flex flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-semibold text-[11.5px] truncate">
+                    {{ req.team?.name }}
+                  </span>
+                  <span
+                    class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
+                    :class="reqStatusClass(req.status)"
+                  >
+                    {{ reqStatusLabel(req.status) }}
+                  </span>
+                </div>
+                <div
+                  v-if="req.note"
+                  class="text-[10px] leading-relaxed text-gray-600 dark:text-gray-300 wrap-break-word"
+                >
+                  یادداشت: {{ req.note }}
+                </div>
+                <div
+                  v-if="req.status === 'REJECTED' && req.responseNote"
+                  class="text-[10px] leading-relaxed text-red-700 dark:text-red-300 wrap-break-word"
+                >
+                  دلیل رد: {{ req.responseNote }}
+                </div>
+              </div>
+
+              <div
+                v-if="req.can?.cancel"
+                class="shrink-0 self-center"
               >
-                لغو درخواست
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
+                  :disabled="handlerStore.loadingBtn"
+                  @click="openCancelDialog(req)"
+                >
+                  لغو درخواست
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <Tabs
@@ -581,6 +598,7 @@ const onTeamRegistered = () => {
   }
 };
 
+const requestsSectionOpen = ref(true);
 const cancelDialogOpen = ref(false);
 const cancelRequestTarget = ref<any>(null);
 
