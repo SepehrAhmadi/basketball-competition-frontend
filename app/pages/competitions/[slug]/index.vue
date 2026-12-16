@@ -282,39 +282,44 @@
           :key="req.id"
           class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
         >
-          <CardContent class="px-4 flex flex-col gap-2 text-[10.5px]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold truncate">{{ req.team?.name }}</span>
-              <span
-                class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
-                :class="reqStatusClass(req.status)"
+          <CardContent class="px-4 py-1 flex items-center justify-between gap-4 text-[10.5px]">
+            <div class="min-w-0 flex-1 flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-[11.5px] truncate">
+                  {{ req.team?.name }}
+                </span>
+                <span
+                  class="rounded-full px-2 py-0.5 text-[8.5px] font-semibold shrink-0"
+                  :class="reqStatusClass(req.status)"
+                >
+                  {{ reqStatusLabel(req.status) }}
+                </span>
+              </div>
+              <div
+                v-if="req.note"
+                class="text-[10px] leading-relaxed text-gray-600 dark:text-gray-300 wrap-break-word"
               >
-                {{ reqStatusLabel(req.status) }}
-              </span>
+                یادداشت: {{ req.note }}
+              </div>
+              <div
+                v-if="req.status === 'REJECTED' && req.responseNote"
+                class="text-[10px] leading-relaxed text-red-700 dark:text-red-300 wrap-break-word"
+              >
+                دلیل رد: {{ req.responseNote }}
+              </div>
             </div>
-            <div
-              v-if="req.note"
-              class="text-[10px] text-gray-600 dark:text-gray-300"
-            >
-              یادداشت: {{ req.note }}
-            </div>
-            <div
-              v-if="req.status === 'REJECTED' && req.responseNote"
-              class="text-[10px] text-red-700 dark:text-red-300"
-            >
-              دلیل رد: {{ req.responseNote }}
-            </div>
+
             <div
               v-if="req.can?.cancel"
-              class="flex justify-end pt-2"
+              class="shrink-0 self-center"
             >
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400"
+                class="h-7 text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
                 :disabled="handlerStore.loadingBtn"
-                @click="cancelMyEditionRequest(req.id)"
+                @click="cancelRequestTarget = req"
               >
                 لغو درخواست
               </Button>
@@ -375,12 +380,49 @@
       :registration-mode="leagueDetail?.registrationMode"
       @registered="onTeamRegistered"
     />
+
+    <AlertDialog
+      :open="Boolean(cancelRequestTarget)"
+      @update:open="(v) => !v && (cancelRequestTarget = null)"
+    >
+      <AlertDialogContent dir="rtl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>لغو درخواست ثبت‌نام</AlertDialogTitle>
+          <AlertDialogDescription>
+            آیا از لغو درخواست ثبت‌نام تیم «{{ cancelRequestTarget?.team?.name }}» در
+            این دوره مطمئن هستید؟
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>انصراف</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            :disabled="!cancelRequestTarget || handlerStore.loadingBtn"
+            @click="confirmCancelEditionRequest"
+          >
+            <Spinner v-if="handlerStore.loadingBtn" />
+            <span v-else>بله، لغو شود</span>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { cn } from "~/lib/utils";
 import { Skeleton } from "~/components/ui/skeleton";
+import { Spinner } from "~/components/ui/spinner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
 import { useCompetitionStore } from "~/store/competition";
@@ -544,13 +586,17 @@ const onTeamRegistered = () => {
   }
 };
 
-const cancelMyEditionRequest = async (requestId: number) => {
-  if (selectedEditionId.value == null) return;
+const cancelRequestTarget = ref<any>(null);
+
+const confirmCancelEditionRequest = async () => {
+  if (selectedEditionId.value == null || !cancelRequestTarget.value) return;
+  const requestId = cancelRequestTarget.value.id;
   const updated = await leagueStore.cancelEditionRegistrationRequest(
     selectedEditionId.value,
     requestId,
   );
   if (updated) {
+    cancelRequestTarget.value = null;
     leagueStore.getLeagueById(selectedEditionId.value);
   }
 };
