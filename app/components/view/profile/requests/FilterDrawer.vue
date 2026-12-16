@@ -1,7 +1,7 @@
 <template>
   <Drawer :open="open" @update:open="emit('update:open', $event)">
     <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-      <div dir="rtl" class="flex flex-col h-full">
+      <div dir="rtl" class="flex flex-col h-full w-full min-w-0">
         <DrawerHeader>
           <DrawerTitle>فیلتر درخواست‌ها</DrawerTitle>
           <DrawerDescription>
@@ -9,7 +9,7 @@
           </DrawerDescription>
         </DrawerHeader>
 
-        <div class="flex-1 overflow-y-auto flex flex-col gap-4 px-4 pb-4">
+        <div class="flex-1 overflow-y-auto overflow-x-hidden min-w-0 flex flex-col gap-4 px-4 pb-4">
           <div class="flex flex-col gap-1">
             <CustomLabel label="نوع درخواست" />
             <Select v-model="draft.type" dir="rtl">
@@ -160,8 +160,8 @@
             </Select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div class="flex flex-col gap-1">
+          <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 min-w-0">
+            <div class="flex flex-col gap-1 min-w-0">
               <CustomLabel label="از تاریخ" />
               <date-picker
                 v-model="draft.fromDate"
@@ -171,11 +171,11 @@
                 format="jYYYY/jMM/jDD"
                 display-format="jYYYY/jMM/jDD"
                 placeholder="انتخاب تاریخ"
-                class="default-scroll tw:text-gray-300! tw:text-[11px]! tw:text-center!"
+                class="default-scroll w-full min-w-0 tw:text-gray-300! tw:text-[11px]! tw:text-center!"
                 color="#1d202e"
               />
             </div>
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1 min-w-0">
               <CustomLabel label="تا تاریخ" />
               <date-picker
                 v-model="draft.toDate"
@@ -185,7 +185,7 @@
                 format="jYYYY/jMM/jDD"
                 display-format="jYYYY/jMM/jDD"
                 placeholder="انتخاب تاریخ"
-                class="default-scroll tw:text-gray-300! tw:text-[11px]! tw:text-center!"
+                class="default-scroll w-full min-w-0 tw:text-gray-300! tw:text-[11px]! tw:text-center!"
                 color="#1d202e"
               />
             </div>
