@@ -179,6 +179,7 @@
     <ViewLeagueRegisterTeamDrawer
       v-model:open="registerOpen"
       :edition-id="registerEditionId"
+      :registration-mode="registerMode"
       @registered="onTeamRegistered"
     />
   </div>
@@ -271,11 +272,15 @@ onUnmounted(() => {
   }
 });
 
+import type { RegisterTriggerPayload } from "~/components/view/competition/LeagueCard.vue";
+
 const registerOpen = ref(false);
 const registerEditionId = ref<number | string | null>(null);
+const registerMode = ref<"OPEN" | "APPROVAL_REQUIRED" | undefined>(undefined);
 
-const openRegisterDrawer = (editionId: number | string) => {
-  registerEditionId.value = editionId;
+const openRegisterDrawer = (payload: RegisterTriggerPayload) => {
+  registerEditionId.value = payload.editionId;
+  registerMode.value = payload.registrationMode;
   registerOpen.value = true;
 };
 

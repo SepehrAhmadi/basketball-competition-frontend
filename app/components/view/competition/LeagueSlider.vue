@@ -86,8 +86,10 @@ import "swiper/css";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useLeagueStore } from "~/store/league";
 
+import type { RegisterTriggerPayload } from "./LeagueCard.vue";
+
 const emit = defineEmits<{
-  (e: "register", editionId: number | string): void;
+  (e: "register", payload: RegisterTriggerPayload): void;
 }>();
 
 const pageSize = 10;

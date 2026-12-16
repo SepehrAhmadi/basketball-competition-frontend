@@ -269,11 +269,13 @@ const {
   leagueDetail,
 } = storeToRefs(leagueStore);
 
-const isApprovalRequired = computed(
-  () =>
-    (props.registrationMode ?? leagueDetail.value?.registrationMode) ===
-    "APPROVAL_REQUIRED",
-);
+const isApprovalRequired = computed(() => {
+  const detailMode =
+    Number(leagueDetail.value?.id) === Number(props.editionId)
+      ? leagueDetail.value?.registrationMode
+      : undefined;
+  return (props.registrationMode ?? detailMode) === "APPROVAL_REQUIRED";
+});
 
 const page = ref(1);
 const pageSize = 15;
