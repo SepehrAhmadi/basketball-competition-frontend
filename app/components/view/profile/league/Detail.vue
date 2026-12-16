@@ -77,7 +77,13 @@
                 "
               >
                 <span>|</span>
-                <span>{{ leagueDetail.teamsCount }} تیم</span>
+                <span>
+                  {{
+                    leagueDetail?.maxTeams
+                      ? `${leagueDetail.teamsCount} از ${leagueDetail.maxTeams} تیم`
+                      : `${leagueDetail.teamsCount} تیم`
+                  }}
+                </span>
               </template>
             </div>
           </div>
@@ -143,12 +149,26 @@
             v-if="leagueDetail?.can?.registerTeam"
             class="w-full px-4 text-[11px] dark:text-gray-300"
             size="sm"
-            aria-label="ثبت تیم در لیگ"
+            :aria-label="
+              leagueDetail?.registrationMode === 'APPROVAL_REQUIRED'
+                ? 'ارسال درخواست ثبت‌نام'
+                : 'ثبت تیم در لیگ'
+            "
             @click="registerDrawerOpen = true"
           >
             <icon-plus class="size-5" />
-            ثبت تیم در لیگ
+            {{
+              leagueDetail?.registrationMode === "APPROVAL_REQUIRED"
+                ? "ارسال درخواست ثبت‌نام"
+                : "ثبت تیم در لیگ"
+            }}
           </Button>
+          <div
+            v-else-if="leagueDetail?.registerLock"
+            class="rounded-2xl border border-amber-300/70 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-950/30 px-3 py-2 text-[10px] text-amber-800 dark:text-amber-200"
+          >
+            {{ leagueDetail.registerLock.message }}
+          </div>
           <Button
             v-if="publicCompetitionRoute"
             as-child
@@ -170,6 +190,7 @@
     <ViewLeagueRegisterTeamDrawer
       v-model:open="registerDrawerOpen"
       :edition-id="editionId"
+      :registration-mode="leagueDetail?.registrationMode"
       @registered="emit('registered')"
     />
   </div>

@@ -11,6 +11,7 @@ export type LeagueSeriesLatestStatus =
   | "NOT_HELD";
 
 export const LEAGUE_STATUS_LABELS: Record<string, string> = {
+  PENDING_APPROVAL: "در انتظار تایید ثبت‌نام",
   REGISTRATION: "در حال ثبت‌نام",
   ACTIVE: "در جریان",
   FINISHED: "تمام‌شده",
@@ -54,6 +55,8 @@ export function useLeagueFormatters() {
 
   const getLeagueStatusClass = (status: string | null | undefined): string => {
     switch (status) {
+      case "PENDING_APPROVAL":
+        return "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300";
       case "REGISTRATION":
         return "bg-sport-accent/12 text-sport-accent ring-1 ring-inset ring-sport-accent/25 dark:bg-sport-accent/20 dark:text-orange-300 dark:ring-sport-accent/35";
       case "ACTIVE":

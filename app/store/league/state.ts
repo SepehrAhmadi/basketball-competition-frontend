@@ -37,9 +37,13 @@ export function useLeagueState() {
   const leagueTeamDetail = ref<any>(null);
 
   const myTeams = ref<any[]>([]);
+  const myPendingRequests = ref<any[]>([]);
   const myTeamsEdition = ref<any>(null);
   const myTeamsMeta = ref<any>(null);
   const myTeamsLoading = ref<boolean>(false);
+
+  const myEditionRequests = ref<any[]>([]);
+  const myEditionRequestsLoading = ref<boolean>(false);
 
   const leagueTeams = ref<any[]>([]);
   const leagueTeamsMeta = ref<any>(null);
@@ -80,9 +84,12 @@ export function useLeagueState() {
     leagueDetailLoading,
     leagueTeamDetail,
     myTeams,
+    myPendingRequests,
     myTeamsEdition,
     myTeamsMeta,
     myTeamsLoading,
+    myEditionRequests,
+    myEditionRequestsLoading,
     leagueTeams,
     leagueTeamsMeta,
     leagueMembers,

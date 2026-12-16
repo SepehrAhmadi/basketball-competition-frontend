@@ -94,7 +94,12 @@
           size="sm"
           class="w-full dark:text-gray-300"
           aria-label="ثبت تیم در لیگ"
-          @click="emit('register', league.id)"
+          @click="
+            emit('register', {
+              editionId: league.id,
+              registrationMode: league.registrationMode,
+            })
+          "
         >
           <icon-plus class="size-4" />
           ثبت تیم
@@ -125,8 +130,13 @@ const props = defineProps<{
   league: any;
 }>();
 
+export type RegisterTriggerPayload = {
+  editionId: number | string;
+  registrationMode?: "OPEN" | "APPROVAL_REQUIRED";
+};
+
 const emit = defineEmits<{
-  (e: "register", editionId: number | string): void;
+  (e: "register", payload: RegisterTriggerPayload): void;
 }>();
 
 const router = useRouter();

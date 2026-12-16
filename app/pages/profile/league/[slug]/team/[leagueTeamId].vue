@@ -26,8 +26,8 @@
             class="shrink-0 w-20 h-20 rounded-full border border-gray-300 bg-primary"
           >
             <img
-              v-if="teamDetail?.team?.logoUrl"
-              :src="teamDetail.team.logoUrl"
+              v-if="activeTeamLogo"
+              :src="activeTeamLogo"
               alt="لوگوی تیم"
               class="object-cover w-full h-full rounded-full"
             />
@@ -40,12 +40,18 @@
           </div>
           <div class="w-full flex-1 flex justify-between items-start gap-2">
             <div class="flex flex-col gap-1">
-              <div class="flex justify-start items-center gap-2">
+              <div class="flex flex-wrap justify-start items-center gap-2">
                 <div class="text-[14px]">
-                  {{ teamDetail?.team?.name ?? "—" }}
+                  {{ activeTeamName }}
                 </div>
                 <span
-                  v-if="effectiveLeagueStatus"
+                  v-if="isPendingRequestMode"
+                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                >
+                  در انتظار تایید ثبت‌نام
+                </span>
+                <span
+                  v-else-if="effectiveLeagueStatus"
                   :class="
                     cn(
                       'w-fit text-[8px] font-semibold rounded-full px-2 py-0.5',
@@ -58,13 +64,45 @@
               </div>
 
               <div
-                v-if="teamDetail?.organization?.name"
+                v-if="activeOrganizationName"
                 class="text-[11px] text-gray-600 dark:text-gray-300"
               >
-              {{ teamDetail.organization.name }}
+                {{ activeOrganizationName }}
               </div>
             </div>
-            <AlertDialog v-if="teamDetail?.can?.unregister">
+            <AlertDialog v-if="isPendingRequestMode && pendingRequest?.can?.cancel" v-model:open="cancelRequestDialogOpen">
+              <AlertDialogTrigger as-child>
+                <Button
+                  class="text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
+                  size="sm"
+                  variant="outline"
+                  aria-label="لغو درخواست ثبت‌نام"
+                >
+                  لغو درخواست
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent dir="rtl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>لغو درخواست ثبت‌نام</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    آیا از لغو درخواست ثبت‌نام تیم «{{ activeTeamName }}» در این دوره
+                    مطمئن هستید؟
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel :disabled="handlerStore.loadingBtn">انصراف</AlertDialogCancel>
+                  <AlertDialogAction
+                    class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
+                    :disabled="handlerStore.loadingBtn"
+                    @click.prevent="confirmCancelPendingRequest"
+                  >
+                    <Spinner v-if="handlerStore.loadingBtn" />
+                    <span v-else>بله، لغو شود</span>
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog v-else-if="!isPendingRequestMode && teamDetail?.can?.unregister">
               <AlertDialogTrigger as-child>
                 <Button
                   class="text-[10px]"
@@ -101,8 +139,88 @@
       </CardContent>
     </Card>
 
+    <!-- Pending Request Info (shown instead of roster until approved) -->
+    <Card
+      v-if="!isDetailLoading && isPendingRequestMode"
+      class="mt-4 w-full shadow-xs! rounded-4xl py-4"
+    >
+      <CardContent class="px-5 flex flex-col gap-2.5 text-[11px]">
+        <div class="text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-2xl px-3 py-2.5 leading-relaxed">
+          <template v-if="pendingRequest">
+            درخواست ثبت‌نام این تیم در انتظار بررسی ادمین است؛ پس از تایید، امکان مدیریت مربیان و بازیکنان دوره فعال می‌شود.
+          </template>
+          <template v-else>
+            درخواست ثبت‌نام مورد نظر یافت نشد یا لغو شده است.
+          </template>
+        </div>
+
+        <div
+          v-if="(pendingRequest?.issues?.length ?? 0) > 0"
+          class="flex flex-wrap gap-1.5"
+        >
+          <AdvisoryChip
+            v-for="issue in pendingRequest.issues"
+            :key="issue.code"
+            :advisory="issue"
+          />
+        </div>
+
+        <div
+          v-if="pendingRequest?.note"
+          class="text-[10.5px] text-gray-600 dark:text-gray-300 bg-muted/40 rounded-2xl px-3 py-2 leading-relaxed"
+        >
+          <span class="font-semibold">یادداشت شما: </span>
+          {{ pendingRequest.note }}
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- Player Limits & Roster Advisories -->
+    <div
+      v-if="
+        !isDetailLoading &&
+        !isPendingRequestMode &&
+        (minPlayersPerTeam !== null ||
+          maxPlayersPerTeam !== null ||
+          rosterIssues.length > 0 ||
+          addPlayersLock)
+      "
+      class="mt-3 rounded-3xl border border-gray-200 dark:border-gray-700 bg-card px-4 py-2.5 flex flex-col gap-1.5"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="text-gray-600 dark:text-gray-300">
+          بازیکنان انتخاب‌شده:
+          <strong class="text-foreground">{{ playersCount }}</strong>
+          <template v-if="maxPlayersPerTeam !== null">
+            از {{ maxPlayersPerTeam }}
+          </template>
+        </span>
+        <span
+          v-if="minPlayersPerTeam !== null"
+          class="text-[10px] text-gray-500 dark:text-gray-400"
+        >
+          حداقل بازیکن مجاز: {{ minPlayersPerTeam }}
+        </span>
+      </div>
+
+      <div v-if="rosterIssues.length > 0" class="flex flex-wrap gap-1">
+        <AdvisoryChip
+          v-for="issue in rosterIssues"
+          :key="issue.code"
+          :advisory="issue"
+        />
+      </div>
+
+      <div
+        v-if="addPlayersLock"
+        class="text-[10.5px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-2.5 py-1.5"
+      >
+        {{ addPlayersLock.message }}
+      </div>
+    </div>
+
     <!-- Rosters -->
-    <Tabs v-model="activeTab" dir="rtl" class="mt-4 w-full">
+    <Tabs v-if="!isPendingRequestMode" v-model="activeTab" dir="rtl" class="mt-4 w-full">
       <TabsList
         class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
       >
@@ -277,16 +395,51 @@ definePageMeta({
 
 const handlerStore = useHandlerStore();
 const leagueStore = useLeagueStore();
-const { leagueTeamDetail: teamDetail, leagueDetail } = storeToRefs(leagueStore);
+const { leagueTeamDetail: teamDetail, leagueDetail, myEditionRequests } = storeToRefs(leagueStore);
 
 const route = useRoute();
 const leagueId = computed(() => String(route.params.slug));
 const leagueTeamId = computed(() => String(route.params.leagueTeamId));
 
+const pendingRequestId = computed<number | null>(() => {
+  const raw = leagueTeamId.value;
+  if (!raw.startsWith("request-")) return null;
+  const parsed = Number(raw.slice("request-".length));
+  return Number.isFinite(parsed) ? parsed : null;
+});
+const isPendingRequestMode = computed(() => pendingRequestId.value !== null);
+const pendingRequest = computed(
+  () =>
+    myEditionRequests.value.find(
+      (r: any) => Number(r.id) === pendingRequestId.value,
+    ) ?? null,
+);
+const activeTeamLogo = computed(() =>
+  isPendingRequestMode.value
+    ? pendingRequest.value?.team?.logoUrl
+    : teamDetail.value?.team?.logoUrl,
+);
+const activeTeamName = computed(() =>
+  isPendingRequestMode.value
+    ? (pendingRequest.value?.team?.name ?? "—")
+    : (teamDetail.value?.team?.name ?? "—"),
+);
+const activeOrganizationName = computed(() =>
+  isPendingRequestMode.value
+    ? pendingRequest.value?.organization?.name
+    : teamDetail.value?.organization?.name,
+);
+const cancelRequestDialogOpen = ref(false);
+
 const PAGE_SIZE = 15;
 const isDetailLoading = ref(true);
 const busyId = ref<number | null>(null);
 const activeTab = ref<"COACH" | "PLAYER">("COACH");
+const playersCount = ref<number>(0);
+const minPlayersPerTeam = ref<number | null>(null);
+const maxPlayersPerTeam = ref<number | null>(null);
+const rosterIssues = ref<any[]>([]);
+const addPlayersLock = ref<any>(null);
 
 const createRoleState = () => ({
   items: [] as any[],
@@ -340,8 +493,15 @@ const isManageMode = computed(
 );
 
 // The backend is the source of truth: team-level `can` plus per-row `canToggle`.
-const isLocked = (person: any): boolean =>
-  teamDetail.value?.can?.manageRoster !== true || person.canToggle !== true;
+const isLocked = (person: any): boolean => {
+  if (teamDetail.value?.can?.manageRoster !== true || person.canToggle !== true) {
+    return true;
+  }
+  if (!person.selected && person.role !== "COACH" && addPlayersLock.value) {
+    return true;
+  }
+  return false;
+};
 
 const loadDetail = async () => {
   await leagueStore.getLeagueTeamById(leagueId.value, leagueTeamId.value);
@@ -373,6 +533,13 @@ const fetchRoleRoster = async (
         );
 
     state.error = !data;
+    if (data) {
+      if (typeof data.playersCount === "number") playersCount.value = data.playersCount;
+      if (data.minPlayersPerTeam !== undefined) minPlayersPerTeam.value = data.minPlayersPerTeam ?? null;
+      if (data.maxPlayersPerTeam !== undefined) maxPlayersPerTeam.value = data.maxPlayersPerTeam ?? null;
+      if (Array.isArray(data.issues)) rosterIssues.value = data.issues;
+      if (data.addPlayersLock !== undefined) addPlayersLock.value = data.addPlayersLock ?? null;
+    }
     const incoming = data?.items ?? [];
     if (append) {
       const existingIds = new Set(
@@ -430,6 +597,11 @@ const refreshRole = async (role: "COACH" | "PLAYER") => {
   let latestTotal = 0;
   for (const data of results) {
     if (!data) continue;
+    if (typeof data.playersCount === "number") playersCount.value = data.playersCount;
+    if (data.minPlayersPerTeam !== undefined) minPlayersPerTeam.value = data.minPlayersPerTeam ?? null;
+    if (data.maxPlayersPerTeam !== undefined) maxPlayersPerTeam.value = data.maxPlayersPerTeam ?? null;
+    if (Array.isArray(data.issues)) rosterIssues.value = data.issues;
+    if (data.addPlayersLock !== undefined) addPlayersLock.value = data.addPlayersLock ?? null;
     latestTotal = data.total ?? latestTotal;
     for (const item of data.items ?? []) {
       const id = Number(item.teamSeasonMemberId);
@@ -493,9 +665,36 @@ const confirmDelete = async () => {
   }
 };
 
+const confirmCancelPendingRequest = async () => {
+  if (handlerStore.loadingBtn || pendingRequestId.value == null) return;
+  const seriesId =
+    pendingRequest.value?.edition?.series?.id ?? leagueDetail.value?.series?.id;
+  const updated = await leagueStore.cancelEditionRegistrationRequest(
+    leagueId.value,
+    pendingRequestId.value,
+  );
+  if (updated) {
+    cancelRequestDialogOpen.value = false;
+    if (seriesId != null) {
+      navigateTo({
+        path: `/profile/league/${seriesId}`,
+        query: { editionId: leagueId.value },
+      });
+    } else {
+      navigateTo("/profile/leagues");
+    }
+  }
+};
+
 onMounted(async () => {
   leagueStore.leagueTeamDetail = null;
   leagueStore.getLeagueById(leagueId.value);
+  if (isPendingRequestMode.value) {
+    await leagueStore
+      .getMyEditionRequests(leagueId.value)
+      .finally(() => (isDetailLoading.value = false));
+    return;
+  }
   // Detail first: roster mode depends on league status + can.manageRoster.
   await loadDetail().finally(() => (isDetailLoading.value = false));
   await fetchRoleRoster(activeTab.value);

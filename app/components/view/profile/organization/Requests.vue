@@ -65,24 +65,47 @@
       :loading="requestStore.orgSentLoadingMore"
       @load-more="loadMore"
     >
-      <ViewProfileRequestsRequestCard
+      <template
         v-for="item in requestStore.orgSentItems"
-        :key="item.id"
-        :request="item"
-        mode="sent"
-        :busy="requestStore.actionLoadingId === item.id"
-        @cancel="openCancelConfirm"
-      />
+        :key="`${item.itemType ?? 'TEAM_INVITE'}-${item.id}`"
+      >
+        <ViewProfileRequestsLeagueRegistrationRequestCard
+          v-if="item.itemType === 'LEAGUE_REGISTRATION'"
+          :request="item"
+          :busy="requestStore.actionLoadingId === item.id"
+          @cancel="openCancelConfirm"
+        />
+        <ViewProfileRequestsRequestCard
+          v-else
+          :request="item"
+          mode="sent"
+          :busy="requestStore.actionLoadingId === item.id"
+          @cancel="openCancelConfirm"
+        />
+      </template>
     </InfiniteScroll>
 
     <AlertDialog v-model:open="cancelDialogOpen">
       <AlertDialogContent dir="rtl">
         <AlertDialogHeader>
-          <AlertDialogTitle>لغو درخواست عضویت</AlertDialogTitle>
+          <AlertDialogTitle>
+            {{
+              cancelTarget?.itemType === "LEAGUE_REGISTRATION"
+                ? "لغو درخواست ثبت‌نام در لیگ"
+                : "لغو درخواست عضویت"
+            }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            آیا از لغو دعوت ارسال‌شده برای «{{
-              cancelTarget?.targetUser?.fullName
-            }}» در تیم «{{ cancelTarget?.team?.name }}» مطمئن هستید؟
+            <template v-if="cancelTarget?.itemType === 'LEAGUE_REGISTRATION'">
+              آیا از لغو درخواست ثبت‌نام تیم «{{ cancelTarget?.team?.name }}» در
+              دوره «{{ cancelTarget?.edition?.series?.name ?? "لیگ" }}» مطمئن
+              هستید؟
+            </template>
+            <template v-else>
+              آیا از لغو دعوت ارسال‌شده برای «{{
+                cancelTarget?.targetUser?.fullName
+              }}» در تیم «{{ cancelTarget?.team?.name }}» مطمئن هستید؟
+            </template>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -130,7 +153,7 @@ import {
 import { useApi } from "~/composables/useApi";
 import { useBaseStore } from "~/store/base";
 import { useRequestStore } from "~/store/request";
-import type { MembershipRequestItem } from "~/store/request/state";
+import type { SentRequestItem } from "~/store/request/state";
 import type { RequestFilterValue } from "../requests/FilterDrawer.vue";
 
 const props = defineProps<{
@@ -143,12 +166,15 @@ const { seasons } = storeToRefs(baseStore);
 
 const filterDrawerOpen = ref(false);
 const filter = ref<RequestFilterValue>({
+  type: "ALL",
   scope: "ALL",
   organizationId: null,
   teamId: null,
   seasonId: null,
   role: null,
   status: null,
+  fromDate: "",
+  toDate: "",
 });
 
 const orgTeams = ref<{ id: number; name: string; organizationId?: number }[]>([]);
@@ -162,10 +188,13 @@ const hasMore = computed(
 
 const activeFilterCount = computed(() => {
   let count = 0;
+  if (filter.value.type !== "ALL") count += 1;
   if (filter.value.teamId !== null) count += 1;
   if (filter.value.seasonId !== null) count += 1;
   if (filter.value.role !== null) count += 1;
   if (filter.value.status !== null) count += 1;
+  if (filter.value.fromDate) count += 1;
+  if (filter.value.toDate) count += 1;
   return count;
 });
 
@@ -174,12 +203,15 @@ const loadRequests = (page = 1, append = false) => {
     page,
     append,
     target: "organization",
+    type: filter.value.type,
     scope: "ALL",
     organizationId: props.organizationId,
     ...(filter.value.teamId ? { teamId: filter.value.teamId } : {}),
     ...(filter.value.seasonId ? { seasonId: filter.value.seasonId } : {}),
     ...(filter.value.role ? { role: filter.value.role } : {}),
     ...(filter.value.status ? { status: filter.value.status } : {}),
+    ...(filter.value.fromDate ? { fromDate: filter.value.fromDate } : {}),
+    ...(filter.value.toDate ? { toDate: filter.value.toDate } : {}),
   });
 };
 
@@ -231,16 +263,19 @@ watch(
 );
 
 const cancelDialogOpen = ref(false);
-const cancelTarget = ref<MembershipRequestItem | null>(null);
+const cancelTarget = ref<SentRequestItem | null>(null);
 
-const openCancelConfirm = (req: MembershipRequestItem) => {
+const openCancelConfirm = (req: SentRequestItem) => {
   cancelTarget.value = req;
   cancelDialogOpen.value = true;
 };
 
 const confirmCancel = async () => {
   if (!cancelTarget.value) return;
-  const updated = await requestStore.cancelRequest(cancelTarget.value.id);
+  const updated =
+    cancelTarget.value.itemType === "LEAGUE_REGISTRATION"
+      ? await requestStore.cancelLeagueRegistrationRequest(cancelTarget.value.id)
+      : await requestStore.cancelRequest(cancelTarget.value.id);
   if (updated) {
     cancelDialogOpen.value = false;
     cancelTarget.value = null;

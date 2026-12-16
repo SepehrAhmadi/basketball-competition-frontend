@@ -88,7 +88,7 @@
         type="button"
         :disabled="authStore.loading"
         class="w-full rounded-3xl border border-red-200/80 dark:border-red-900/50 bg-card p-3.5 shadow-xs flex items-center justify-between gap-3 text-right hover:bg-red-50/70 dark:hover:bg-red-950/30 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
-        @click="handleLogout"
+        @click="logoutDialogOpen = true"
       >
         <div class="flex items-center gap-3 min-w-0">
           <div
@@ -109,11 +109,47 @@
         <icon-arrow-left class="size-4 text-red-400 shrink-0" />
       </button>
     </div>
+
+    <AlertDialog
+      :open="logoutDialogOpen"
+      @update:open="(v) => (logoutDialogOpen = v)"
+    >
+      <AlertDialogContent dir="rtl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>خروج از حساب کاربری</AlertDialogTitle>
+          <AlertDialogDescription>
+            آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>انصراف</AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            :disabled="authStore.loading"
+            @click="handleLogout"
+          >
+            <Spinner v-if="authStore.loading" />
+            <span v-else>بله، خارج شو</span>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch, type Component } from "vue";
+import { computed, onMounted, ref, watch, type Component } from "vue";
+import { Spinner } from "~/components/ui/spinner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import defaultAvatar from "~/assets/img/avatar.png";
 import IconDate from "~/components/icon/date.vue";
 import IconCup from "~/components/icon/cup.vue";
@@ -146,8 +182,11 @@ const roleLabels = computed(() =>
     .filter(Boolean),
 );
 
+const logoutDialogOpen = ref(false);
+
 const handleLogout = () => {
   if (authStore.loading) return;
+  logoutDialogOpen.value = false;
   authStore.logout();
 };
 

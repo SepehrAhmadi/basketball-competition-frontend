@@ -7,6 +7,15 @@ export type MembershipRequestStatus =
   | "CANCELED"
   | "EXPIRED";
 
+export type LeagueRegistrationRequestStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELED"
+  | "EXPIRED";
+
+export type SentRequestType = "ALL" | "TEAM_INVITE" | "LEAGUE_REGISTRATION";
+
 export type RequesterRole = "MANAGER" | "HEAD_COACH" | "COACH" | null;
 
 export interface RequestAdvisory {
@@ -19,6 +28,7 @@ export interface RequestAdvisory {
 export interface MembershipRequestItem {
   id: number;
   kind: "TEAM_INVITE";
+  itemType?: "TEAM_INVITE";
   status: MembershipRequestStatus;
   role: "COACH" | "PLAYER";
   jerseyNumber: number | null;
@@ -72,6 +82,62 @@ export interface MembershipRequestItem {
   };
 }
 
+export interface LeagueRegistrationRequestItem {
+  id: number;
+  itemType: "LEAGUE_REGISTRATION";
+  status: LeagueRegistrationRequestStatus;
+  note: string | null;
+  responseNote: string | null;
+  resultingLeagueTeamId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  edition: {
+    id: number;
+    status: string;
+    registrationMode: "OPEN" | "APPROVAL_REQUIRED";
+    maxTeams: number | null;
+    teamsCount?: number;
+    remainingSlots?: number | null;
+    series: {
+      id: number;
+      name: string;
+      logoUrl: string | null;
+      ageCategory?: { id: number; name: string } | null;
+    } | null;
+    season: { id: number; name: string } | null;
+    ageCategory?: { id: number; name: string } | null;
+  };
+  team: {
+    id: number;
+    name: string;
+    logoUrl: string | null;
+    ageCategory?: { id: number; name: string } | null;
+  };
+  organization: {
+    id: number;
+    name: string;
+    logoUrl: string | null;
+  };
+  requestedBy: {
+    id: number;
+    fullName: string;
+    avatarUrl: string | null;
+  } | null;
+  reviewedBy: {
+    id: number;
+    fullName: string;
+  } | null;
+  issues?: RequestAdvisory[];
+  can: {
+    cancel: boolean;
+  };
+}
+
+export type SentRequestItem =
+  | MembershipRequestItem
+  | LeagueRegistrationRequestItem;
+
 export function useRequestState() {
   const incomingItems = ref<MembershipRequestItem[]>([]);
   const incomingTotal = ref(0);
@@ -80,13 +146,13 @@ export function useRequestState() {
   const incomingLoadingMore = ref(false);
   const incomingPendingCount = ref(0);
 
-  const sentItems = ref<MembershipRequestItem[]>([]);
+  const sentItems = ref<SentRequestItem[]>([]);
   const sentTotal = ref(0);
   const sentPage = ref(1);
   const sentLoading = ref(false);
   const sentLoadingMore = ref(false);
 
-  const orgSentItems = ref<MembershipRequestItem[]>([]);
+  const orgSentItems = ref<SentRequestItem[]>([]);
   const orgSentTotal = ref(0);
   const orgSentPage = ref(1);
   const orgSentLoading = ref(false);

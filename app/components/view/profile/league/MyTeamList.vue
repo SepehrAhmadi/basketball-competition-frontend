@@ -37,7 +37,62 @@
 
     <template v-else>
       <Card
-        v-if="myTeams.length <= 0"
+        v-for="req in myPendingRequests"
+        :key="`pending-req-${req.id}`"
+        class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+      >
+        <CardContent class="px-3">
+          <div class="w-full flex justify-start items-center gap-2">
+            <div
+              class="w-15 h-15 bg-primary rounded-full border border-gray-200 dark:border-gray-700 shrink-0 overflow-hidden"
+            >
+              <img
+                v-if="req.team?.logoUrl"
+                :src="req.team.logoUrl"
+                class="w-full h-full object-cover rounded-full"
+                alt="لوگوی تیم"
+              />
+              <img
+                v-else
+                :src="teamLogo"
+                class="w-full h-full object-cover rounded-full p-1.5"
+                alt="لوگوی تیم"
+              />
+            </div>
+
+            <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div class="text-[12px] font-semibold truncate">
+                  {{ req.team?.name ?? "—" }}
+                </div>
+                <span
+                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                >
+                  در انتظار تایید ثبت‌نام
+                </span>
+              </div>
+
+              <div
+                class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold line-clamp-1"
+              >
+                {{ req.organization?.name ?? "—" }}
+              </div>
+            </div>
+
+            <NuxtLink
+              :to="`/profile/league/${editionId}/team/request-${req.id}`"
+              class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 dark:text-gray-200 shrink-0"
+              aria-label="مشاهده تیم"
+            >
+              <div>مشاهده</div>
+              <icon-arrow-left class="size-4" />
+            </NuxtLink>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card
+        v-if="myTeams.length <= 0 && myPendingRequests.length <= 0"
         class="w-full shadow-xs! rounded-4xl"
       >
         <CardContent
@@ -120,6 +175,6 @@ defineProps<{
 }>();
 
 const leagueStore = useLeagueStore();
-const { myTeams, myTeamsLoading } = storeToRefs(leagueStore);
+const { myTeams, myPendingRequests, myTeamsLoading } = storeToRefs(leagueStore);
 const { getLeagueRoleLabel } = useLeagueFormatters();
 </script>
