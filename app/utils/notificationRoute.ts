@@ -13,11 +13,30 @@ export function getNotificationRoute(
   if (typeof routeMeta === "string" && routeMeta.startsWith("/")) {
     return routeMeta;
   }
+
+  const seriesId = item.metadata?.seriesId;
+  const editionId = item.metadata?.editionId;
+  const leagueTeamId = item.metadata?.leagueTeamId;
+
   if (item.entityType === "LEAGUE_REGISTRATION_REQUEST") {
+    if (item.action === "accept" && seriesId && editionId) {
+      return `/profile/league/${seriesId}?editionId=${editionId}`;
+    }
+    if (seriesId && editionId) {
+      return `/competitions/${seriesId}?editionId=${editionId}`;
+    }
     return "/profile/requests?tab=sent&type=LEAGUE_REGISTRATION";
   }
+
   if (item.entityType === "LEAGUE_EDITION" || item.entityType === "LEAGUE_TEAM") {
+    if (editionId && leagueTeamId) {
+      return `/profile/league/${editionId}/team/${leagueTeamId}`;
+    }
+    if (seriesId && editionId) {
+      return `/profile/league/${seriesId}?editionId=${editionId}`;
+    }
     return "/profile/leagues";
   }
+
   return null;
 }
