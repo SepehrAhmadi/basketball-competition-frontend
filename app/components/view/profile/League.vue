@@ -157,15 +157,6 @@
                     >
                       {{ getLeagueStatusLabel(item.latestMyEdition.status) }}
                     </span>
-                    <span
-                      v-if="
-                        item.hasPendingRegistration &&
-                        item.latestMyEdition?.status !== 'PENDING_APPROVAL'
-                      "
-                      class="w-fit shrink-0 text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-                    >
-                      درخواست ثبت‌نام در انتظار
-                    </span>
                   </div>
 
                   <div
@@ -192,9 +183,22 @@
                   </div>
 
                   <div
-                    v-if="(item.myRoles ?? []).length > 0"
+                    v-if="
+                      (item.hasPendingRegistration &&
+                        item.latestMyEdition?.status !== 'PENDING_APPROVAL') ||
+                      (item.myRoles ?? []).length > 0
+                    "
                     class="flex flex-wrap items-center gap-1 mt-0.5"
                   >
+                    <span
+                      v-if="
+                        item.hasPendingRegistration &&
+                        item.latestMyEdition?.status !== 'PENDING_APPROVAL'
+                      "
+                      class="w-fit shrink-0 text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                    >
+                      درخواست ثبت‌نام در انتظار
+                    </span>
                     <span
                       v-for="role in item.myRoles"
                       :key="role"
