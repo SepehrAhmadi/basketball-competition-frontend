@@ -154,7 +154,7 @@ import defaultAvatar from "~/assets/img/avatar.png";
 import IconDate from "~/components/icon/date.vue";
 import IconCup from "~/components/icon/cup.vue";
 import IconBuilding from "~/components/icon/building.vue";
-import IconUserAdd from "~/components/icon/user-add.vue";
+import IconInbox from "~/components/icon/inbox.vue";
 import IconUser from "~/components/icon/user.vue";
 import { useAuthStore } from "~/store/auth";
 import { useUserStore } from "~/store/user";
@@ -227,7 +227,7 @@ const menuItems: ProfileMenuItem[] = [
     to: "/profile/requests",
     label: "درخواست‌ها",
     description: "دعوت‌های دریافتی و درخواست‌های ارسالی",
-    icon: IconUserAdd,
+    icon: IconInbox,
   },
   {
     key: "info",
