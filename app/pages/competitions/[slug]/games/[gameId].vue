@@ -32,6 +32,7 @@ const slug = computed(() => String(route.params.slug ?? ""));
 const gameId = computed(() => String(route.params.gameId ?? ""));
 
 const resolvedEditionId = ref<number | string | null>(null);
+const resolvingEdition = ref(false);
 const refreshing = ref(false);
 const activeTab = ref<"overview" | "boxscore">("overview");
 
@@ -143,38 +144,46 @@ const teamNameByLeagueTeamId = (leagueTeamId: number): string => {
 };
 
 const resolveEditionIdAndLoad = async () => {
-  const queryEdition = route.query.editionId;
-  if (
-    typeof queryEdition === "string" &&
-    queryEdition.trim() !== "" &&
-    !Number.isNaN(Number(queryEdition))
-  ) {
-    resolvedEditionId.value = Number(queryEdition);
-    await competitionStore.getPublicScoresheet(
-      resolvedEditionId.value,
-      gameId.value,
-    );
-    return;
-  }
+  if (resolvingEdition.value) return;
+  resolvingEdition.value = true;
+  scoresheetError.value = false;
 
-  if (slug.value) {
-    const series = await leagueStore.getPublicSeriesById(slug.value);
-    const fallbackEditionId =
-      series?.latestSeasonEdition?.id ??
-      series?.defaultEdition?.id ??
-      series?.seasons?.[0]?.edition?.id ??
-      null;
-    if (fallbackEditionId) {
-      resolvedEditionId.value = fallbackEditionId;
+  try {
+    const queryEdition = route.query.editionId;
+    if (
+      typeof queryEdition === "string" &&
+      queryEdition.trim() !== "" &&
+      !Number.isNaN(Number(queryEdition))
+    ) {
+      resolvedEditionId.value = Number(queryEdition);
       await competitionStore.getPublicScoresheet(
-        fallbackEditionId,
+        resolvedEditionId.value,
         gameId.value,
       );
       return;
     }
-  }
 
-  scoresheetError.value = true;
+    if (slug.value) {
+      const series = await leagueStore.getPublicSeriesById(slug.value);
+      const fallbackEditionId =
+        series?.latestSeasonEdition?.id ??
+        series?.defaultEdition?.id ??
+        series?.seasons?.[0]?.edition?.id ??
+        null;
+      if (fallbackEditionId) {
+        resolvedEditionId.value = fallbackEditionId;
+        await competitionStore.getPublicScoresheet(
+          fallbackEditionId,
+          gameId.value,
+        );
+        return;
+      }
+    }
+
+    scoresheetError.value = true;
+  } finally {
+    resolvingEdition.value = false;
+  }
 };
 
 const handleRefresh = async () => {
@@ -250,6 +259,8 @@ const onSocketConnect = () => {
       gameId.value,
       { silent: true },
     );
+  } else {
+    void resolveEditionIdAndLoad();
   }
 };
 
