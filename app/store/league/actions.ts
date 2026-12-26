@@ -651,7 +651,7 @@ export function useLeagueActions(state: StateType) {
   const addMembers = (
     editionId: number | string,
     leagueTeamId: number | string,
-    data: { teamSeasonMemberIds: (number | string)[] },
+    data: { teamMemberIds: (number | string)[] },
   ) => {
     const axios = useApi();
     handlerStore.loadingBtn = true;

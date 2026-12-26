@@ -130,39 +130,9 @@
             </div>
           </div>
         </div>
-        <div class="w-full mt-5 flex flex-col gap-1">
-          <Select v-model="selectedSeason" dir="rtl">
-            <SelectTrigger
-              id="coach-degree"
-              class="w-full custom-input-focus px-2 shadow-xs"
-              aria-label="انتخاب درجه مربی‌گری"
-            >
-              <SelectValue placeholder="فصل" />
-            </SelectTrigger>
-            <SelectContent dir="rtl">
-              <SelectGroup>
-                <SelectItem
-                  v-for="season in seasons"
-                  :key="season.id"
-                  :value="season.id"
-                  class="px-3"
-                >
-                  {{ season.name }}
-                </SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <div class="flex items-center gap-2 ms-1">
-            <div class="bg-cyan-500 dark:bg-gray-400 w-0.75 h-0.75"></div>
-            <p class="text-primary dark:text-gray-400 text-[9px]">
-              برای مشاهده اعضا ابتدا فصل را انتخاب کنید
-            </p>
-          </div>
-        </div>
-
         <!-- Self-Leave Action or Lock Notice (scoped to active roster tab) -->
         <div
-          v-if="selectedSeason && hasSeasonAccess && activeMyMembership"
+          v-if="activeMyMembership"
           class="mt-3 pt-3 border-t border-border/60"
         >
           <Button
@@ -193,8 +163,8 @@
         <AlertDialogHeader>
           <AlertDialogTitle>{{ leaveActionLabel }}</AlertDialogTitle>
           <AlertDialogDescription>
-            آیا از {{ leaveActionLabel }} در تیم «{{ teamDetail?.name }}» برای
-            این فصل مطمئن هستید؟
+            آیا از {{ leaveActionLabel }} در تیم «{{ teamDetail?.name }}» مطمئن
+            هستید؟
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -211,32 +181,26 @@
       </AlertDialogContent>
     </AlertDialog>
 
-    <!-- Ended season read-only notice -->
+    <!-- No access to roster -->
     <Card
-      v-if="selectedSeason && hasSeasonAccess && isSelectedSeasonEnded"
-      class="w-full shadow-xs! rounded-4xl py-3 mt-4 border-amber-200 bg-amber-50/70 dark:border-amber-800/60 dark:bg-amber-950/30"
-    >
-      <CardContent class="px-4 py-0 flex items-center gap-2 text-[11px] text-amber-800 dark:text-amber-200">
-        <icon-date class="size-4 shrink-0" />
-        <span>این فصل به پایان رسیده است و فقط امکان مشاهده اعضا وجود دارد.</span>
-      </CardContent>
-    </Card>
-
-    <!-- No access to selected season -->
-    <Card
-      v-if="selectedSeason && !hasSeasonAccess"
+      v-if="!hasRosterAccess"
       class="w-full shadow-xs! rounded-4xl mt-4"
     >
       <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
         <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
         <p class="text-gray-500 dark:text-gray-300 text-[13px] text-center">
-          شما در این فصل در این تیم حضور نداشته‌اید
+          شما دسترسی لازم برای مشاهده اعضای این تیم را ندارید
         </p>
       </CardContent>
     </Card>
 
     <!-- Roster Tabs -->
-    <div v-if="selectedSeason" v-show="hasSeasonAccess" class="mt-4">
+    <div v-show="hasRosterAccess" class="mt-4">
+      <div class="flex items-center gap-2 px-1 mb-2">
+        <span class="text-[11px] font-medium text-muted-foreground">
+          ترکیب فعلی تیم
+        </span>
+      </div>
       <Tabs v-model="activeRosterTab" dir="rtl" class="w-full">
         <TabsList
           class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
@@ -258,26 +222,13 @@
         </TabsList>
 
         <TabsContent value="coaches" class="mt-3">
-          <view-profile-team-coach-roster :season-id="selectedSeason" />
+          <view-profile-team-coach-roster />
         </TabsContent>
 
         <TabsContent value="players" class="mt-3">
-          <view-profile-team-player-roster :season-id="selectedSeason" />
+          <view-profile-team-player-roster />
         </TabsContent>
       </Tabs>
-    </div>
-
-    <!-- No selected season -->
-    <div v-if="!selectedSeason" class="mt-8">
-      <div class="flex flex-col justify-center items-center gap-1">
-        <icon-date class="w-8 h-8 text-gray-500 dark:text-gray-300 mb-1" />
-        <p class="text-gray-500 dark:text-gray-300 text-[13px]">
-          فصل را انتخاب کنید
-        </p>
-        <p class="text-gray-500 dark:text-gray-300 text-[11px]">
-          برای مشاهده اعضای تیم ابتدا فصل مور دنظر را انتخاب کنید
-        </p>
-      </div>
     </div>
 
     <Drawer v-model:open="open">
@@ -453,45 +404,30 @@ const handlerStore = useHandlerStore();
 
 import { useBaseStore } from "~/store/base";
 const baseStore = useBaseStore();
-const { seasons, ageCategories } = storeToRefs(baseStore);
+const { ageCategories } = storeToRefs(baseStore);
 
 const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
 
-const selectedSeason = ref<number | null>(null);
 const activeRosterTab = ref<"coaches" | "players">("coaches");
 
-const matchingRostersForSeason = computed(() => {
-  if (selectedSeason.value == null) return [];
-  const targetId = Number(selectedSeason.value);
-  return [playerRoster.value, coachRoster.value].filter(
-    (r: any) => r && !Array.isArray(r) && Number(r?.season?.id) === targetId,
-  );
-});
+const loadedRosters = computed(() =>
+  [playerRoster.value, coachRoster.value].filter(
+    (r: any) => r && !Array.isArray(r),
+  ),
+);
 
-const hasSeasonAccess = computed(() => {
-  if (selectedSeason.value == null) return true;
-  return !matchingRostersForSeason.value.some(
-    (r: any) => r.hasAccess === false,
-  );
-});
-
-const isSelectedSeasonEnded = computed(() => {
-  if (selectedSeason.value == null || !hasSeasonAccess.value) return false;
-  return matchingRostersForSeason.value.some(
-    (r: any) => r.season?.isEditable === false,
-  );
-});
+const hasRosterAccess = computed(
+  () => !loadedRosters.value.some((r: any) => r.hasAccess === false),
+);
 
 const activeMyMembership = computed(() => {
-  if (selectedSeason.value == null || !hasSeasonAccess.value) return null;
-  const targetId = Number(selectedSeason.value);
+  if (!hasRosterAccess.value) return null;
   const roster: any =
     activeRosterTab.value === "players"
       ? playerRoster.value
       : coachRoster.value;
-  if (!roster || Number(roster?.season?.id) !== targetId) return null;
-  return roster.myMembership ?? null;
+  return roster?.myMembership ?? null;
 });
 
 const leaveActionLabel = computed(() =>
@@ -503,18 +439,13 @@ const leaveActionLabel = computed(() =>
 const leaveDialogOpen = ref(false);
 
 const confirmLeave = async () => {
-  if (
-    handlerStore.loadingBtn ||
-    !activeMyMembership.value ||
-    selectedSeason.value == null
-  ) {
+  if (handlerStore.loadingBtn || !activeMyMembership.value) {
     return;
   }
 
   const ok = await teamStore.leaveRosterMember(
     teamId.value,
     activeMyMembership.value.id,
-    selectedSeason.value,
   );
   if (!ok) return;
 
@@ -522,7 +453,6 @@ const confirmLeave = async () => {
   if (teamDetail.value?.can?.edit) {
     await teamStore.getRoster(teamId.value, {
       role: activeRosterTab.value === "players" ? "PLAYER" : "COACH",
-      seasonId: selectedSeason.value,
       page: 1,
       pageSize: 10,
     });
@@ -530,11 +460,6 @@ const confirmLeave = async () => {
     await navigateTo("/profile/organizations");
   }
 };
-
-watch(selectedSeason, () => {
-  playerRoster.value = null;
-  coachRoster.value = null;
-});
 
 const teamOrganizationName = computed(() => {
   const detail: any = teamDetail.value;
@@ -672,7 +597,8 @@ watch(teamDetail, (newValue) => {
 });
 
 onMounted(() => {
-  baseStore.getSeasons();
+  playerRoster.value = null;
+  coachRoster.value = null;
   if (!ageCategories.value?.length) {
     baseStore.getAgeCategories();
   }

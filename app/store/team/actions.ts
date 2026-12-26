@@ -67,7 +67,6 @@ state.loading.value = false;
     query: {
       page?: number;
       pageSize?: number;
-      seasonId?: number | string;
       role?: string;
     } = {},
     append = false,
@@ -294,14 +293,13 @@ state.loading.value = false;
   const removeRosterMember = (
     teamId: number | string,
     memberId: number | string,
-    seasonId: any,
   ) => {
     const axios = useApi();
     handlerStore.loadingBtn = true;
     handlerStore.postCheck = true;
 
     return axios
-      .delete(`/teams/${teamId}/roster/${memberId}`, { data: { seasonId } })
+      .delete(`/teams/${teamId}/roster/${memberId}`)
       .then((res) => {
         state.roster.value = state.roster.value.filter(
           (member: any) => member.id !== memberId,
@@ -324,16 +322,12 @@ state.loading.value = false;
   const leaveRosterMember = async (
     teamId: number | string,
     memberId: number | string,
-    seasonId: number | string,
   ): Promise<boolean> => {
     const axios = useApi();
     handlerStore.loadingBtn = true;
 
     try {
-      const res = await axios.post(
-        `/teams/${teamId}/roster/${memberId}/leave`,
-        { seasonId: Number(seasonId) },
-      );
+      const res = await axios.post(`/teams/${teamId}/roster/${memberId}/leave`);
       handlerStore.setSuccess(res.data.message);
       return true;
     } catch (err: any) {

@@ -188,8 +188,6 @@
           <ViewPublicTeamRosterTab
             :roster="teamRoster"
             :loading="teamRosterLoading"
-            :selected-season-id="selectedRosterSeasonId"
-            @select-season="onSelectRosterSeason"
           />
         </TabsContent>
       </Tabs>
@@ -234,7 +232,6 @@ const activeTab = ref<TeamTab>(resolveInitialTab());
 const gamesSubTab = ref<GamesSubTab>("all");
 const gamesPage = ref(1);
 const gamesPageSize = 15;
-const selectedRosterSeasonId = ref<number | null>(null);
 const rosterLoadedOnce = ref(false);
 
 const scope = ref<ScopeFilterValue>({
@@ -256,7 +253,7 @@ watch(activeTab, (tab) => {
     fetchTeamGames(false);
   } else if (tab === "roster" && !rosterLoadedOnce.value) {
     rosterLoadedOnce.value = true;
-    publicProfileStore.getTeamRoster(teamId.value, selectedRosterSeasonId.value);
+    publicProfileStore.getTeamRoster(teamId.value);
   }
 });
 
@@ -302,14 +299,6 @@ const onSubTabChange = (nextSubTab: GamesSubTab) => {
   fetchTeamGames(false);
 };
 
-const onSelectRosterSeason = (seasonId: number) => {
-  if (selectedRosterSeasonId.value === seasonId) return;
-  selectedRosterSeasonId.value = seasonId;
-  if (!teamId.value) return;
-  rosterLoadedOnce.value = true;
-  publicProfileStore.getTeamRoster(teamId.value, seasonId);
-};
-
 const loadAllTeamData = async () => {
   publicProfileStore.resetTeam();
   scope.value = {
@@ -320,7 +309,6 @@ const loadAllTeamData = async () => {
   };
   gamesSubTab.value = "all";
   gamesPage.value = 1;
-  selectedRosterSeasonId.value = null;
   rosterLoadedOnce.value = false;
 
   if (!teamId.value) return;
@@ -333,7 +321,7 @@ const loadAllTeamData = async () => {
     fetchTeamGames(false);
   } else if (activeTab.value === "roster") {
     rosterLoadedOnce.value = true;
-    publicProfileStore.getTeamRoster(teamId.value, null);
+    publicProfileStore.getTeamRoster(teamId.value);
   }
 };
 

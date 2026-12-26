@@ -284,7 +284,7 @@
         >
           <Card
             v-for="person in section.items"
-            :key="person.teamSeasonMemberId"
+            :key="personKey(person)"
             :class="
               cn(
                 'w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2 transition',
@@ -355,7 +355,7 @@
                   @click="toggle(person)"
                 >
                   <icon-spinner
-                    v-if="busyId === person.teamSeasonMemberId"
+                    v-if="busyId !== null && busyId === personKey(person)"
                     class="size-4 animate-spin"
                   />
                   <icon-check v-else-if="person.selected" class="size-4" />
@@ -543,10 +543,13 @@ const fetchRoleRoster = async (
     const incoming = data?.items ?? [];
     if (append) {
       const existingIds = new Set(
-        state.items.map((p: any) => Number(p.teamSeasonMemberId)),
+        state.items.map((p: any) =>
+          Number(p.teamMemberId ?? p.leagueTeamMemberId ?? p.userId),
+        ),
       );
       incoming.forEach((p: any) => {
-        if (!existingIds.has(Number(p.teamSeasonMemberId))) {
+        const key = Number(p.teamMemberId ?? p.leagueTeamMemberId ?? p.userId);
+        if (!existingIds.has(key)) {
           state.items.push(p);
         }
       });
@@ -604,7 +607,7 @@ const refreshRole = async (role: "COACH" | "PLAYER") => {
     if (data.addPlayersLock !== undefined) addPlayersLock.value = data.addPlayersLock ?? null;
     latestTotal = data.total ?? latestTotal;
     for (const item of data.items ?? []) {
-      const id = Number(item.teamSeasonMemberId);
+      const id = Number(item.teamMemberId ?? item.leagueTeamMemberId ?? item.userId);
       if (!seen.has(id)) {
         seen.add(id);
         merged.push(item);
@@ -621,11 +624,14 @@ watch(activeTab, (tab) => {
   }
 });
 
+const personKey = (p: any): number =>
+  Number(p.teamMemberId ?? p.leagueTeamMemberId ?? p.id ?? p.userId);
+
 const toggle = async (person: any) => {
   if (isLocked(person) || busyId.value !== null || handlerStore.loadingBtn) {
     return;
   }
-  busyId.value = person.teamSeasonMemberId;
+  busyId.value = personKey(person);
   const role: "COACH" | "PLAYER" =
     person.role === "COACH" ? "COACH" : "PLAYER";
   try {
@@ -637,8 +643,9 @@ const toggle = async (person: any) => {
         person.leagueTeamMemberId,
       );
     } else {
+      if (person.teamMemberId == null) return;
       await leagueStore.addMembers(leagueId.value, leagueTeamId.value, {
-        teamSeasonMemberIds: [person.teamSeasonMemberId],
+        teamMemberIds: [person.teamMemberId],
       });
     }
     // Refresh rows (new member ids, lock state) and the member count.

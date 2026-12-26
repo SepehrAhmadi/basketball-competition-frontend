@@ -26,10 +26,10 @@
 
     <template v-else>
       <!-- Minimal slim card per membership -->
-      <!-- ex: فصل ۱۴۰۵ - تیم اول - بازیکن / سرمربی -->
+      <!-- ex: تیم اول - بازیکن / سرمربی -->
       <div
         v-for="(membership, index) in memberships"
-        :key="`${membership.teamId}-${membership.seasonId}-${membership.role}-${index}`"
+        :key="`${membership.teamId}-${membership.role}-${index}`"
         class="mb-2"
       >
         <Card class="relative z-10 w-full shadow-xs! rounded-4xl py-2.5 gap-0">
@@ -39,7 +39,6 @@
             <div class="flex items-center gap-2 min-w-0">
               <span class="size-1.5 rounded-full bg-primary shrink-0" />
               <span class="truncate text-gray-700 dark:text-gray-200">
-                {{ membership.seasonName }} -
                 {{ membership.teamName?.trim() || "—" }} -
                 {{ getRoleLabel(membership) }}
               </span>
@@ -80,8 +79,7 @@
           <AlertDialogTitle>خروج از تیم</AlertDialogTitle>
           <AlertDialogDescription>
             آیا از خروج از تیم «{{ leaveTarget?.teamName }}» به‌عنوان
-            {{ leaveTarget ? getRoleLabel(leaveTarget) : "" }} در
-            {{ leaveTarget?.seasonName }} مطمئن هستید؟
+            {{ leaveTarget ? getRoleLabel(leaveTarget) : "" }} مطمئن هستید؟
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -118,8 +116,6 @@ import { useHandlerStore } from "~/store/handler";
 
 interface Membership {
   id?: number;
-  seasonId: number | string;
-  seasonName: string;
   teamId: number | string;
   teamName: string;
   role: string;
@@ -161,7 +157,6 @@ const confirmLeave = async () => {
   const ok = await teamStore.leaveRosterMember(
     leaveTarget.value.teamId,
     leaveTarget.value.id,
-    leaveTarget.value.seasonId,
   );
   if (!ok) return;
 

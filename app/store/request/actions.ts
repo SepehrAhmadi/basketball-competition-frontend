@@ -31,7 +31,6 @@ export interface FetchSentOptions {
 
 export interface CreateRequestPayload {
   teamId: number;
-  seasonId: number;
   userId: number;
   role: "COACH" | "PLAYER";
   jerseyNumber?: number;
@@ -329,7 +328,6 @@ export function useRequestActions(state: StateType) {
 
   const fetchTeamPendingRequests = async (params: {
     teamId: number;
-    seasonId: number | string;
     role: "COACH" | "PLAYER";
   }): Promise<MembershipRequestItem[]> => {
     const axios = useApi();
@@ -339,7 +337,6 @@ export function useRequestActions(state: StateType) {
           type: "TEAM_INVITE",
           scope: "ALL",
           teamId: params.teamId,
-          seasonId: Number(params.seasonId),
           role: params.role,
           status: "PENDING",
           page: 1,

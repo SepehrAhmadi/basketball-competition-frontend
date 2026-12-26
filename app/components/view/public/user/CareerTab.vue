@@ -11,7 +11,7 @@
   <div v-else class="flex flex-col gap-2">
     <Card
       v-for="(entry, idx) in careerHistory"
-      :key="`career-${entry.season.id}-${entry.team.id}-${entry.role}-${idx}`"
+      :key="`career-${entry.team.id}-${entry.role}-${idx}`"
       class="w-full shadow-xs! rounded-4xl py-3.5 gap-0"
     >
       <CardContent class="px-4 flex items-center gap-3">
@@ -58,8 +58,6 @@
             >
               {{ entry.organization.name }}
             </NuxtLink>
-            <span>·</span>
-            <span class="shrink-0">{{ entry.season.name }}</span>
             <template v-if="entry.team.ageCategory">
               <span>·</span>
               <span class="shrink-0">{{ entry.team.ageCategory.name }}</span>
