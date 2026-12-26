@@ -191,8 +191,6 @@ export interface PublicTeamDetail {
 }
 
 export interface PublicTeamRoster {
-  season: { id: number; name: string; isActive: boolean } | null;
-  availableSeasons: { id: number; name: string; isActive: boolean }[];
   coaches: {
     userId: number;
     fullName: string;
@@ -227,7 +225,7 @@ export interface PublicUserDetail {
     city: string | null;
   }[];
   careerHistory: {
-    season: { id: number; name: string; isActive: boolean };
+    joinedAt: string;
     role: string;
     jerseyNumber: number | null;
     isHeadCoach: boolean;

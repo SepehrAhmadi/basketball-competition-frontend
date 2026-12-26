@@ -97,7 +97,7 @@
             </Select>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div v-if="draft.type === 'LEAGUE_REGISTRATION'" class="flex flex-col gap-1">
             <CustomLabel label="فصل" />
             <Select v-model="draft.seasonId" dir="rtl">
               <SelectTrigger class="w-full" aria-label="انتخاب فصل">
@@ -307,6 +307,8 @@ watch(
   (nextType) => {
     if (nextType === "LEAGUE_REGISTRATION") {
       draft.role = "all";
+    } else {
+      draft.seasonId = "all";
     }
   },
 );
@@ -338,7 +340,10 @@ const applyFilters = () => {
     organizationId:
       draft.organizationId !== "all" ? Number(draft.organizationId) : null,
     teamId: draft.teamId !== "all" ? Number(draft.teamId) : null,
-    seasonId: draft.seasonId !== "all" ? Number(draft.seasonId) : null,
+    seasonId:
+      draft.type === "LEAGUE_REGISTRATION" && draft.seasonId !== "all"
+        ? Number(draft.seasonId)
+        : null,
     role:
       draft.type !== "LEAGUE_REGISTRATION" && draft.role !== "all"
         ? (draft.role as "COACH" | "PLAYER")

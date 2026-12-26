@@ -233,15 +233,13 @@ export function usePublicProfileActions(state: StateType) {
       });
   };
 
-  const getTeamRoster = (id: number | string, seasonId?: number | null) => {
+  const getTeamRoster = (id: number | string) => {
     const axios = useApi();
     const requestId = ++teamRosterReqId;
     state.teamRosterLoading.value = true;
 
     return axios
-      .get(`/public/teams/${id}/roster`, {
-        params: cleanQuery({ seasonId }),
-      })
+      .get(`/public/teams/${id}/roster`)
       .then((res) => {
         if (requestId !== teamRosterReqId) return null;
         const data = (res.data?.data ?? null) as PublicTeamRoster | null;

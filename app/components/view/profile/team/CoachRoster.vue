@@ -623,10 +623,6 @@ import { useHandlerStore } from "~/store/handler";
 import { useRequestStore } from "~/store/request";
 import type { MembershipRequestItem } from "~/store/request/state";
 
-const props = defineProps<{
-  seasonId?: number | string | null;
-}>();
-
 const teamStore = useTeamStore();
 const userStore = useUserStore();
 const handlerStore = useHandlerStore();
@@ -741,7 +737,6 @@ const handleAddSubmit = async () => {
 
   const result = await requestStore.createRequest({
     teamId: teamId.value,
-    seasonId: Number(props.seasonId),
     userId: selectedUser.value.id,
     role: "COACH",
     isHeadCoach: addIsHeadCoach.value,
@@ -794,7 +789,6 @@ const handleEditSubmit = () => {
 
   teamStore
     .updateRosterMember(teamId.value, editingMember.value.id, {
-      seasonId: props.seasonId,
       isHeadCoach: editIsHeadCoach.value,
       role: "COACH",
     })
@@ -812,7 +806,7 @@ const handleEditSubmit = () => {
 const confirmDelete = (member: any) => {
   if (handlerStore.loadingBtn) return;
   teamStore
-    .removeRosterMember(teamId.value, member.id, props.seasonId)
+    .removeRosterMember(teamId.value, member.id)
     .then(() => {
       page.value = 1;
       loadRoster(false);
@@ -822,24 +816,21 @@ const confirmDelete = (member: any) => {
 // ─── Data loading ──────────────────────────────────────────────────────
 
 const loadPendingRequests = async () => {
-  if (!props.seasonId || !coachRoster.value?.can?.manageCoaches) {
+  if (!coachRoster.value?.can?.manageCoaches) {
     pendingRequests.value = [];
     return;
   }
   pendingRequests.value = await requestStore.fetchTeamPendingRequests({
     teamId: teamId.value,
-    seasonId: props.seasonId,
     role: "COACH",
   });
 };
 
 const loadRoster = async (append = false) => {
-  if (!props.seasonId) return;
   await teamStore.getRoster(
     teamId.value,
     {
       role: "COACH",
-      seasonId: props.seasonId ?? undefined,
       page: page.value,
       pageSize,
     },
@@ -857,18 +848,8 @@ const loadMore = () => {
 };
 
 watch(
-  () => props.seasonId,
-  () => {
-    page.value = 1;
-    pendingRequests.value = [];
-    loadRoster(false);
-  },
-);
-
-watch(
   () => requestStore.realtimeTick,
   () => {
-    if (!props.seasonId) return;
     page.value = 1;
     loadRoster(false);
   },

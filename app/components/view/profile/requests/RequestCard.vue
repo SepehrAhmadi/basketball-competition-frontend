@@ -54,9 +54,6 @@
                   · {{ request.team.ageCategory.name }}
                 </span>
               </div>
-              <div class="text-[10px] text-gray-500 dark:text-gray-400">
-                فصل: {{ request.season?.name }}
-              </div>
             </div>
           </div>
 

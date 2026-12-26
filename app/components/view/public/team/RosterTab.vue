@@ -1,42 +1,6 @@
 <template>
   <div class="flex flex-col gap-3">
-    <!-- Season chips or chips skeleton -->
-    <div
-      v-if="loading && !roster"
-      class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-      aria-hidden="true"
-    >
-      <Skeleton
-        v-for="n in 3"
-        :key="`roster-chip-skel-${n}`"
-        class="h-7 w-18 rounded-full shrink-0"
-      />
-    </div>
-
-    <div
-      v-else-if="availableSeasons.length > 0"
-      class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-    >
-      <button
-        v-for="season in availableSeasons"
-        :key="season.id"
-        type="button"
-        :aria-pressed="activeSeasonId === season.id"
-        :class="
-          cn(
-            'shrink-0 rounded-full px-3.5 py-1.5 text-[10px] transition-colors whitespace-nowrap cursor-pointer',
-            activeSeasonId === season.id
-              ? 'bg-primary text-white font-semibold shadow-xs'
-              : 'bg-card border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300',
-          )
-        "
-        @click="emit('selectSeason', season.id)"
-      >
-        {{ season.name }}
-      </button>
-    </div>
-
-    <!-- Loading skeleton (initial or switching season) -->
+    <!-- Loading skeleton -->
     <div v-if="loading" class="flex flex-col gap-3" aria-hidden="true">
       <div class="flex flex-col gap-2">
         <Skeleton class="h-3.5 w-16 rounded-md mx-1" />
@@ -217,23 +181,11 @@
 
 <script setup lang="ts">
 import { Skeleton } from "~/components/ui/skeleton";
-import { cn } from "~/lib/utils";
 import defaultAvatar from "~/assets/img/avatar.png";
 import type { PublicTeamRoster } from "~/store/publicProfile/state";
 
-const props = defineProps<{
+defineProps<{
   roster: PublicTeamRoster | null;
   loading: boolean;
-  selectedSeasonId: number | null;
 }>();
-
-const emit = defineEmits<{
-  (e: "selectSeason", seasonId: number): void;
-}>();
-
-const availableSeasons = computed(() => props.roster?.availableSeasons ?? []);
-
-const activeSeasonId = computed(
-  () => props.selectedSeasonId ?? props.roster?.season?.id ?? null,
-);
 </script>

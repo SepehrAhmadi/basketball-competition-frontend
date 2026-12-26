@@ -19,22 +19,13 @@
       </div>
     </div>
 
-    <!-- Age category & cutoff info bar -->
+    <!-- Age category info bar -->
     <div
       v-if="rosterAgeCategory"
       class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gray-200 dark:border-gray-700 bg-card px-3 py-2 mb-3 text-[10px]"
     >
       <span class="font-medium text-gray-700 dark:text-gray-200">
         رده سنی: {{ rosterAgeCategory.name }}
-      </span>
-      <span
-        v-if="rosterAgeCategory.minBirthDate"
-        class="text-gray-600 dark:text-gray-400"
-      >
-        حداقل تاریخ تولد فصل: {{ rosterAgeCategory.minBirthDate }}
-      </span>
-      <span v-else class="text-gray-500 dark:text-gray-400">
-        حدنصاب سنی این فصل هنوز ثبت نشده است
       </span>
     </div>
 
@@ -341,19 +332,6 @@
           v-if="!selectedUser"
           class="px-4 pb-3 flex flex-col gap-2.5 shrink-0"
         >
-          <div
-            v-if="hasSeasonCutoff"
-            class="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 px-3 py-2"
-          >
-            <span class="text-[11px] font-medium">
-              فقط بازیکنان واجد شرایط سنی
-            </span>
-            <Switch
-              v-model="onlyEligible"
-              aria-label="فقط بازیکنان واجد شرایط سنی"
-            />
-          </div>
-
           <div class="relative flex items-center">
             <icon-search
               class="size-4 text-gray-400 absolute right-3 pointer-events-none"
@@ -703,10 +681,6 @@ import { useHandlerStore } from "~/store/handler";
 import { useRequestStore } from "~/store/request";
 import type { MembershipRequestItem } from "~/store/request/state";
 
-const props = defineProps<{
-  seasonId?: number | string | null;
-}>();
-
 const teamStore = useTeamStore();
 const userStore = useUserStore();
 const handlerStore = useHandlerStore();
@@ -739,16 +713,12 @@ const searchQuery = ref("");
 const selectedUser = ref<any>(null);
 const addJerseyNumber = ref<string>("");
 const addNote = ref<string>("");
-const onlyEligible = ref(true);
 const searchInputRef = ref<any>(null);
 const jerseyInputRef = ref<any>(null);
 const pendingRequests = ref<MembershipRequestItem[]>([]);
 const cancelDialogOpen = ref(false);
 const cancelTarget = ref<MembershipRequestItem | null>(null);
 const rosterAgeCategory = computed(() => playerRoster.value?.ageCategory ?? null);
-const hasSeasonCutoff = computed(() =>
-  Boolean(rosterAgeCategory.value?.id && rosterAgeCategory.value?.minBirthDate),
-);
 const userSearchResults = computed(
   () => usersSearchResult.value?.items ?? usersSearchResult.value ?? [],
 );
@@ -772,24 +742,11 @@ const hasPendingInvite = (userId: number) =>
   pendingInviteUserIds.value.has(Number(userId));
 
 const triggerUserSearch = (queryText: string) => {
-  const params: {
-    query: string;
-    role: string;
-    pageSize: number;
-    ageCategoryId?: number;
-    seasonId?: number | string;
-    onlyEligible?: "true" | "false";
-  } = {
+  userStore.getUserSearch({
     query: queryText,
     role: "PLAYER",
     pageSize: 20,
-  };
-  if (hasSeasonCutoff.value && rosterAgeCategory.value?.id && props.seasonId) {
-    params.ageCategoryId = rosterAgeCategory.value.id;
-    params.seasonId = props.seasonId;
-    params.onlyEligible = onlyEligible.value ? "true" : "false";
-  }
-  userStore.getUserSearch(params);
+  });
 };
 
 // Debounce timer
@@ -808,15 +765,6 @@ watch(searchQuery, (newVal) => {
   searchDebounceTimer = setTimeout(() => {
     triggerUserSearch(newVal.trim());
   }, 300);
-});
-
-watch(onlyEligible, () => {
-  if (onlyEligible.value && selectedUser.value?.ageAdvisory) {
-    selectedUser.value = null;
-  }
-  if (addDrawerOpen.value && searchQuery.value.trim().length > 0) {
-    triggerUserSearch(searchQuery.value.trim());
-  }
 });
 
 onBeforeUnmount(() => {
@@ -848,7 +796,6 @@ const resetAddForm = () => {
   selectedUser.value = null;
   addJerseyNumber.value = "";
   addNote.value = "";
-  onlyEligible.value = true;
   usersSearchResult.value = null;
 };
 
@@ -859,7 +806,6 @@ const handleAddSubmit = async () => {
 
   const result = await requestStore.createRequest({
     teamId: teamId.value,
-    seasonId: Number(props.seasonId),
     userId: selectedUser.value.id,
     role: "PLAYER",
     jerseyNumber: Number(addJerseyNumber.value),
@@ -914,7 +860,6 @@ const handleEditSubmit = () => {
 
   teamStore
     .updateRosterMember(teamId.value, editingMember.value.id, {
-      seasonId: props.seasonId,
       jerseyNumber: Number(editJerseyNumber.value),
       role: "PLAYER",
     })
@@ -932,7 +877,7 @@ const handleEditSubmit = () => {
 const confirmDelete = (member: any) => {
   if (handlerStore.loadingBtn) return;
   teamStore
-    .removeRosterMember(teamId.value, member.id, props.seasonId)
+    .removeRosterMember(teamId.value, member.id)
     .then(() => {
       page.value = 1;
       loadRoster(false);
@@ -942,24 +887,21 @@ const confirmDelete = (member: any) => {
 // ─── Data loading ──────────────────────────────────────────────────────
 
 const loadPendingRequests = async () => {
-  if (!props.seasonId || !playerRoster.value?.can?.managePlayers) {
+  if (!playerRoster.value?.can?.managePlayers) {
     pendingRequests.value = [];
     return;
   }
   pendingRequests.value = await requestStore.fetchTeamPendingRequests({
     teamId: teamId.value,
-    seasonId: props.seasonId,
     role: "PLAYER",
   });
 };
 
 const loadRoster = async (append = false) => {
-  if (!props.seasonId) return;
   await teamStore.getRoster(
     teamId.value,
     {
       role: "PLAYER",
-      seasonId: props.seasonId ?? undefined,
       page: page.value,
       pageSize,
     },
@@ -977,18 +919,8 @@ const loadMore = () => {
 };
 
 watch(
-  () => props.seasonId,
-  () => {
-    page.value = 1;
-    pendingRequests.value = [];
-    loadRoster(false);
-  },
-);
-
-watch(
   () => requestStore.realtimeTick,
   () => {
-    if (!props.seasonId) return;
     page.value = 1;
     loadRoster(false);
   },

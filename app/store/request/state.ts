@@ -52,11 +52,6 @@ export interface MembershipRequestItem {
     logoUrl: string | null;
     ageCategory: { id: number; name: string } | null;
   };
-  season: {
-    id: number;
-    name: string;
-    isEditable: boolean;
-  };
   targetUser: {
     id: number;
     fullName: string;
