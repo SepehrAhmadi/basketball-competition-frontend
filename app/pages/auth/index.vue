@@ -11,7 +11,7 @@ if (useCookie("token").value) {
   await navigateTo(safeRedirect(route.query.redirect));
 }
 
-const mode = ref<"login" | "register">("login");
+const mode = ref<"login" | "register" | "forgot-password">("login");
 </script>
 
 <template>
@@ -20,8 +20,13 @@ const mode = ref<"login" | "register">("login");
       <img src="~/assets/img/logo.png" alt="Logo" class="h-20 mb-2 w-auto dark:hidden" />
       <img src="~/assets/img/logo-dark.png" alt="Logo" class="hidden h-20 mb-2 w-auto dark:block" />
 
-      <auth-LoginForm v-if="mode === 'login'" @switch="mode = 'register'" />
-      <auth-RegisterForm v-else @switch="mode = 'login'" />
+      <auth-LoginForm
+        v-if="mode === 'login'"
+        @switch="mode = 'register'"
+        @forgot-password="mode = 'forgot-password'"
+      />
+      <auth-RegisterForm v-else-if="mode === 'register'" @switch="mode = 'login'" />
+      <auth-ForgotPasswordForm v-else @switch="mode = 'login'" />
     </div>
   </div>
 </template>

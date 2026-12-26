@@ -59,6 +59,127 @@ export function useAuthActions(state: StateType) {
       });
   };
 
+  const requestOtp = (payload: {
+    phone: string;
+    purpose: "REGISTER" | "LOGIN" | "RESET_PASSWORD";
+  }): Promise<
+    | { ok: true; expiresInSeconds: number; resendAvailableInSeconds: number }
+    | { ok: false; status?: number }
+  > => {
+    const axios = useApi();
+    state.loading.value = true;
+
+    return axios
+      .post("/auth/otp/request", payload)
+      .then((res) => {
+        handlerStore.setSuccess(res.data.message);
+        return {
+          ok: true as const,
+          expiresInSeconds: Number(res.data?.data?.expiresInSeconds ?? 60),
+          resendAvailableInSeconds: Number(
+            res.data?.data?.resendAvailableInSeconds ?? 60,
+          ),
+        };
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return { ok: false as const, status: err.response?.status };
+      })
+      .finally(() => {
+        state.loading.value = false;
+      });
+  };
+
+  const verifyOtp = (payload: {
+    phone: string;
+    purpose: "REGISTER" | "RESET_PASSWORD";
+    code: string;
+  }): Promise<
+    | { ok: true; otpVerificationToken: string; expiresInSeconds: number }
+    | { ok: false; status?: number }
+  > => {
+    const axios = useApi();
+    state.loading.value = true;
+
+    return axios
+      .post("/auth/otp/verify", payload)
+      .then((res) => {
+        handlerStore.setSuccess(res.data.message);
+        return {
+          ok: true as const,
+          otpVerificationToken: String(
+            res.data?.data?.otpVerificationToken ?? "",
+          ),
+          expiresInSeconds: Number(res.data?.data?.expiresInSeconds ?? 600),
+        };
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return { ok: false as const, status: err.response?.status };
+      })
+      .finally(() => {
+        state.loading.value = false;
+      });
+  };
+
+  const loginWithOtp = (
+    payload: { phone: string; code: string },
+    redirectTo = "/",
+  ) => {
+    const axios = useApi();
+    state.loading.value = true;
+
+    return axios
+      .post("/auth/login/otp", payload, { withCredentials: true })
+      .then((res) => {
+        state.loginResult.value = res.data;
+        if (res.data.data?.accessToken) {
+          const token = res.data.data.accessToken;
+          useCookie("token").value = token;
+          return userStore.getUserMe().then(() => {
+            navigateTo(redirectTo);
+            handlerStore.setSuccess(res.data.message);
+          });
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+      })
+      .finally(() => {
+        state.loading.value = false;
+      });
+  };
+
+  const resetPassword = (payload: {
+    otpVerificationToken: string;
+    newPassword: string;
+  }): Promise<boolean> => {
+    const axios = useApi();
+    state.loading.value = true;
+
+    return axios
+      .post("/auth/reset-password", payload, { withCredentials: true })
+      .then((res) => {
+        handlerStore.setSuccess(res.data.message);
+        return true;
+      })
+      .catch((err) => {
+        console.log(err);
+        const message = err.response?.data?.message || "خطای سرور";
+        handlerStore.setError(message);
+        return false;
+      })
+      .finally(() => {
+        state.loading.value = false;
+      });
+  };
+
   const refreshToken = () => {
     const axios = useApi();
 
@@ -217,6 +338,10 @@ export function useAuthActions(state: StateType) {
   return {
     register,
     login,
+    requestOtp,
+    verifyOtp,
+    loginWithOtp,
+    resetPassword,
     refreshToken,
     logout,
     getSessions,
