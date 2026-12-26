@@ -1,6 +1,7 @@
 import { useApi } from "~/composables/useApi";
 import type { useUserState } from "./state";
 import { useHandlerStore } from "../handler";
+import { useAuthStore } from "../auth";
 
 type StateType = ReturnType<typeof useUserState>;
 
@@ -98,7 +99,7 @@ state.loading.value = false;
       });
   };
 
-  const changeUserPassword = (value: any) => {
+  const changeUserPassword = (value: any): Promise<boolean> => {
     const axios = useApi();
     handlerStore.loadingBtn = true;
 
@@ -106,12 +107,18 @@ state.loading.value = false;
       .patch("/users/me/password", value)
       .then((res) => {
         handlerStore.setSuccess(res.data.message);
+        useCookie("token").value = null;
+        state.userProfile.value = null;
+        useAuthStore().sessions = [];
+        navigateTo("/auth");
+        return true;
       })
       .catch((err) => {
         console.log(err);
 
         const message = err.response?.data?.message || "خطای سرور";
         handlerStore.setError(message);
+        return false;
       })
       .finally(() => {
         handlerStore.loadingBtn = false;
@@ -130,6 +137,8 @@ state.loading.value = false;
         if (useCookie("token").value) {
           useCookie("token").value = null;
         }
+        state.userProfile.value = null;
+        useAuthStore().sessions = [];
         navigateTo("/auth");
       })
       .catch((err) => {
