@@ -12,6 +12,7 @@
 
     <div>
       <view-profile-edit-profile />
+      <view-profile-active-sessions />
       <div class="mt-6">
         <div class="flex items-center gap-2">
           <icon-document class="size-3.75 text-gray-500 dark:text-gray-300" />

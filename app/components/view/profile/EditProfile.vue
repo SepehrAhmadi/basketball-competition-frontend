@@ -642,7 +642,8 @@ const handlePasswordSubmit = () => {
             currentPassword: currentPassword.value,
             newPassword: newPassword.value,
         })
-        .then(() => {
+        .then((ok) => {
+            if (!ok) return;
             passwordDrawerOpen.value = false;
             resetPasswordForm();
         });

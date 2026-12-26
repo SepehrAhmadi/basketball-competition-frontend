@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useHandlerStore } from "~/store/handler";
+import { useUserStore } from "~/store/user";
 
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();
@@ -7,6 +8,7 @@ export default defineNuxtPlugin(() => {
 
   const api = axios.create({
     baseURL: config.public.API_URL,
+    withCredentials: true,
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -47,13 +49,15 @@ export default defineNuxtPlugin(() => {
       const originalRequest = error.config;
       const status = error.response?.status;
 
+      const requestUrl: string = originalRequest?.url ?? "";
+
       if (
         status === 401 &&
         !originalRequest._retry &&
-        !originalRequest.url.includes("/auth/login") &&
-        !originalRequest.url.includes("/auth/admin/login") &&
-        !originalRequest.url.includes("/auth/logout") &&
-        !originalRequest.url.includes("/auth/refresh-token")
+        !requestUrl.includes("/auth/login") &&
+        !requestUrl.includes("/auth/admin/login") &&
+        !/\/auth\/logout(\?|$)/.test(requestUrl) &&
+        !requestUrl.includes("/auth/refresh-token")
       ) {
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
@@ -91,6 +95,12 @@ export default defineNuxtPlugin(() => {
           } catch (err) {
             processQueue(err, null);
             useCookie("token").value = null;
+            try {
+              const userStore = useUserStore();
+              userStore.userProfile = null;
+            } catch {
+              // store unavailable — still flag unauthorized below
+            }
             handlerStore.setUnauthorized();
             reject(err);
           } finally {
