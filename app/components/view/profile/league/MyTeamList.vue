@@ -66,9 +66,18 @@
                   {{ req.team?.name ?? "—" }}
                 </div>
                 <span
-                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5"
+                  :class="
+                    req.direction === 'ORGANIZER_INVITE'
+                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-200'
+                      : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                  "
                 >
-                  در انتظار تایید ثبت‌نام
+                  {{
+                    req.direction === "ORGANIZER_INVITE"
+                      ? "دعوت به لیگ (در انتظار تایید شما)"
+                      : "در انتظار تایید ثبت‌نام"
+                  }}
                 </span>
               </div>
 

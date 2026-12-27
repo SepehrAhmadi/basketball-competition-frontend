@@ -6,6 +6,7 @@ import type {
   LeagueRegistrationRequestStatus,
   MembershipRequestItem,
   MembershipRequestStatus,
+  RequestFeedItem,
   SentRequestItem,
   SentRequestType,
   useRequestState,
@@ -29,6 +30,16 @@ export interface FetchSentOptions {
   target?: "profile" | "organization";
 }
 
+export interface FetchIncomingOptions {
+  type?: SentRequestType;
+  organizationId?: number;
+  status?: MembershipRequestStatus | LeagueRegistrationRequestStatus;
+  page?: number;
+  pageSize?: number;
+  append?: boolean;
+  target?: "profile" | "organization";
+}
+
 export interface CreateRequestPayload {
   teamId: number;
   userId: number;
@@ -37,6 +48,9 @@ export interface CreateRequestPayload {
   isHeadCoach?: boolean;
   note?: string;
 }
+
+const feedItemKey = (item: RequestFeedItem) =>
+  `${item.itemType ?? "TEAM_INVITE"}-${item.id}`;
 
 export function useRequestActions(state: StateType) {
   const handlerStore = useHandlerStore();
@@ -52,56 +66,85 @@ export function useRequestActions(state: StateType) {
     }
   };
 
-  const fetchIncoming = async (
-    options: {
-      status?: MembershipRequestStatus;
-      page?: number;
-      append?: boolean;
-    } = {},
-  ) => {
+  const fetchIncoming = async (options: FetchIncomingOptions = {}) => {
     const axios = useApi();
     const targetPage = options.page ?? 1;
     const isAppend = Boolean(options.append && targetPage > 1);
+    const target = options.target ?? "profile";
+
+    const isOrg = target === "organization";
+    const loadingRef = isOrg ? state.orgIncomingLoading : state.incomingLoading;
+    const loadingMoreRef = isOrg
+      ? state.orgIncomingLoadingMore
+      : state.incomingLoadingMore;
+    const totalRef = isOrg ? state.orgIncomingTotal : state.incomingTotal;
+    const pageRef = isOrg ? state.orgIncomingPage : state.incomingPage;
+    const pendingRef = isOrg
+      ? state.orgIncomingPendingCount
+      : state.incomingPendingCount;
 
     if (isAppend) {
-      state.incomingLoadingMore.value = true;
+      loadingMoreRef.value = true;
     } else {
-      state.incomingLoading.value = true;
+      loadingRef.value = true;
     }
 
     try {
       const res = await axios.get("/requests/incoming", {
         params: {
           page: targetPage,
-          pageSize: state.pageSize.value,
+          pageSize: options.pageSize ?? state.pageSize.value,
+          ...(options.type && options.type !== "ALL"
+            ? { type: options.type }
+            : {}),
+          ...(options.organizationId
+            ? { organizationId: options.organizationId }
+            : {}),
           ...(options.status ? { status: options.status } : {}),
         },
       });
       const data = res.data.data;
-      const incoming: MembershipRequestItem[] = data?.items ?? [];
+      const incoming: RequestFeedItem[] = data?.items ?? [];
 
-      if (isAppend) {
-        const existingIds = new Set(state.incomingItems.value.map((i) => i.id));
-        state.incomingItems.value = [
-          ...state.incomingItems.value,
-          ...incoming.filter((i) => !existingIds.has(i.id)),
-        ];
+      if (isOrg) {
+        const leagueItems = incoming as LeagueRegistrationRequestItem[];
+        if (isAppend) {
+          const existingIds = new Set(
+            state.orgIncomingItems.value.map((i) => i.id),
+          );
+          state.orgIncomingItems.value = [
+            ...state.orgIncomingItems.value,
+            ...leagueItems.filter((i) => !existingIds.has(i.id)),
+          ];
+        } else {
+          state.orgIncomingItems.value = leagueItems;
+        }
       } else {
-        state.incomingItems.value = incoming;
+        if (isAppend) {
+          const existingKeys = new Set(
+            state.incomingItems.value.map(feedItemKey),
+          );
+          state.incomingItems.value = [
+            ...state.incomingItems.value,
+            ...incoming.filter((i) => !existingKeys.has(feedItemKey(i))),
+          ];
+        } else {
+          state.incomingItems.value = incoming;
+        }
       }
 
-      state.incomingTotal.value = data?.total ?? incoming.length;
-      state.incomingPage.value = data?.page ?? targetPage;
+      totalRef.value = data?.total ?? incoming.length;
+      pageRef.value = data?.page ?? targetPage;
       if (typeof data?.pendingCount === "number") {
-        state.incomingPendingCount.value = data.pendingCount;
+        pendingRef.value = data.pendingCount;
       }
     } catch (err: any) {
       const message =
         err.response?.data?.message || "خطا در دریافت درخواست‌های دریافتی";
       handlerStore.setError(message);
     } finally {
-      state.incomingLoading.value = false;
-      state.incomingLoadingMore.value = false;
+      loadingRef.value = false;
+      loadingMoreRef.value = false;
     }
   };
 
@@ -153,14 +196,11 @@ export function useRequestActions(state: StateType) {
       const data = res.data.data;
       const incoming: SentRequestItem[] = data?.items ?? [];
 
-      const sentKey = (i: SentRequestItem) =>
-        `${i.itemType ?? "TEAM_INVITE"}-${i.id}`;
-
       if (isAppend) {
-        const existingKeys = new Set(itemsRef.value.map(sentKey));
+        const existingKeys = new Set(itemsRef.value.map(feedItemKey));
         itemsRef.value = [
           ...itemsRef.value,
-          ...incoming.filter((i) => !existingKeys.has(sentKey(i))),
+          ...incoming.filter((i) => !existingKeys.has(feedItemKey(i))),
         ];
       } else {
         itemsRef.value = incoming;
@@ -198,20 +238,15 @@ export function useRequestActions(state: StateType) {
     }
   };
 
-  const replaceInList = <T extends SentRequestItem>(
-    list: T[],
-    updated: T,
-  ) =>
+  const replaceInList = <T extends RequestFeedItem>(list: T[], updated: T) =>
     list.map((item) =>
-      (item.itemType ?? "TEAM_INVITE") === (updated.itemType ?? "TEAM_INVITE") &&
-      item.id === updated.id
-        ? updated
-        : item,
+      feedItemKey(item) === feedItemKey(updated) ? updated : item,
     );
 
   const acceptRequest = async (requestId: number) => {
     const axios = useApi();
     state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `TEAM_INVITE-${requestId}`;
     try {
       const res = await axios.post(`/requests/${requestId}/accept`);
       const data = res.data.data as {
@@ -220,9 +255,13 @@ export function useRequestActions(state: StateType) {
         jerseyCleared: boolean;
       };
       if (data?.request) {
+        const normalized: MembershipRequestItem = {
+          ...data.request,
+          itemType: "TEAM_INVITE",
+        };
         state.incomingItems.value = replaceInList(
           state.incomingItems.value,
-          data.request,
+          normalized,
         );
       }
       if (state.incomingPendingCount.value > 0) {
@@ -236,12 +275,14 @@ export function useRequestActions(state: StateType) {
       return null;
     } finally {
       state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
     }
   };
 
   const rejectRequest = async (requestId: number, responseNote?: string) => {
     const axios = useApi();
     state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `TEAM_INVITE-${requestId}`;
     try {
       const body = responseNote?.trim()
         ? { responseNote: responseNote.trim() }
@@ -249,9 +290,13 @@ export function useRequestActions(state: StateType) {
       const res = await axios.post(`/requests/${requestId}/reject`, body);
       const updated = res.data.data as MembershipRequestItem;
       if (updated) {
+        const normalized: MembershipRequestItem = {
+          ...updated,
+          itemType: "TEAM_INVITE",
+        };
         state.incomingItems.value = replaceInList(
           state.incomingItems.value,
-          updated,
+          normalized,
         );
       }
       if (state.incomingPendingCount.value > 0) {
@@ -265,12 +310,103 @@ export function useRequestActions(state: StateType) {
       return null;
     } finally {
       state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
+    }
+  };
+
+  const acceptLeagueInvite = async (requestId: number) => {
+    const axios = useApi();
+    state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `LEAGUE_REGISTRATION-${requestId}`;
+    try {
+      const res = await axios.post(
+        `/league-registration-requests/${requestId}/accept`,
+      );
+      const updated = res.data.data as LeagueRegistrationRequestItem;
+      if (updated) {
+        const normalized: LeagueRegistrationRequestItem = {
+          ...updated,
+          itemType: "LEAGUE_REGISTRATION",
+        };
+        state.incomingItems.value = replaceInList(
+          state.incomingItems.value,
+          normalized,
+        );
+        state.orgIncomingItems.value = replaceInList(
+          state.orgIncomingItems.value,
+          normalized,
+        );
+      }
+      if (state.incomingPendingCount.value > 0) {
+        state.incomingPendingCount.value -= 1;
+      }
+      if (state.orgIncomingPendingCount.value > 0) {
+        state.orgIncomingPendingCount.value -= 1;
+      }
+      handlerStore.setSuccess(res.data.message);
+      return updated;
+    } catch (err: any) {
+      const message = err.response?.data?.message || "خطا در پذیرش دعوت لیگ";
+      handlerStore.setError(message);
+      return null;
+    } finally {
+      state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
+    }
+  };
+
+  const rejectLeagueInvite = async (
+    requestId: number,
+    responseNote?: string,
+  ) => {
+    const axios = useApi();
+    state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `LEAGUE_REGISTRATION-${requestId}`;
+    try {
+      const body = responseNote?.trim()
+        ? { responseNote: responseNote.trim() }
+        : {};
+      const res = await axios.post(
+        `/league-registration-requests/${requestId}/reject`,
+        body,
+      );
+      const updated = res.data.data as LeagueRegistrationRequestItem;
+      if (updated) {
+        const normalized: LeagueRegistrationRequestItem = {
+          ...updated,
+          itemType: "LEAGUE_REGISTRATION",
+        };
+        state.incomingItems.value = replaceInList(
+          state.incomingItems.value,
+          normalized,
+        );
+        state.orgIncomingItems.value = replaceInList(
+          state.orgIncomingItems.value,
+          normalized,
+        );
+      }
+      if (state.incomingPendingCount.value > 0) {
+        state.incomingPendingCount.value -= 1;
+      }
+      if (state.orgIncomingPendingCount.value > 0) {
+        state.orgIncomingPendingCount.value -= 1;
+      }
+      handlerStore.setSuccess(res.data.message);
+      return updated;
+    } catch (err: any) {
+      const message = err.response?.data?.message || "خطا در رد دعوت لیگ";
+      handlerStore.setError(message);
+      return null;
+    } finally {
+      state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
     }
   };
 
   const cancelRequest = async (requestId: number) => {
     const axios = useApi();
     state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `TEAM_INVITE-${requestId}`;
     try {
       const res = await axios.post(`/requests/${requestId}/cancel`);
       const updated = res.data.data as MembershipRequestItem;
@@ -293,12 +429,14 @@ export function useRequestActions(state: StateType) {
       return null;
     } finally {
       state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
     }
   };
 
   const cancelLeagueRegistrationRequest = async (requestId: number) => {
     const axios = useApi();
     state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `LEAGUE_REGISTRATION-${requestId}`;
     try {
       const res = await axios.post(
         `/league-registration-requests/${requestId}/cancel`,
@@ -323,6 +461,7 @@ export function useRequestActions(state: StateType) {
       return null;
     } finally {
       state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
     }
   };
 
@@ -350,12 +489,11 @@ export function useRequestActions(state: StateType) {
   };
 
   const handleRealtimeNotification = (notification: UserNotificationItem) => {
-    if (notification.entityType === "MEMBERSHIP_REQUEST") {
+    if (
+      notification.entityType === "MEMBERSHIP_REQUEST" ||
+      notification.entityType === "LEAGUE_REGISTRATION_REQUEST"
+    ) {
       void fetchSummary();
-      state.realtimeTick.value += 1;
-      return;
-    }
-    if (notification.entityType === "LEAGUE_REGISTRATION_REQUEST") {
       state.realtimeTick.value += 1;
     }
   };
@@ -365,6 +503,10 @@ export function useRequestActions(state: StateType) {
     state.incomingTotal.value = 0;
     state.incomingPage.value = 1;
     state.incomingPendingCount.value = 0;
+    state.orgIncomingItems.value = [];
+    state.orgIncomingTotal.value = 0;
+    state.orgIncomingPage.value = 1;
+    state.orgIncomingPendingCount.value = 0;
     state.sentItems.value = [];
     state.sentTotal.value = 0;
     state.sentPage.value = 1;
@@ -372,6 +514,7 @@ export function useRequestActions(state: StateType) {
     state.orgSentTotal.value = 0;
     state.orgSentPage.value = 1;
     state.actionLoadingId.value = null;
+    state.actionLoadingKey.value = null;
   };
 
   return {
@@ -382,6 +525,8 @@ export function useRequestActions(state: StateType) {
     createRequest,
     acceptRequest,
     rejectRequest,
+    acceptLeagueInvite,
+    rejectLeagueInvite,
     cancelRequest,
     cancelLeagueRegistrationRequest,
     handleRealtimeNotification,

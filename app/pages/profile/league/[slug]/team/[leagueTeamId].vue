@@ -46,9 +46,18 @@
                 </div>
                 <span
                   v-if="isPendingRequestMode"
-                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                  class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5"
+                  :class="
+                    isPendingInvite
+                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-200'
+                      : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                  "
                 >
-                  در انتظار تایید ثبت‌نام
+                  {{
+                    isPendingInvite
+                      ? "دعوت به لیگ (در انتظار تایید شما)"
+                      : "در انتظار تایید ثبت‌نام"
+                  }}
                 </span>
                 <span
                   v-else-if="effectiveLeagueStatus"
@@ -139,14 +148,24 @@
       </CardContent>
     </Card>
 
-    <!-- Pending Request Info (shown instead of roster until approved) -->
+    <!-- Pending Request / Invite Info (shown instead of roster until approved) -->
     <Card
       v-if="!isDetailLoading && isPendingRequestMode"
       class="mt-4 w-full shadow-xs! rounded-4xl py-4"
     >
       <CardContent class="px-5 flex flex-col gap-2.5 text-[11px]">
-        <div class="text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-2xl px-3 py-2.5 leading-relaxed">
-          <template v-if="pendingRequest">
+        <div
+          class="rounded-2xl px-3 py-2.5 leading-relaxed"
+          :class="
+            isPendingInvite
+              ? 'text-purple-800 dark:text-purple-200 bg-purple-50 dark:bg-purple-950/30'
+              : 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30'
+          "
+        >
+          <template v-if="pendingRequest && isPendingInvite">
+            برگزارکننده این تیم را به حضور در این دوره لیگ دعوت کرده است؛ با پذیرش دعوت، تیم در لیگ ثبت و مدیریت ترکیب فعال می‌شود.
+          </template>
+          <template v-else-if="pendingRequest">
             درخواست ثبت‌نام این تیم در انتظار بررسی ادمین است؛ پس از تایید، امکان مدیریت مربیان و بازیکنان دوره فعال می‌شود.
           </template>
           <template v-else>
@@ -158,22 +177,120 @@
           v-if="(pendingRequest?.issues?.length ?? 0) > 0"
           class="flex flex-wrap gap-1.5"
         >
-          <AdvisoryChip
-            v-for="issue in pendingRequest.issues"
-            :key="issue.code"
-            :advisory="issue"
-          />
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 cursor-pointer"
+              >
+                <span class="size-1.5 rounded-full bg-amber-500 shrink-0" />
+                <span>مشاهده هشدارها ({{ pendingRequest.issues.length }})</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              class="w-72 max-w-[85vw] p-2"
+              dir="rtl"
+            >
+              <div
+                v-for="(issue, idx) in pendingRequest.issues"
+                :key="`${issue.code}-${idx}`"
+                class="flex items-start gap-2 rounded-lg px-2 py-1.5 text-[11px] leading-5"
+              >
+                <span class="mt-1.5 size-1.5 rounded-full bg-amber-500 shrink-0" />
+                <span>{{ issue.message }}</span>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div
           v-if="pendingRequest?.note"
           class="text-[10.5px] text-gray-600 dark:text-gray-300 bg-muted/40 rounded-2xl px-3 py-2 leading-relaxed"
         >
-          <span class="font-semibold">یادداشت شما: </span>
+          <span class="font-semibold">
+            {{ isPendingInvite ? "یادداشت برگزارکننده: " : "یادداشت شما: " }}
+          </span>
           {{ pendingRequest.note }}
+        </div>
+
+        <div
+          v-if="isPendingInvite && pendingRequest?.acceptLock"
+          class="rounded-xl border border-amber-300/70 bg-amber-50/90 dark:border-amber-700/50 dark:bg-amber-950/35 px-3 py-1.5 flex items-center gap-1.5 text-[10px] text-amber-800 dark:text-amber-200"
+        >
+          <span class="size-1.5 rounded-full bg-amber-500 shrink-0" />
+          <span>{{ pendingRequest.acceptLock.message }}</span>
+        </div>
+
+        <div
+          v-if="isPendingInvite && (pendingRequest?.can?.accept || pendingRequest?.can?.reject)"
+          class="flex items-center gap-2 pt-1"
+        >
+          <Button
+            v-if="pendingRequest?.can?.accept"
+            type="button"
+            size="sm"
+            class="flex-1 h-9 rounded-xl text-[11px] dark:text-white cursor-pointer"
+            :disabled="inviteBusy || Boolean(pendingRequest?.acceptLock)"
+            @click="handleAcceptPendingInvite"
+          >
+            <Spinner v-if="inviteBusy" class="size-3.5" />
+            <template v-else>
+              <icon-check class="size-3.5 ml-1" />
+              پذیرش و ثبت تیم
+            </template>
+          </Button>
+          <Button
+            v-if="pendingRequest?.can?.reject"
+            type="button"
+            size="sm"
+            variant="outline"
+            class="flex-1 h-9 rounded-xl text-[11px] border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            :disabled="inviteBusy"
+            @click="rejectInviteDrawerOpen = true"
+          >
+            <icon-close class="size-3.5 ml-1" />
+            رد دعوت
+          </Button>
         </div>
       </CardContent>
     </Card>
+
+    <Drawer v-model:open="rejectInviteDrawerOpen">
+      <DrawerContent>
+        <div dir="rtl">
+          <DrawerHeader>
+            <DrawerTitle>رد دعوت شرکت در لیگ</DrawerTitle>
+            <DrawerDescription>
+              آیا از رد دعوت تیم «{{ activeTeamName }}» در این دوره مطمئن هستید؟
+            </DrawerDescription>
+          </DrawerHeader>
+          <div class="px-4 pb-2 flex flex-col gap-1.5">
+            <CustomLabel label="توضیح (اختیاری)" />
+            <Textarea
+              v-model="rejectInviteNote"
+              placeholder="در صورت تمایل دلیل رد دعوت را بنویسید..."
+              class="custom-input-focus text-[12px]"
+              :maxlength="500"
+            />
+          </div>
+          <DrawerFooter>
+            <Button
+              type="button"
+              class="bg-destructive text-white hover:bg-destructive/90"
+              :disabled="inviteBusy"
+              @click="confirmRejectPendingInvite"
+            >
+              <Spinner v-if="inviteBusy" />
+              <span v-else>تأیید و رد دعوت</span>
+            </Button>
+            <DrawerClose as-child>
+              <Button type="button" variant="outline">انصراف</Button>
+            </DrawerClose>
+          </DrawerFooter>
+        </div>
+      </DrawerContent>
+    </Drawer>
 
     <!-- Player Limits & Roster Advisories -->
     <div
@@ -384,9 +501,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
+import { useRequestStore } from "~/store/request";
 import { useHandlerStore } from "~/store/handler";
 
 definePageMeta({
@@ -395,6 +519,7 @@ definePageMeta({
 
 const handlerStore = useHandlerStore();
 const leagueStore = useLeagueStore();
+const requestStore = useRequestStore();
 const { leagueTeamDetail: teamDetail, leagueDetail, myEditionRequests } = storeToRefs(leagueStore);
 
 const route = useRoute();
@@ -430,6 +555,17 @@ const activeOrganizationName = computed(() =>
     : teamDetail.value?.organization?.name,
 );
 const cancelRequestDialogOpen = ref(false);
+const rejectInviteDrawerOpen = ref(false);
+const rejectInviteNote = ref("");
+const isPendingInvite = computed(
+  () => pendingRequest.value?.direction === "ORGANIZER_INVITE",
+);
+const inviteBusy = computed(
+  () =>
+    pendingRequestId.value !== null &&
+    requestStore.actionLoadingKey ===
+      `LEAGUE_REGISTRATION-${pendingRequestId.value}`,
+);
 
 const PAGE_SIZE = 15;
 const isDetailLoading = ref(true);
@@ -682,6 +818,39 @@ const confirmCancelPendingRequest = async () => {
   );
   if (updated) {
     cancelRequestDialogOpen.value = false;
+    if (seriesId != null) {
+      navigateTo({
+        path: `/profile/league/${seriesId}`,
+        query: { editionId: leagueId.value },
+      });
+    } else {
+      navigateTo("/profile/leagues");
+    }
+  }
+};
+
+const handleAcceptPendingInvite = async () => {
+  if (pendingRequestId.value == null || inviteBusy.value) return;
+  const updated = await requestStore.acceptLeagueInvite(pendingRequestId.value);
+  if (updated?.resultingLeagueTeamId) {
+    navigateTo(
+      `/profile/league/${leagueId.value}/team/${updated.resultingLeagueTeamId}`,
+      { replace: true },
+    );
+  }
+};
+
+const confirmRejectPendingInvite = async () => {
+  if (pendingRequestId.value == null || inviteBusy.value) return;
+  const seriesId =
+    pendingRequest.value?.edition?.series?.id ?? leagueDetail.value?.series?.id;
+  const updated = await requestStore.rejectLeagueInvite(
+    pendingRequestId.value,
+    rejectInviteNote.value,
+  );
+  if (updated) {
+    rejectInviteDrawerOpen.value = false;
+    rejectInviteNote.value = "";
     if (seriesId != null) {
       navigateTo({
         path: `/profile/league/${seriesId}`,
