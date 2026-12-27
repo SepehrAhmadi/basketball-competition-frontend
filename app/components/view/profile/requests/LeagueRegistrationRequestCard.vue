@@ -51,23 +51,14 @@
           </div>
         </div>
 
-        <!-- Body box: Type badge, issues, notes -->
+        <!-- Body box: Title & date, warning texts, notes -->
         <div
           class="rounded-2xl bg-muted/50 dark:bg-muted/30 px-3 py-2 flex flex-col gap-1.5 text-[11px]"
         >
           <div class="flex items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span
-                class="inline-flex items-center rounded-md bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-200 px-2 py-0.5 text-[10px] font-semibold"
-              >
-                ثبت‌نام لیگ
-              </span>
-              <AdvisoryChip
-                v-for="issue in request.issues ?? []"
-                :key="issue.code"
-                :advisory="issue"
-              />
-            </div>
+            <span class="text-[10.5px] font-semibold text-foreground">
+              {{ isInvite ? "دعوت شرکت در لیگ" : "ثبت‌نام لیگ" }}
+            </span>
 
             <span
               v-if="request.createdAt"
@@ -77,11 +68,32 @@
             </span>
           </div>
 
+          <div
+            v-if="(request.issues?.length ?? 0) > 0"
+            class="flex flex-col gap-1"
+          >
+            <div
+              v-for="(issue, idx) in request.issues"
+              :key="`${issue.code}-${idx}`"
+              class="flex items-start gap-1.5 text-[9.5px] leading-4 text-amber-700 dark:text-amber-300"
+            >
+              <span
+                class="mt-1.5 size-1 rounded-full shrink-0"
+                :class="
+                  issue.severity === 'BLOCKER' ? 'bg-red-500' : 'bg-amber-500'
+                "
+              />
+              <span>{{ issue.message }}</span>
+            </div>
+          </div>
+
           <p
             v-if="request.note"
             class="text-[10.5px] text-gray-600 dark:text-gray-300 leading-5 border-t border-border/50 pt-1.5 mt-0.5"
           >
-            <span class="text-muted-foreground">یادداشت شما: </span>
+            <span class="text-muted-foreground">
+              {{ isInvite ? "یادداشت برگزارکننده: " : "یادداشت شما: " }}
+            </span>
             {{ request.note }}
           </p>
 
@@ -94,12 +106,56 @@
                 : 'text-gray-600 dark:text-gray-300'
             "
           >
-            <span class="font-semibold">پاسخ ادمین: </span>
+            <span class="font-semibold">
+              {{ isInvite ? "توضیح پاسخ شما: " : "پاسخ ادمین: " }}
+            </span>
             {{ request.responseNote }}
           </p>
         </div>
 
-        <!-- Actions -->
+        <!-- Accept Lock Advisory (when invite cannot currently be accepted) -->
+        <div
+          v-if="mode === 'incoming' && request.status === 'PENDING' && request.acceptLock"
+          class="rounded-xl border border-amber-300/70 bg-amber-50/90 dark:border-amber-700/50 dark:bg-amber-950/35 px-3 py-1.5 flex items-center gap-1.5 text-[10px] text-amber-800 dark:text-amber-200"
+        >
+          <span class="size-1.5 rounded-full bg-amber-500 shrink-0" />
+          <span>{{ request.acceptLock.message }}</span>
+        </div>
+
+        <!-- Incoming actions: Accept & Reject -->
+        <div
+          v-if="mode === 'incoming' && (request.can?.accept || request.can?.reject)"
+          class="flex items-center gap-2 pt-0.5"
+        >
+          <Button
+            v-if="request.can?.accept"
+            type="button"
+            size="sm"
+            class="flex-1 h-9 rounded-xl text-[11px] dark:text-white cursor-pointer"
+            :disabled="busy || Boolean(request.acceptLock)"
+            @click="emit('accept', request)"
+          >
+            <Spinner v-if="busy" class="size-3.5" />
+            <template v-else>
+              <icon-check class="size-3.5 ml-1" />
+              پذیرش و ثبت تیم
+            </template>
+          </Button>
+          <Button
+            v-if="request.can?.reject"
+            type="button"
+            size="sm"
+            variant="outline"
+            class="flex-1 h-9 rounded-xl text-[11px] border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+            :disabled="busy"
+            @click="emit('reject', request)"
+          >
+            <icon-close class="size-3.5 ml-1" />
+            رد کردن
+          </Button>
+        </div>
+
+        <!-- Footer link & sent cancel button -->
         <div class="flex items-center justify-between gap-2 pt-0.5">
           <NuxtLink
             v-if="request.edition?.series?.id"
@@ -114,7 +170,7 @@
           <span v-else />
 
           <Button
-            v-if="request.can?.cancel"
+            v-if="mode !== 'incoming' && request.can?.cancel"
             type="button"
             variant="outline"
             size="sm"
@@ -134,43 +190,64 @@
 <script setup lang="ts">
 import type { LeagueRegistrationRequestItem } from "~/store/request/state";
 
-const props = defineProps<{
-  request: LeagueRegistrationRequestItem;
-  busy?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    request: LeagueRegistrationRequestItem;
+    mode?: "incoming" | "sent";
+    busy?: boolean;
+  }>(),
+  {
+    mode: "sent",
+    busy: false,
+  },
+);
 
 const emit = defineEmits<{
+  (e: "accept", request: LeagueRegistrationRequestItem): void;
+  (e: "reject", request: LeagueRegistrationRequestItem): void;
   (e: "cancel", request: LeagueRegistrationRequestItem): void;
 }>();
 
-const STATUS_META: Record<string, { label: string; badgeClass: string }> = {
+const isInvite = computed(
+  () =>
+    props.request.direction === "ORGANIZER_INVITE" || props.mode === "incoming",
+);
+
+const STATUS_META: Record<string, { label: string; inviteLabel: string; badgeClass: string }> = {
   PENDING: {
     label: "در انتظار بررسی",
+    inviteLabel: "در انتظار پاسخ شما",
     badgeClass:
       "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200",
   },
   APPROVED: {
     label: "تاییدشده",
+    inviteLabel: "پذیرفته‌شده",
     badgeClass:
       "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200",
   },
   REJECTED: {
     label: "ردشده",
+    inviteLabel: "ردشده",
     badgeClass: "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300",
   },
   CANCELED: {
     label: "لغوشده",
+    inviteLabel: "لغوشده",
     badgeClass: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
   },
   EXPIRED: {
     label: "منقضی‌شده",
+    inviteLabel: "منقضی‌شده",
     badgeClass: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
   },
 };
 
-const statusLabel = computed(
-  () => STATUS_META[props.request.status]?.label ?? props.request.status,
-);
+const statusLabel = computed(() => {
+  const meta = STATUS_META[props.request.status];
+  if (!meta) return props.request.status;
+  return isInvite.value ? meta.inviteLabel : meta.label;
+});
 
 const statusBadgeClass = computed(
   () => STATUS_META[props.request.status]?.badgeClass ?? "",

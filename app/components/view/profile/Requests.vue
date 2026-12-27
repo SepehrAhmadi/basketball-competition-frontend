@@ -24,7 +24,7 @@
         </TabsTrigger>
       </TabsList>
 
-      <!-- Incoming Requests -->
+      <!-- Incoming Requests (Unified: Team Invites + League Invites) -->
       <TabsContent value="incoming" class="mt-3">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2">
           <button
@@ -84,15 +84,27 @@
           :loading="requestStore.incomingLoadingMore"
           @load-more="loadMoreIncoming"
         >
-          <ViewProfileRequestsRequestCard
+          <template
             v-for="item in requestStore.incomingItems"
-            :key="item.id"
-            :request="item"
-            mode="incoming"
-            :busy="requestStore.actionLoadingId === item.id"
-            @accept="handleAccept"
-            @reject="openRejectDrawer"
-          />
+            :key="itemKey(item)"
+          >
+            <ViewProfileRequestsLeagueRegistrationRequestCard
+              v-if="item.itemType === 'LEAGUE_REGISTRATION'"
+              :request="item"
+              mode="incoming"
+              :busy="requestStore.actionLoadingKey === itemKey(item)"
+              @accept="handleAcceptLeagueInvite"
+              @reject="openRejectDrawer"
+            />
+            <ViewProfileRequestsRequestCard
+              v-else
+              :request="item"
+              mode="incoming"
+              :busy="requestStore.actionLoadingKey === itemKey(item)"
+              @accept="handleAccept"
+              @reject="openRejectDrawer"
+            />
+          </template>
         </InfiniteScroll>
       </TabsContent>
 
@@ -173,19 +185,20 @@
         >
           <template
             v-for="item in requestStore.sentItems"
-            :key="`${item.itemType ?? 'TEAM_INVITE'}-${item.id}`"
+            :key="itemKey(item)"
           >
             <ViewProfileRequestsLeagueRegistrationRequestCard
               v-if="item.itemType === 'LEAGUE_REGISTRATION'"
               :request="item"
-              :busy="requestStore.actionLoadingId === item.id"
+              mode="sent"
+              :busy="requestStore.actionLoadingKey === itemKey(item)"
               @cancel="openCancelConfirm"
             />
             <ViewProfileRequestsRequestCard
               v-else
               :request="item"
               mode="sent"
-              :busy="requestStore.actionLoadingId === item.id"
+              :busy="requestStore.actionLoadingKey === itemKey(item)"
               @cancel="openCancelConfirm"
             />
           </template>
@@ -193,14 +206,27 @@
       </TabsContent>
     </Tabs>
 
-    <!-- Reject Reason Drawer -->
+    <!-- Reject Reason Drawer (shared for Team Invites & League Invites) -->
     <Drawer v-model:open="rejectDrawerOpen">
       <DrawerContent>
         <div dir="rtl">
           <DrawerHeader>
-            <DrawerTitle>رد درخواست عضویت</DrawerTitle>
+            <DrawerTitle>
+              {{
+                rejectTarget?.itemType === "LEAGUE_REGISTRATION"
+                  ? "رد دعوت شرکت در لیگ"
+                  : "رد درخواست عضویت"
+              }}
+            </DrawerTitle>
             <DrawerDescription>
-              آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» مطمئن هستید؟
+              <template v-if="rejectTarget?.itemType === 'LEAGUE_REGISTRATION'">
+                آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» برای دوره «{{
+                  rejectTarget?.edition?.series?.name ?? "لیگ"
+                }}» مطمئن هستید؟
+              </template>
+              <template v-else>
+                آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» مطمئن هستید؟
+              </template>
             </DrawerDescription>
           </DrawerHeader>
 
@@ -220,14 +246,14 @@
               class="bg-destructive text-white hover:bg-destructive/90"
               :disabled="
                 !rejectTarget ||
-                requestStore.actionLoadingId === rejectTarget.id
+                requestStore.actionLoadingKey === itemKey(rejectTarget)
               "
               @click="confirmReject"
             >
               <Spinner
                 v-if="
                   rejectTarget &&
-                  requestStore.actionLoadingId === rejectTarget.id
+                  requestStore.actionLoadingKey === itemKey(rejectTarget)
                 "
               />
               <span v-else>تأیید و رد درخواست</span>
@@ -269,13 +295,15 @@
           <AlertDialogAction
             class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
             :disabled="
-              !cancelTarget || requestStore.actionLoadingId === cancelTarget.id
+              !cancelTarget ||
+              requestStore.actionLoadingKey === itemKey(cancelTarget)
             "
             @click="confirmCancel"
           >
             <Spinner
               v-if="
-                cancelTarget && requestStore.actionLoadingId === cancelTarget.id
+                cancelTarget &&
+                requestStore.actionLoadingKey === itemKey(cancelTarget)
               "
             />
             <span v-else>بله، لغو شود</span>
@@ -315,8 +343,10 @@ import { useApi } from "~/composables/useApi";
 import { useBaseStore } from "~/store/base";
 import { useRequestStore } from "~/store/request";
 import type {
+  LeagueRegistrationRequestItem,
   MembershipRequestItem,
   MembershipRequestStatus,
+  RequestFeedItem,
   SentRequestItem,
   SentRequestType,
 } from "~/store/request/state";
@@ -326,6 +356,9 @@ const route = useRoute();
 const requestStore = useRequestStore();
 const baseStore = useBaseStore();
 const { seasons } = storeToRefs(baseStore);
+
+const itemKey = (item: RequestFeedItem) =>
+  `${item.itemType ?? "TEAM_INVITE"}-${item.id}`;
 
 const resolveInitialType = (): SentRequestType => {
   const t = route.query.type;
@@ -509,11 +542,15 @@ const handleAccept = async (req: MembershipRequestItem) => {
   await requestStore.acceptRequest(req.id);
 };
 
+const handleAcceptLeagueInvite = async (req: LeagueRegistrationRequestItem) => {
+  await requestStore.acceptLeagueInvite(req.id);
+};
+
 const rejectDrawerOpen = ref(false);
-const rejectTarget = ref<MembershipRequestItem | null>(null);
+const rejectTarget = ref<RequestFeedItem | null>(null);
 const rejectNote = ref("");
 
-const openRejectDrawer = (req: MembershipRequestItem) => {
+const openRejectDrawer = (req: RequestFeedItem) => {
   rejectTarget.value = req;
   rejectNote.value = "";
   rejectDrawerOpen.value = true;
@@ -521,10 +558,16 @@ const openRejectDrawer = (req: MembershipRequestItem) => {
 
 const confirmReject = async () => {
   if (!rejectTarget.value) return;
-  const updated = await requestStore.rejectRequest(
-    rejectTarget.value.id,
-    rejectNote.value,
-  );
+  const updated =
+    rejectTarget.value.itemType === "LEAGUE_REGISTRATION"
+      ? await requestStore.rejectLeagueInvite(
+          rejectTarget.value.id,
+          rejectNote.value,
+        )
+      : await requestStore.rejectRequest(
+          rejectTarget.value.id,
+          rejectNote.value,
+        );
   if (updated) {
     rejectDrawerOpen.value = false;
     rejectTarget.value = null;

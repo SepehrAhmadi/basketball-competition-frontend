@@ -166,12 +166,35 @@
                   <div
                     v-if="(item.issues?.length ?? 0) > 0"
                     class="flex flex-wrap items-center gap-1 mt-0.5"
+                    @click.stop
                   >
-                    <AdvisoryChip
-                      v-for="issue in item.issues ?? []"
-                      :key="issue.code"
-                      :advisory="issue"
-                    />
+                    <DropdownMenu>
+                      <DropdownMenuTrigger as-child>
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[9px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 cursor-pointer"
+                          aria-label="مشاهده هشدارها"
+                          @click.stop
+                        >
+                          <span class="size-1.5 rounded-full bg-amber-500 shrink-0" />
+                          <span>هشدار ({{ item.issues.length }})</span>
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="start"
+                        class="w-64 max-w-[80vw] p-2"
+                        dir="rtl"
+                      >
+                        <div
+                          v-for="(issue, idx) in item.issues"
+                          :key="`${issue.code}-${idx}`"
+                          class="flex items-start gap-2 rounded-lg px-2 py-1 text-[10.5px] leading-5"
+                        >
+                          <span class="mt-1.5 size-1.5 rounded-full bg-amber-500 shrink-0" />
+                          <span>{{ issue.message }}</span>
+                        </div>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               </div>
@@ -187,7 +210,11 @@
                   v-else-if="item.registrationStatus === 'PENDING'"
                   class="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200 px-2 py-0.5 text-[8.5px] font-medium"
                 >
-                  در انتظار تایید
+                  {{
+                    item.pendingDirection === "ORGANIZER_INVITE"
+                      ? "دعوت‌شده (در انتظار تایید شما)"
+                      : "در انتظار تایید"
+                  }}
                 </span>
                 <span
                   v-else-if="isSelected(item)"
@@ -241,6 +268,11 @@
 
 <script setup lang="ts">
 import teamLogo from "~/assets/img/icon/team.png";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";

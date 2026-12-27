@@ -7,6 +7,8 @@ export type MembershipRequestStatus =
   | "CANCELED"
   | "EXPIRED";
 
+export type LeagueRegistrationDirection = "CLUB_REQUEST" | "ORGANIZER_INVITE";
+
 export type LeagueRegistrationRequestStatus =
   | "PENDING"
   | "APPROVED"
@@ -80,6 +82,7 @@ export interface MembershipRequestItem {
 export interface LeagueRegistrationRequestItem {
   id: number;
   itemType: "LEAGUE_REGISTRATION";
+  direction?: LeagueRegistrationDirection;
   status: LeagueRegistrationRequestStatus;
   note: string | null;
   responseNote: string | null;
@@ -124,7 +127,10 @@ export interface LeagueRegistrationRequestItem {
     fullName: string;
   } | null;
   issues?: RequestAdvisory[];
+  acceptLock?: RequestAdvisory | null;
   can: {
+    accept?: boolean;
+    reject?: boolean;
     cancel: boolean;
   };
 }
@@ -133,13 +139,22 @@ export type SentRequestItem =
   | MembershipRequestItem
   | LeagueRegistrationRequestItem;
 
+export type RequestFeedItem = SentRequestItem;
+
 export function useRequestState() {
-  const incomingItems = ref<MembershipRequestItem[]>([]);
+  const incomingItems = ref<RequestFeedItem[]>([]);
   const incomingTotal = ref(0);
   const incomingPage = ref(1);
   const incomingLoading = ref(false);
   const incomingLoadingMore = ref(false);
   const incomingPendingCount = ref(0);
+
+  const orgIncomingItems = ref<LeagueRegistrationRequestItem[]>([]);
+  const orgIncomingTotal = ref(0);
+  const orgIncomingPage = ref(1);
+  const orgIncomingLoading = ref(false);
+  const orgIncomingLoadingMore = ref(false);
+  const orgIncomingPendingCount = ref(0);
 
   const sentItems = ref<SentRequestItem[]>([]);
   const sentTotal = ref(0);
@@ -155,6 +170,7 @@ export function useRequestState() {
 
   const pageSize = ref(15);
   const actionLoadingId = ref<number | null>(null);
+  const actionLoadingKey = ref<string | null>(null);
   const realtimeTick = ref(0);
 
   return {
@@ -164,6 +180,12 @@ export function useRequestState() {
     incomingLoading,
     incomingLoadingMore,
     incomingPendingCount,
+    orgIncomingItems,
+    orgIncomingTotal,
+    orgIncomingPage,
+    orgIncomingLoading,
+    orgIncomingLoadingMore,
+    orgIncomingPendingCount,
     sentItems,
     sentTotal,
     sentPage,
@@ -176,6 +198,7 @@ export function useRequestState() {
     orgSentLoadingMore,
     pageSize,
     actionLoadingId,
+    actionLoadingKey,
     realtimeTick,
   };
 }
