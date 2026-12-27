@@ -708,8 +708,10 @@ const infoItems = computed(() => {
       icon: IconDatePlus,
     },
     {
-      label: "حداقل تاریخ تولد",
-      value: leagueDetail.value?.minBirthDate ?? "—",
+      label: leagueDetail.value?.minBirthDate
+        ? "حداقل تاریخ تولد"
+        : "محدودیت سنی",
+      value: leagueDetail.value?.minBirthDate ?? "بدون محدودیت سنی",
       icon: IconDate,
     },
     {
