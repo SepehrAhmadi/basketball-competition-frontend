@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-3">
     <div
       v-if="groupsLoading && groups.length === 0"
-      class="flex flex-col gap-3"
+      class="grid grid-cols-1 lg:grid-cols-2 gap-3"
       aria-hidden="true"
     >
       <Card
@@ -44,7 +44,7 @@
       :loading="groupsLoading"
       @load-more="loadMore"
     >
-      <div class="flex flex-col gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
         <Card
           v-for="group in renderedGroups"
           :key="group.id"

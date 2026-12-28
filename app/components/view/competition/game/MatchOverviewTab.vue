@@ -238,9 +238,10 @@ const foulDotClass = (pf: number, dotIndex: number): string => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <!-- Quarter Scores -->
-    <Card class="w-full shadow-xs! rounded-4xl py-5 gap-3">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
+    <div class="lg:col-span-6 flex flex-col gap-3 lg:gap-5 min-w-0">
+      <!-- Quarter Scores -->
+      <Card class="w-full shadow-xs! rounded-4xl py-5 gap-3">
       <CardContent class="px-4 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
@@ -531,8 +532,9 @@ const foulDotClass = (pf: number, dotIndex: number): string => {
       </CardContent>
     </Card>
 
-    <!-- Team Stats Comparison -->
-    <Card class="w-full shadow-xs! rounded-4xl py-5 gap-3">
+      <!-- Team Stats Comparison -->
+    </div>
+    <Card class="lg:col-span-6 w-full shadow-xs! rounded-4xl py-5 gap-3">
       <CardContent class="px-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">

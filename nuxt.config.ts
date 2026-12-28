@@ -20,6 +20,28 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const normalized = id.replace(/\\/g, "/");
+            if (
+              normalized.includes("/pages/panel/organizer") ||
+              normalized.includes("/components/organizer/") ||
+              normalized.includes("/store/organizer/")
+            ) {
+              return "organizer-panel";
+            }
+            if (
+              normalized.includes("/desktop/") ||
+              normalized.includes("/assets/img/desktop/")
+            ) {
+              return "desktop-views";
+            }
+          },
+        },
+      },
+    },
   },
   pwa: {
     registerType: "prompt",
@@ -32,7 +54,7 @@ export default defineNuxtConfig({
       lang: "fa",
       dir: "rtl",
 
-      start_url: "/",
+      start_url: "/hub",
       scope: "/",
       display: "standalone",
       orientation: "portrait",
@@ -61,8 +83,9 @@ export default defineNuxtConfig({
     },
 
     workbox: {
-      navigateFallback: "/",
+      navigateFallback: "/hub",
       globPatterns: ["**/*.{js,css,html,ico}"],
+      globIgnores: ["**/desktop-*", "**/organizer-*"],
 
       runtimeCaching: [
         {

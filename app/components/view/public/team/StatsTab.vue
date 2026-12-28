@@ -1,6 +1,7 @@
 <template>
   <div class="flex flex-col gap-3">
     <ViewPublicScopeFilterBar
+      class="lg:hidden"
       :available-scopes="availableScopes"
       :model-value="scope"
       @update:model-value="emit('update:scope', $event)"
@@ -58,7 +59,7 @@
           <Skeleton class="size-3.75 rounded-md" />
           <Skeleton class="h-3.5 w-28 rounded-md" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3">
           <Card
             v-for="n in 4"
             :key="`team-top-skel-${n}`"
@@ -185,14 +186,16 @@
         </CardContent>
       </Card>
 
-      <!-- Team Outcome Charts -->
-      <ViewPublicTeamWinLossDonutChart :summary="stats.summary" />
+      <!-- Team Outcome Charts (mobile only; moved under team card on desktop) -->
+      <div class="grid grid-cols-1 gap-3 lg:hidden">
+        <ViewPublicTeamWinLossDonutChart :summary="stats.summary" />
 
-      <ViewPublicTeamScoringTrendAreaChart
-        v-if="recentResults.length >= 2"
-        :team-id="teamId"
-        :games="recentResults"
-      />
+        <ViewPublicTeamScoringTrendAreaChart
+          v-if="recentResults.length >= 2"
+          :team-id="teamId"
+          :games="recentResults"
+        />
+      </div>
 
       <!-- Team Box Score Averages / Totals Card -->
       <template v-if="stats.summary.boxScoreGames > 0">
@@ -286,7 +289,7 @@
           <span class="text-[11px] font-medium">برترین بازیکنان تیم</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3">
           <NuxtLink
             v-for="card in topPlayerCards"
             :key="card.key"

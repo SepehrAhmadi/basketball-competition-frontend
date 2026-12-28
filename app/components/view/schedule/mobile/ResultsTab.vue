@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { Skeleton } from "~/components/ui/skeleton";
 import { useScheduleStore } from "~/store/schedule";
-import type { ScheduleFilterValue } from "./FilterDrawer.vue";
+import type { ScheduleFilterValue } from "../FilterDrawer.vue";
 
 const props = defineProps<{
   filters: ScheduleFilterValue;

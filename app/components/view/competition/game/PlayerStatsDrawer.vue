@@ -1,14 +1,5 @@
 <script setup lang="ts">
 import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 import defaultAvatar from "~/assets/img/avatar.png";
 import type { BoxScorePlayerRow } from "./MatchOverviewTab.vue";
@@ -77,67 +68,68 @@ const detailRows = computed(() => {
 </script>
 
 <template>
-  <Drawer :open="open" @update:open="emit('update:open', $event)">
-    <DrawerContent class="max-h-[85vh]">
-      <div
-        dir="rtl"
-        class="mx-auto w-full max-w-lg flex flex-col overflow-hidden"
-      >
-        <DrawerHeader v-if="player" class="text-right pb-3">
-          <div class="flex items-center gap-3">
-            <div class="relative shrink-0">
-              <div
-                class="w-14 h-14 rounded-full border border-gray-300 dark:border-gray-700 bg-muted overflow-hidden"
-              >
-                <img
-                  :src="player.photoUrl || defaultAvatar"
-                  :alt="player.fullName"
-                  class="object-cover w-full h-full"
-                />
-              </div>
-              <span
-                v-if="player.jerseyNumber !== null && player.jerseyNumber !== undefined"
-                class="absolute -bottom-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center border-2 border-card tabular-nums"
-              >
-                {{ player.jerseyNumber }}
-              </span>
-            </div>
-
-            <div class="flex flex-col gap-1 min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <DrawerTitle class="text-sm font-bold truncate">
-                  {{ player.fullName }}
-                </DrawerTitle>
-                <span
-                  v-if="isLive && player.isOnCourt"
-                  class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
-                >
-                  داخل زمین
-                </span>
-                <span
-                  v-else-if="player.isStarter"
-                  class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-                >
-                  شروع‌کننده
-                </span>
-              </div>
-
-              <DrawerDescription class="text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>{{ teamName }}</span>
-                <span v-if="player.positions?.length"
-                  >· پست {{ player.positions.join(", ") }}</span
-                >
-                <span v-if="player.age">· {{ player.age }} ساله</span>
-                <span v-if="player.height">· {{ player.height }} سانتی‌متر</span>
-              </DrawerDescription>
-            </div>
+  <LayoutResponsiveSheet
+    :open="open"
+    drawer-content-class="max-h-[85vh]"
+    sheet-content-class="w-full sm:max-w-md p-0 gap-0"
+    @update:open="emit('update:open', $event)"
+  >
+    <template v-if="player" #header>
+      <div dir="rtl" class="flex items-center gap-3 text-right">
+        <div class="relative shrink-0">
+          <div
+            class="w-14 h-14 rounded-full border border-gray-300 dark:border-gray-700 bg-muted overflow-hidden"
+          >
+            <img
+              :src="player.photoUrl || defaultAvatar"
+              :alt="player.fullName"
+              class="object-cover w-full h-full"
+            />
           </div>
-        </DrawerHeader>
+          <span
+            v-if="player.jerseyNumber !== null && player.jerseyNumber !== undefined"
+            class="absolute -bottom-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center border-2 border-card tabular-nums"
+          >
+            {{ player.jerseyNumber }}
+          </span>
+        </div>
 
-        <div
-          v-if="player"
-          class="px-4 pb-4 overflow-y-auto flex-1 flex flex-col gap-4"
-        >
+        <div class="flex flex-col gap-1 min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="text-sm font-bold truncate">
+              {{ player.fullName }}
+            </div>
+            <span
+              v-if="isLive && player.isOnCourt"
+              class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+            >
+              داخل زمین
+            </span>
+            <span
+              v-else-if="player.isStarter"
+              class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+            >
+              شروع‌کننده
+            </span>
+          </div>
+
+          <div class="text-[11px] text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span>{{ teamName }}</span>
+            <span v-if="player.positions?.length"
+              >· پست {{ player.positions.join(", ") }}</span
+            >
+            <span v-if="player.age">· {{ player.age }} ساله</span>
+            <span v-if="player.height">· {{ player.height }} سانتی‌متر</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <div
+      v-if="player"
+      dir="rtl"
+      class="px-4 py-4 overflow-y-auto flex-1 flex flex-col gap-4"
+    >
           <!-- Highlight Stat Pills -->
           <div class="grid grid-cols-4 gap-2">
             <div
@@ -180,28 +172,28 @@ const detailRows = computed(() => {
               </span>
             </div>
           </div>
-        </div>
+    </div>
 
-        <DrawerFooter class="border-t border-gray-200 dark:border-gray-800">
-          <Button
-            v-if="player?.userId"
-            as-child
-            class="w-full rounded-full dark:text-gray-300"
-          >
-            <NuxtLink
-              :to="`/users/${player.userId}`"
-              @click="emit('update:open', false)"
-            >
-              مشاهده پروفایل کامل بازیکن
-            </NuxtLink>
-          </Button>
-          <DrawerClose as-child>
-            <Button variant="outline" class="w-full rounded-full">
-              بستن
-            </Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </div>
-    </DrawerContent>
-  </Drawer>
+    <template #footer>
+      <Button
+        v-if="player?.userId"
+        as-child
+        class="w-full rounded-full dark:text-gray-300"
+      >
+        <NuxtLink
+          :to="`/users/${player.userId}`"
+          @click="emit('update:open', false)"
+        >
+          مشاهده پروفایل کامل بازیکن
+        </NuxtLink>
+      </Button>
+      <Button
+        variant="outline"
+        class="w-full rounded-full"
+        @click="emit('update:open', false)"
+      >
+        بستن
+      </Button>
+    </template>
+  </LayoutResponsiveSheet>
 </template>

@@ -87,7 +87,7 @@ import {
   PaginationPrevious,
 } from "~/components/ui/pagination";
 import { useLeagueStore } from "~/store/league";
-import type { SeriesFilterValue } from "./FilterDrawer.vue";
+import type { SeriesFilterValue } from "../FilterDrawer.vue";
 
 const props = defineProps<{
   filters: SeriesFilterValue;

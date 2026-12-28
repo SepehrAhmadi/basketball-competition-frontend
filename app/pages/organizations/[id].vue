@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-2 px-3!">
+  <div class="mt-2 px-3! lg:px-0!">
     <!-- Top bar -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <Button
@@ -102,38 +102,45 @@
     </Card>
 
     <!-- Main content -->
-    <template v-else-if="organization">
-      <ViewPublicOrganizationHeaderCard :organization="organization" />
+    <div
+      v-else-if="organization"
+      class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+    >
+      <div class="lg:col-span-4 lg:sticky lg:top-24 min-w-0">
+        <ViewPublicOrganizationHeaderCard :organization="organization" />
+      </div>
 
-      <Tabs v-model="activeTab" dir="rtl" class="mt-4 w-full">
-        <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
-        >
-          <TabsTrigger
-            value="teams"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+      <div class="lg:col-span-8 min-w-0">
+        <Tabs v-model="activeTab" dir="rtl" class="mt-4 lg:mt-0 w-full">
+          <TabsList
+            class="w-full lg:max-w-sm h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
           >
-            <icon-users class="size-4" />
-            تیم‌ها
-          </TabsTrigger>
-          <TabsTrigger
-            value="editions"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-cup class="size-4" />
-            حضور در لیگ‌ها
-          </TabsTrigger>
-        </TabsList>
+            <TabsTrigger
+              value="teams"
+              class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            >
+              <icon-users class="size-4" />
+              تیم‌ها
+            </TabsTrigger>
+            <TabsTrigger
+              value="editions"
+              class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            >
+              <icon-cup class="size-4" />
+              حضور در لیگ‌ها
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="teams" class="mt-3">
-          <ViewPublicOrganizationTeamsTab :teams="organization.teams" />
-        </TabsContent>
+          <TabsContent value="teams" class="mt-3">
+            <ViewPublicOrganizationTeamsTab :teams="organization.teams" />
+          </TabsContent>
 
-        <TabsContent value="editions" class="mt-3">
-          <ViewPublicOrganizationEditionsTab :editions="organization.editions" />
-        </TabsContent>
-      </Tabs>
-    </template>
+          <TabsContent value="editions" class="mt-3">
+            <ViewPublicOrganizationEditionsTab :editions="organization.editions" />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
   </div>
 </template>
 

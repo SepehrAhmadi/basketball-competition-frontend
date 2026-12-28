@@ -1,12 +1,11 @@
 <template>
-  <Drawer :open="open" @update:open="emit('update:open', $event)">
-    <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-      <DrawerHeader>
-        <DrawerTitle>فیلتر باشگاه‌ها و تیم‌ها</DrawerTitle>
-        <DrawerDescription>تیم‌ها را بر اساس رده سنی فیلتر کنید</DrawerDescription>
-      </DrawerHeader>
-
-      <div class="flex flex-col gap-4 px-4">
+  <LayoutResponsiveSheet
+    :open="open"
+    title="فیلتر باشگاه‌ها و تیم‌ها"
+    description="تیم‌ها را بر اساس رده سنی فیلتر کنید"
+    @update:open="emit('update:open', $event)"
+  >
+    <div class="flex flex-col gap-4 px-4 py-4">
         <div class="flex flex-col gap-1">
           <CustomLabel label="رده سنی" />
           <Select v-model="draftAgeCategoryId" dir="rtl">
@@ -30,14 +29,13 @@
         </div>
       </div>
 
-      <DrawerFooter>
-        <Button class="dark:text-gray-300" @click="applyFilters">
-          اعمال فیلتر
-        </Button>
-        <Button variant="outline" @click="clearFilters"> حذف فیلترها </Button>
-      </DrawerFooter>
-    </DrawerContent>
-  </Drawer>
+    <template #footer>
+      <Button class="dark:text-gray-300" @click="applyFilters">
+        اعمال فیلتر
+      </Button>
+      <Button variant="outline" @click="clearFilters"> حذف فیلترها </Button>
+    </template>
+  </LayoutResponsiveSheet>
 </template>
 
 <script setup lang="ts">

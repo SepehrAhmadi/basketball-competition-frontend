@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-2 px-3!">
+  <div class="mt-2 px-3! lg:px-0!">
     <!-- Top bar -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <Button
@@ -126,72 +126,120 @@
     </Card>
 
     <!-- Main content -->
-    <template v-else-if="team">
-      <ViewPublicTeamHeaderCard :team="team" />
+    <div
+      v-else-if="team"
+      class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+    >
+      <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-3 min-w-0">
+        <ViewPublicTeamHeaderCard :team="team" />
 
-      <Tabs v-model="activeTab" dir="rtl" class="mt-4 w-full">
-        <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+        <!-- Desktop: Team charts right beneath team card -->
+        <div
+          v-if="teamStats && teamStats.summary.gamesPlayed > 0"
+          class="hidden lg:flex lg:flex-col lg:gap-3"
         >
-          <TabsTrigger
-            value="stats"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-chart class="size-4" />
-            آمار و عملکرد
-          </TabsTrigger>
-          <TabsTrigger
-            value="games"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-date class="size-4" />
-            بازی‌ها
-          </TabsTrigger>
-          <TabsTrigger
-            value="roster"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-users class="size-4" />
-            اعضا
-          </TabsTrigger>
-        </TabsList>
+          <ViewPublicTeamWinLossDonutChart :summary="teamStats.summary" />
 
-        <TabsContent value="stats" class="mt-3">
-          <ViewPublicTeamStatsTab
+          <ViewPublicTeamScoringTrendAreaChart
+            v-if="teamRecentResults.length >= 2"
             :team-id="team.id"
-            :available-scopes="team.availableScopes"
-            :scope="scope"
-            :stats="teamStats"
-            :recent-results="teamRecentResults"
-            :loading="teamStatsLoading"
-            @update:scope="onScopeChange"
+            :games="teamRecentResults"
           />
-        </TabsContent>
+        </div>
+      </div>
 
-        <TabsContent value="games" class="mt-3">
-          <ViewPublicTeamGamesTab
-            :available-scopes="team.availableScopes"
-            :scope="scope"
-            :sub-tab="gamesSubTab"
-            :games="teamGames"
-            :meta="teamGamesMeta"
-            :loading="teamGamesLoading"
-            :reloading="gamesPage === 1 && teamGamesLoading"
-            :initialized="teamGamesInitialized"
-            @update:scope="onScopeChange"
-            @update:sub-tab="onSubTabChange"
-            @load-more="loadMoreGames"
-          />
-        </TabsContent>
+      <div class="lg:col-span-8 min-w-0">
+        <Tabs v-model="activeTab" dir="rtl" class="mt-4 lg:mt-0 w-full">
+          <!-- Tabs bar + desktop rounded filter button opposite it -->
+          <div class="flex items-center justify-between gap-3">
+            <TabsList
+              class="w-full lg:max-w-md h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+            >
+              <TabsTrigger
+                value="stats"
+                class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-chart class="size-4" />
+                آمار و عملکرد
+              </TabsTrigger>
+              <TabsTrigger
+                value="games"
+                class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-date class="size-4" />
+                بازی‌ها
+              </TabsTrigger>
+              <TabsTrigger
+                value="roster"
+                class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-users class="size-4" />
+                اعضا
+              </TabsTrigger>
+            </TabsList>
 
-        <TabsContent value="roster" class="mt-3">
-          <ViewPublicTeamRosterTab
-            :roster="teamRoster"
-            :loading="teamRosterLoading"
-          />
-        </TabsContent>
-      </Tabs>
-    </template>
+            <Button
+              v-if="hasAnyScopeOption && activeTab !== 'roster'"
+              size="sm"
+              variant="outline"
+              class="relative hidden lg:inline-flex bg-card rounded-full h-11 px-5 shrink-0"
+              aria-label="فیلتر بازه مسابقات"
+              @click="scopeFilterOpen = true"
+            >
+              <icon-filter class="size-4" />
+              فیلتر بازه
+              <span
+                v-if="hasActiveScope"
+                class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-sport-accent ring-2 ring-background"
+              />
+            </Button>
+          </div>
+
+          <TabsContent value="stats" class="mt-3">
+            <ViewPublicTeamStatsTab
+              :team-id="team.id"
+              :available-scopes="team.availableScopes"
+              :scope="scope"
+              :stats="teamStats"
+              :recent-results="teamRecentResults"
+              :loading="teamStatsLoading"
+              @update:scope="onScopeChange"
+            />
+          </TabsContent>
+
+          <TabsContent value="games" class="mt-3">
+            <ViewPublicTeamGamesTab
+              :available-scopes="team.availableScopes"
+              :scope="scope"
+              :sub-tab="gamesSubTab"
+              :games="teamGames"
+              :meta="teamGamesMeta"
+              :loading="teamGamesLoading"
+              :reloading="gamesPage === 1 && teamGamesLoading"
+              :initialized="teamGamesInitialized"
+              @update:scope="onScopeChange"
+              @update:sub-tab="onSubTabChange"
+              @load-more="loadMoreGames"
+            />
+          </TabsContent>
+
+          <TabsContent value="roster" class="mt-3">
+            <ViewPublicTeamRosterTab
+              :roster="teamRoster"
+              :loading="teamRosterLoading"
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <ViewPublicScopeFilterDrawer
+        v-if="hasAnyScopeOption"
+        v-model:open="scopeFilterOpen"
+        :available-scopes="team.availableScopes"
+        :model-value="scope"
+        @apply="applyScopeFromHeader"
+      />
+    </div>
   </div>
 </template>
 
@@ -281,6 +329,32 @@ const loadMoreGames = () => {
   }
   gamesPage.value += 1;
   fetchTeamGames(true);
+};
+
+const scopeFilterOpen = ref(false);
+
+const hasActiveScope = computed(
+  () =>
+    scope.value.seasonId !== null ||
+    scope.value.ageCategoryId !== null ||
+    scope.value.seriesId !== null ||
+    scope.value.editionId !== null,
+);
+
+const hasAnyScopeOption = computed(() => {
+  const scopes = team.value?.availableScopes;
+  if (!scopes) return false;
+  return (
+    scopes.seasons.length > 0 ||
+    scopes.ageCategories.length > 0 ||
+    scopes.series.length > 0 ||
+    scopes.editions.length > 0
+  );
+});
+
+const applyScopeFromHeader = (next: ScopeFilterValue) => {
+  scopeFilterOpen.value = false;
+  onScopeChange(next);
 };
 
 const onScopeChange = (next: ScopeFilterValue) => {

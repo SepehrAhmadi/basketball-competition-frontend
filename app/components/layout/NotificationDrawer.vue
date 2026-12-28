@@ -94,54 +94,57 @@ watch(open, (isOpen) => {
 </script>
 
 <template>
-  <Drawer v-model:open="open">
-    <DrawerContent class="h-dvh! max-h-dvh! top-0! mt-0! rounded-none!">
-      <div dir="rtl" class="flex flex-col h-full overflow-hidden">
-        <DrawerHeader>
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-right">
-              <DrawerTitle>اعلان‌ها</DrawerTitle>
-              <DrawerDescription>
-                <span v-if="notificationStore.unreadCount > 0">
-                  {{ notificationStore.unreadCount }} اعلان خوانده‌نشده دارید
-                </span>
-                <span v-else>همه اعلان‌های شما خوانده شده‌اند</span>
-              </DrawerDescription>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <Button
-                v-if="notificationStore.unreadCount > 0"
-                type="button"
-                variant="outline"
-                size="sm"
-                class="h-8 px-2.5 text-[11px]"
-                :disabled="notificationStore.markingAll || notificationStore.loading"
-                @click="notificationStore.markAllRead()"
-              >
-                <icon-spinner
-                  v-if="notificationStore.markingAll"
-                  class="size-3.5 ml-1"
-                />
-                <icon-check-double v-else class="size-3.5 ml-1" />
-                خواندن همه
-              </Button>
-
-              <DrawerClose as-child>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  class="rounded-full cursor-pointer"
-                  aria-label="بستن"
-                >
-                  <icon-close class="size-5" />
-                </Button>
-              </DrawerClose>
-            </div>
+  <LayoutResponsiveSheet
+    :open="open"
+    :show-close-button="false"
+    drawer-content-class="h-dvh! max-h-dvh! top-0! mt-0! rounded-none!"
+    sheet-content-class="w-full sm:max-w-md p-0 gap-0"
+    @update:open="open = $event"
+  >
+    <template #header>
+      <div dir="rtl" class="flex items-center justify-between gap-2">
+        <div class="text-right">
+          <div class="text-foreground font-semibold text-base">اعلان‌ها</div>
+          <div class="text-muted-foreground text-xs mt-0.5">
+            <span v-if="notificationStore.unreadCount > 0">
+              {{ notificationStore.unreadCount }} اعلان خوانده‌نشده دارید
+            </span>
+            <span v-else>همه اعلان‌های شما خوانده شده‌اند</span>
           </div>
-        </DrawerHeader>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <Button
+            v-if="notificationStore.unreadCount > 0"
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 px-2.5 text-[11px]"
+            :disabled="notificationStore.markingAll || notificationStore.loading"
+            @click="notificationStore.markAllRead()"
+          >
+            <icon-spinner
+              v-if="notificationStore.markingAll"
+              class="size-3.5 ml-1"
+            />
+            <icon-check-double v-else class="size-3.5 ml-1" />
+            خواندن همه
+          </Button>
 
-        <div class="flex-1 overflow-y-auto px-4 pb-2 space-y-2.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            class="rounded-full cursor-pointer"
+            aria-label="بستن"
+            @click="open = false"
+          >
+            <icon-close class="size-5" />
+          </Button>
+        </div>
+      </div>
+    </template>
+
+    <div dir="rtl" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
           <div
             v-if="notificationStore.loading && notificationStore.items.length === 0"
             class="flex items-center justify-center py-12 text-muted-foreground"
@@ -266,16 +269,14 @@ watch(open, (isOpen) => {
               </Button>
             </div>
           </template>
-        </div>
+    </div>
 
-        <DrawerFooter>
-          <DrawerClose as-child>
-            <Button variant="outline" class="w-full">بستن</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </div>
-    </DrawerContent>
-  </Drawer>
+    <template #footer>
+      <Button variant="outline" class="w-full" @click="open = false">
+        بستن
+      </Button>
+    </template>
+  </LayoutResponsiveSheet>
 </template>
 
 <style scoped>

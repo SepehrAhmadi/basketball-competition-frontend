@@ -15,7 +15,7 @@ type NavItem = {
 };
 
 const items: NavItem[] = [
-    { label: "خانه", to: "/", icon: IconHome },
+    { label: "خانه", to: "/hub", icon: IconHome },
     { label: "مسابقات", to: "/competitions", icon: IconCup },
     { label: "زمان‌بندی", to: "/schedule", icon: IconDate },
     { label: "گزارشات", to: "/reports", icon: IconChart },
@@ -69,7 +69,7 @@ watch(activeIndex, (next) => {
 
 <template>
     <nav
-        class="fixed inset-x-6 bottom-6 z-50 mx-auto flex h-20 max-w-md items-center justify-between rounded-full border border-white/20 bg-white/10 px-5 shadow-2xl backdrop-blur-xl"
+        class="fixed inset-x-6 bottom-6 z-50 mx-auto flex h-20 max-w-md items-center justify-between rounded-full border border-white/20 bg-white/10 px-5 shadow-2xl backdrop-blur-xl lg:hidden"
     >
         <NuxtLink
             v-for="(item, index) in items"

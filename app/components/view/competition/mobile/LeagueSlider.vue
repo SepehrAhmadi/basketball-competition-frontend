@@ -86,7 +86,7 @@ import "swiper/css";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useLeagueStore } from "~/store/league";
 
-import type { RegisterTriggerPayload } from "./LeagueCard.vue";
+import type { RegisterTriggerPayload } from "../LeagueCard.vue";
 
 const emit = defineEmits<{
   (e: "register", payload: RegisterTriggerPayload): void;

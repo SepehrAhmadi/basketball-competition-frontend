@@ -5,8 +5,8 @@ import { useNotificationStore } from "~/store/notification";
 import type { UserNotificationItem } from "~/store/notification/state";
 import { useRequestStore } from "~/store/request";
 import { getNotificationRoute } from "~/utils/notificationRoute";
-import logoLight from "~/assets/img/logo.png";
-import logoDark from "~/assets/img/logo-dark.png";
+import AppHeaderMobile from "./AppHeaderMobile.vue";
+import AppHeaderDesktop from "./AppHeaderDesktop.vue";
 
 const props = defineProps<{ scrolled?: boolean }>();
 
@@ -42,7 +42,6 @@ const requestBadgeText = computed(() =>
 
 const applyTheme = (value: Theme) => {
   const root = document.documentElement;
-
   if (value === "dark") {
     root.classList.add("dark");
   } else {
@@ -125,14 +124,11 @@ const syncRealtimeSession = (hasToken: boolean) => {
   }
 };
 
-watch(
-  tokenCookie,
-  (val) => {
-    if (import.meta.client) {
-      syncRealtimeSession(Boolean(val));
-    }
-  },
-);
+watch(tokenCookie, (val) => {
+  if (import.meta.client) {
+    syncRealtimeSession(Boolean(val));
+  }
+});
 
 onMounted(() => {
   const saved = localStorage.getItem(THEME_KEY);
@@ -154,68 +150,35 @@ onBeforeUnmount(() => {
 
 <template>
   <header
-    class="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b px-4 transition-all duration-300 sm:px-6"
+    class="sticky top-0 z-30 border-b px-4 transition-all duration-300 sm:px-6 lg:px-8"
     :class="
       props.scrolled
         ? 'border-border/60 bg-background/80 text-foreground backdrop-blur-md shadow-[0_1px_12px_-4px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_14px_-4px_rgba(0,0,0,0.4)]'
         : 'border-transparent bg-transparent text-foreground'
     "
   >
-    <img
-      :src="theme === 'dark' ? logoDark : logoLight"
-      alt="Logo"
-      class="h-8.5 w-auto object-contain sm:h-9"
+    <AppHeaderMobile
+      :theme="theme"
+      :unread-count="notificationStore.unreadCount"
+      :badge-text="badgeText"
+      :incoming-pending-count="requestStore.incomingPendingCount"
+      :request-badge-text="requestBadgeText"
+      @toggle-theme="toggleTheme"
+      @open-notifications="openNotifications"
+      @go-to-profile="goToProfile"
     />
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        class="cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
-        aria-label="Toggle theme"
-        :aria-pressed="theme === 'dark'"
-        @click="toggleTheme"
-      >
-        <icon-moon v-if="theme === 'dark'" class="size-5" aria-hidden="true" />
-        <icon-sun v-else class="size-5" aria-hidden="true" />
-        <span class="sr-only">Toggle theme</span>
-      </Button>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        class="relative cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
-        aria-label="اعلان‌ها"
-        @click="openNotifications"
-      >
-        <icon-bell class="size-5" aria-hidden="true" />
-        <span
-          v-if="notificationStore.unreadCount > 0"
-          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center leading-none"
-        >
-          {{ badgeText }}
-        </span>
-      </Button>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        class="relative cursor-pointer rounded-full bg-transparent! hover:bg-transparent! dark:hover:bg-transparent! active:bg-transparent! text-foreground/85 hover:text-foreground active:scale-95"
-        aria-label="پروفایل"
-        @click="goToProfile"
-      >
-        <icon-user class="size-5" aria-hidden="true" />
-        <span
-          v-if="requestStore.incomingPendingCount > 0"
-          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center leading-none"
-        >
-          {{ requestBadgeText }}
-        </span>
-      </Button>
-    </div>
+    <AppHeaderDesktop
+      :theme="theme"
+      :is-logged-in="isLoggedIn"
+      :unread-count="notificationStore.unreadCount"
+      :badge-text="badgeText"
+      :incoming-pending-count="requestStore.incomingPendingCount"
+      :request-badge-text="requestBadgeText"
+      @toggle-theme="toggleTheme"
+      @open-notifications="openNotifications"
+      @go-to-profile="goToProfile"
+    />
 
     <layout-notification-drawer v-model:open="drawerOpen" />
   </header>

@@ -1,105 +1,62 @@
 <template>
-  <div class="mt-2 px-3!">
-    <!-- Top bar -->
-    <div class="flex justify-between items-center gap-2 mb-3">
-      <div class="flex items-center gap-2 text-gray-600 dark:text-gray-200">
-        <icon-chart class="size-3.75" />
-        <div class="text-[11px] font-medium">گزارشات و آمار</div>
-      </div>
+  <div class="mt-2 px-3! lg:px-0!">
+    <LazyViewReportsDesktopView
+      v-if="isDesktop"
+      :active-tab="activeTab"
+      :applied-scope="appliedScope"
+      :player-metric="playerMetric"
+      :team-metric="teamMetric"
+      :player-leaders="playerLeaders"
+      :player-leaders-meta="playerLeadersMeta"
+      :player-leaders-loading="playerLeadersLoading"
+      :players-page="playersPage"
+      :player-leaders-initialized="playerLeadersInitialized"
+      :team-leaders="teamLeaders"
+      :team-leaders-meta="teamLeadersMeta"
+      :team-leaders-loading="teamLeadersLoading"
+      :teams-page="teamsPage"
+      :team-leaders-initialized="teamLeadersInitialized"
+      :records="records"
+      :records-loading="recordsLoading"
+      :records-initialized="recordsInitialized"
+      :has-active-filter="hasActiveFilter"
+      @update:active-tab="activeTab = $event"
+      @open-filter="filterOpen = true"
+      @update:player-metric="onPlayerMetricChange"
+      @update:team-metric="onTeamMetricChange"
+      @load-more-players="loadMorePlayers"
+      @load-more-teams="loadMoreTeams"
+      @clear-filters="clearFilters"
+    />
 
-      <Button
-        size="sm"
-        variant="outline"
-        class="relative bg-card"
-        aria-label="فیلتر بازه گزارشات"
-        @click="filterOpen = true"
-      >
-        <icon-filter class="size-4" />
-        فیلتر بازه
-        <span
-          v-if="hasActiveFilter"
-          class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-sport-accent ring-2 ring-background"
-        />
-      </Button>
-    </div>
-
-    <!-- Main Tabs -->
-    <Tabs v-model="activeTab" dir="rtl" class="w-full">
-      <TabsList
-        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
-      >
-        <TabsTrigger
-          value="players"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-user class="size-4" />
-          برترین بازیکنان
-        </TabsTrigger>
-        <TabsTrigger
-          value="teams"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-users class="size-4" />
-          رتبه‌بندی تیم‌ها
-        </TabsTrigger>
-        <TabsTrigger
-          value="records"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-cup class="size-4" />
-          رکوردها
-        </TabsTrigger>
-      </TabsList>
-
-      <ViewReportsSearchAccordion
-        v-if="activeTab !== 'records'"
-        :mode="activeTab"
-        :scope="appliedScope"
-        :player-metric="playerMetric"
-        :team-metric="teamMetric"
-        class="mt-3"
-      />
-
-      <TabsContent value="players" class="mt-3">
-        <ViewReportsPlayersTab
-          :metric="playerMetric"
-          :items="playerLeaders"
-          :meta="playerLeadersMeta"
-          :loading="playerLeadersLoading"
-          :reloading="playersPage === 1 && playerLeadersLoading"
-          :initialized="playerLeadersInitialized"
-          :has-active-filter="hasActiveFilter"
-          @update:metric="onPlayerMetricChange"
-          @load-more="loadMorePlayers"
-          @clear-filters="clearFilters"
-        />
-      </TabsContent>
-
-      <TabsContent value="teams" class="mt-3">
-        <ViewReportsTeamsTab
-          :metric="teamMetric"
-          :items="teamLeaders"
-          :meta="teamLeadersMeta"
-          :loading="teamLeadersLoading"
-          :reloading="teamsPage === 1 && teamLeadersLoading"
-          :initialized="teamLeadersInitialized"
-          :has-active-filter="hasActiveFilter"
-          @update:metric="onTeamMetricChange"
-          @load-more="loadMoreTeams"
-          @clear-filters="clearFilters"
-        />
-      </TabsContent>
-
-      <TabsContent value="records" class="mt-3">
-        <ViewReportsRecordsTab
-          :records="records"
-          :loading="recordsLoading"
-          :initialized="recordsInitialized"
-          :has-active-filter="hasActiveFilter"
-          @clear-filters="clearFilters"
-        />
-      </TabsContent>
-    </Tabs>
+    <ViewReportsMobileView
+      v-else
+      :active-tab="activeTab"
+      :applied-scope="appliedScope"
+      :player-metric="playerMetric"
+      :team-metric="teamMetric"
+      :player-leaders="playerLeaders"
+      :player-leaders-meta="playerLeadersMeta"
+      :player-leaders-loading="playerLeadersLoading"
+      :players-page="playersPage"
+      :player-leaders-initialized="playerLeadersInitialized"
+      :team-leaders="teamLeaders"
+      :team-leaders-meta="teamLeadersMeta"
+      :team-leaders-loading="teamLeadersLoading"
+      :teams-page="teamsPage"
+      :team-leaders-initialized="teamLeadersInitialized"
+      :records="records"
+      :records-loading="recordsLoading"
+      :records-initialized="recordsInitialized"
+      :has-active-filter="hasActiveFilter"
+      @update:active-tab="activeTab = $event"
+      @open-filter="filterOpen = true"
+      @update:player-metric="onPlayerMetricChange"
+      @update:team-metric="onTeamMetricChange"
+      @load-more-players="loadMorePlayers"
+      @load-more-teams="loadMoreTeams"
+      @clear-filters="clearFilters"
+    />
 
     <ViewReportsFilterDrawer
       v-model:open="filterOpen"
@@ -110,7 +67,6 @@
 </template>
 
 <script setup lang="ts">
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ScopeFilterValue } from "~/store/publicProfile/state";
 import { useReportsStore } from "~/store/reports";
 import type {
@@ -120,6 +76,7 @@ import type {
 
 type ReportTab = "players" | "teams" | "records";
 
+const { isDesktop } = useViewport();
 const route = useRoute();
 const router = useRouter();
 const reportsStore = useReportsStore();

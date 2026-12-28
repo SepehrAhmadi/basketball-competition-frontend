@@ -8,7 +8,7 @@
     </CardContent>
   </Card>
 
-  <div v-else class="flex flex-col gap-2">
+  <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
     <Card
       v-for="edition in editions"
       :key="edition.id"

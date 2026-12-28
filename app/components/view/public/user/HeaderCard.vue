@@ -1,7 +1,7 @@
 <template>
   <Card class="w-full shadow-xs! rounded-4xl py-5 gap-3">
-    <CardContent class="px-5 flex flex-col gap-3.5">
-      <div class="flex items-center gap-3 min-w-0">
+    <CardContent class="px-0 flex flex-col gap-3">
+      <div class="flex items-center gap-3 min-w-0 px-5">
         <div
           class="w-16 h-16 rounded-full border border-gray-300 dark:border-gray-700 bg-muted shrink-0 overflow-hidden"
         >
@@ -37,25 +37,33 @@
         </div>
       </div>
 
-      <!-- Sport attributes -->
+      <!-- Sport attributes as divided icon list (matches League Card style) -->
       <div
         v-if="attributeItems.length > 0"
-        class="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100 dark:border-gray-800"
+        class="flex flex-col divide-y divide-gray-200 dark:divide-gray-700 border-t border-gray-200 dark:border-gray-700"
       >
         <div
           v-for="attr in attributeItems"
           :key="attr.label"
-          class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-muted/40 px-3 py-1.5 flex items-center gap-1.5 text-[10px]"
+          class="flex justify-start items-center gap-1.5 py-2.75 text-[10px] px-5"
         >
-          <span class="text-gray-500 dark:text-gray-400">{{ attr.label }}:</span>
-          <span class="font-semibold">{{ attr.value }}</span>
+          <component
+            :is="attr.icon"
+            class="size-4.5 shrink-0 text-gray-500 dark:text-gray-300"
+          />
+          <span class="text-gray-600 dark:text-gray-300">
+            {{ attr.label }} :
+          </span>
+          <span class="font-semibold">
+            {{ attr.value }}
+          </span>
         </div>
       </div>
 
       <!-- Managed organizations -->
       <div
         v-if="user.managedOrganizations.length > 0"
-        class="pt-1 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center gap-1.5"
+        class="px-5 pt-2 border-t border-gray-200 dark:border-gray-700 flex flex-wrap items-center gap-1.5"
       >
         <span class="text-[10px] text-gray-500 dark:text-gray-400">
           مدیر باشگاه:
@@ -76,6 +84,10 @@
 
 <script setup lang="ts">
 import defaultAvatar from "~/assets/img/avatar.png";
+import IconUsers from "~/components/icon/users.vue";
+import IconChart from "~/components/icon/chart.vue";
+import IconDocument from "~/components/icon/document.vue";
+import IconCheckCircle from "~/components/icon/checkCircle.vue";
 import type { PublicUserDetail } from "~/store/publicProfile/state";
 
 const props = defineProps<{
@@ -96,21 +108,34 @@ const roleBadges = computed(() =>
 );
 
 const attributeItems = computed(() => {
-  const items: Array<{ label: string; value: string }> = [];
+  const items: Array<{ label: string; value: string; icon: Component }> = [];
   if (props.user.player?.positions?.length) {
     items.push({
       label: "پست",
-      value: props.user.player.positions.join(", "),
+      value: props.user.player.positions.join("، "),
+      icon: IconUsers,
     });
   }
   if (props.user.player?.height) {
-    items.push({ label: "قد", value: `${props.user.player.height} سانتی‌متر` });
+    items.push({
+      label: "قد",
+      value: `${props.user.player.height} سانتی‌متر`,
+      icon: IconChart,
+    });
   }
   if (props.user.coach?.degree) {
-    items.push({ label: "مدرک مربیگری", value: props.user.coach.degree });
+    items.push({
+      label: "مدرک مربیگری",
+      value: props.user.coach.degree,
+      icon: IconDocument,
+    });
   }
   if (props.user.referee?.licenseLevel) {
-    items.push({ label: "درجه داوری", value: props.user.referee.licenseLevel });
+    items.push({
+      label: "درجه داوری",
+      value: props.user.referee.licenseLevel,
+      icon: IconCheckCircle,
+    });
   }
   return items;
 });

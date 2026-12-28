@@ -22,6 +22,7 @@
     </div>
 
     <ViewPublicScopeFilterBar
+      class="lg:hidden"
       :available-scopes="availableScopes"
       :model-value="scope"
       @update:model-value="emit('update:scope', $event)"
@@ -30,7 +31,7 @@
     <!-- Initial / filter loading skeleton -->
     <div
       v-if="showSkeleton"
-      class="flex flex-col gap-2"
+      class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3"
       aria-hidden="true"
     >
       <ViewScheduleGameCardSkeleton
@@ -56,7 +57,7 @@
       :loading="loading && !reloading"
       @load-more="emit('loadMore')"
     >
-      <div class="flex flex-col gap-2">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
         <ViewScheduleGameCard
           v-for="game in games"
           :key="game.id"

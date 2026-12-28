@@ -142,6 +142,23 @@ body {
     font-size: 14px;
 }
 
+@media (min-width: 1024px) {
+    :root {
+        --text-xs: 0.75rem;
+        --text-sm: 0.875rem;
+        --text-base: 1rem;
+        --text-lg: 1.125rem;
+        --text-xl: 1.25rem;
+        --text-2xl: 1.5rem;
+        --text-3xl: 1.875rem;
+        --text-4xl: 2.25rem;
+    }
+
+    body {
+        font-size: 16px;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

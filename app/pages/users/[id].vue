@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-2 px-3!">
+  <div class="mt-2 px-3! lg:px-0!">
     <!-- Top bar -->
     <div class="flex items-center justify-between gap-2 mb-3">
       <Button
@@ -89,71 +89,116 @@
           پروفایل کاربر یافت نشد
         </div>
         <Button size="sm" variant="outline" as-child>
-          <NuxtLink to="/">بازگشت به خانه</NuxtLink>
+          <NuxtLink to="/competitions">بازگشت به مسابقات</NuxtLink>
         </Button>
       </CardContent>
     </Card>
 
     <!-- Main content -->
-    <template v-else-if="user">
-      <ViewPublicUserHeaderCard :user="user" />
+    <div
+      v-else-if="user"
+      class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+    >
+      <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-3 min-w-0">
+        <ViewPublicUserHeaderCard :user="user" />
 
-      <Tabs
-        v-if="showStatsTab"
-        v-model="activeTab"
-        dir="rtl"
-        class="mt-4 w-full"
-      >
-        <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
-        >
-          <TabsTrigger
-            value="stats"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-chart class="size-4" />
-            آمار بازی
-          </TabsTrigger>
-          <TabsTrigger
-            value="career"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-users class="size-4" />
-            سوابق و تیم‌ها
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="stats" class="mt-3">
-          <ViewPublicUserStatsTab
-            :available-scopes="user.availableScopes"
-            :scope="scope"
-            :stats="userStats"
-            :stats-loading="userStatsLoading"
-            :game-log="userGameLog"
-            :game-log-meta="userGameLogMeta"
-            :game-log-loading="userGameLogLoading"
-            :game-log-reloading="gameLogPage === 1 && userGameLogLoading"
-            :game-log-initialized="userGameLogInitialized"
-            @update:scope="onScopeChange"
-            @load-more="loadMoreGameLog"
-          />
-        </TabsContent>
-
-        <TabsContent value="career" class="mt-3">
-          <ViewPublicUserCareerTab :career-history="user.careerHistory" />
-        </TabsContent>
-      </Tabs>
-
-      <div v-else class="mt-4 flex flex-col gap-2">
+        <!-- Desktop: scoring donut chart right beneath player card -->
         <div
-          class="flex items-center gap-2 px-1 text-gray-600 dark:text-gray-200"
+          v-if="showStatsTab && userStats && userStats.gamesPlayed > 0"
+          class="hidden lg:block"
         >
-          <icon-users class="size-3.75" />
-          <span class="text-[11px] font-medium">سوابق و تیم‌ها</span>
+          <ViewPublicUserScoringDonutChart
+            :totals="userStats.totals"
+            :avg-points="userStats.perGame.points"
+          />
         </div>
-        <ViewPublicUserCareerTab :career-history="user.careerHistory" />
       </div>
-    </template>
+
+      <div class="lg:col-span-8 min-w-0">
+        <Tabs
+          v-if="showStatsTab"
+          v-model="activeTab"
+          dir="rtl"
+          class="mt-4 lg:mt-0 w-full"
+        >
+          <!-- Tabs bar + desktop rounded filter button opposite it -->
+          <div class="flex items-center justify-between gap-3">
+            <TabsList
+              class="w-full lg:max-w-sm h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+            >
+              <TabsTrigger
+                value="stats"
+                class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-chart class="size-4" />
+                آمار بازی
+              </TabsTrigger>
+              <TabsTrigger
+                value="career"
+                class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-users class="size-4" />
+                سوابق و تیم‌ها
+              </TabsTrigger>
+            </TabsList>
+
+            <Button
+              v-if="hasAnyScopeOption && activeTab === 'stats'"
+              size="sm"
+              variant="outline"
+              class="relative hidden lg:inline-flex bg-card rounded-full h-11 px-5 shrink-0"
+              aria-label="فیلتر بازه مسابقات"
+              @click="scopeFilterOpen = true"
+            >
+              <icon-filter class="size-4" />
+              فیلتر بازه
+              <span
+                v-if="hasActiveScope"
+                class="absolute -top-1 -inset-s-1 size-2.5 rounded-full bg-sport-accent ring-2 ring-background"
+              />
+            </Button>
+          </div>
+
+          <TabsContent value="stats" class="mt-3">
+            <ViewPublicUserStatsTab
+              :available-scopes="user.availableScopes"
+              :scope="scope"
+              :stats="userStats"
+              :stats-loading="userStatsLoading"
+              :game-log="userGameLog"
+              :game-log-meta="userGameLogMeta"
+              :game-log-loading="userGameLogLoading"
+              :game-log-reloading="gameLogPage === 1 && userGameLogLoading"
+              :game-log-initialized="userGameLogInitialized"
+              @update:scope="onScopeChange"
+              @load-more="loadMoreGameLog"
+            />
+          </TabsContent>
+
+          <TabsContent value="career" class="mt-3">
+            <ViewPublicUserCareerTab :career-history="user.careerHistory" />
+          </TabsContent>
+        </Tabs>
+
+        <div v-else class="mt-4 lg:mt-0 flex flex-col gap-2">
+          <div
+            class="flex items-center gap-2 px-1 text-gray-600 dark:text-gray-200"
+          >
+            <icon-users class="size-3.75" />
+            <span class="text-[11px] font-medium">سوابق و تیم‌ها</span>
+          </div>
+          <ViewPublicUserCareerTab :career-history="user.careerHistory" />
+        </div>
+      </div>
+
+      <ViewPublicScopeFilterDrawer
+        v-if="hasAnyScopeOption"
+        v-model:open="scopeFilterOpen"
+        :available-scopes="user.availableScopes"
+        :model-value="scope"
+        @apply="applyScopeFromHeader"
+      />
+    </div>
   </div>
 </template>
 
@@ -233,6 +278,32 @@ const loadMoreGameLog = () => {
   fetchGameLog(true);
 };
 
+const scopeFilterOpen = ref(false);
+
+const hasActiveScope = computed(
+  () =>
+    scope.value.seasonId !== null ||
+    scope.value.ageCategoryId !== null ||
+    scope.value.seriesId !== null ||
+    scope.value.editionId !== null,
+);
+
+const hasAnyScopeOption = computed(() => {
+  const scopes = user.value?.availableScopes;
+  if (!scopes) return false;
+  return (
+    scopes.seasons.length > 0 ||
+    scopes.ageCategories.length > 0 ||
+    scopes.series.length > 0 ||
+    scopes.editions.length > 0
+  );
+});
+
+const applyScopeFromHeader = (next: ScopeFilterValue) => {
+  scopeFilterOpen.value = false;
+  onScopeChange(next);
+};
+
 const onScopeChange = (next: ScopeFilterValue) => {
   scope.value = next;
   if (!userId.value || !showStatsTab.value) return;
@@ -278,7 +349,7 @@ const handleBack = () => {
   if (window.history.length > 1) {
     router.back();
   } else {
-    navigateTo("/");
+    navigateTo("/competitions");
   }
 };
 </script>

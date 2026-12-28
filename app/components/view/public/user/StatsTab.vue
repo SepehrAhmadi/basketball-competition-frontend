@@ -1,6 +1,7 @@
 <template>
   <div class="flex flex-col gap-3">
     <ViewPublicScopeFilterBar
+      class="lg:hidden"
       :available-scopes="availableScopes"
       :model-value="scope"
       @update:model-value="emit('update:scope', $event)"
@@ -129,15 +130,18 @@
         </CardContent>
       </Card>
 
-      <ViewPublicUserFormAreaChart
-        v-if="gameLog.length >= 2"
-        :game-log="gameLog"
-      />
+      <div class="grid grid-cols-1 gap-3">
+        <ViewPublicUserFormAreaChart
+          v-if="gameLog.length >= 2"
+          :game-log="gameLog"
+        />
 
-      <ViewPublicUserScoringDonutChart
-        :totals="stats.totals"
-        :avg-points="stats.perGame.points"
-      />
+        <ViewPublicUserScoringDonutChart
+          class="lg:hidden"
+          :totals="stats.totals"
+          :avg-points="stats.perGame.points"
+        />
+      </div>
     </template>
 
     <!-- Game Log -->
@@ -208,7 +212,7 @@
         :loading="gameLogLoading && !gameLogReloading"
         @load-more="emit('loadMore')"
       >
-        <div class="flex flex-col gap-2">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
           <NuxtLink
             v-for="item in gameLog"
             :key="`log-${item.gameId}`"

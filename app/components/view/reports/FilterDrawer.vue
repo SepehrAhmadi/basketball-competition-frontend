@@ -1,14 +1,11 @@
 <template>
-  <Drawer :open="open" @update:open="emit('update:open', $event)">
-    <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-      <DrawerHeader>
-        <DrawerTitle>فیلتر بازه گزارشات</DrawerTitle>
-        <DrawerDescription>
-          آمار و رکوردها را بر اساس فصل، رده سنی، لیگ یا دوره مشخص محدود کنید
-        </DrawerDescription>
-      </DrawerHeader>
-
-      <div class="flex flex-col gap-4 px-4 overflow-y-auto flex-1">
+  <LayoutResponsiveSheet
+    :open="open"
+    title="فیلتر بازه گزارشات"
+    description="آمار و رکوردها را بر اساس فصل، رده سنی، لیگ یا دوره مشخص محدود کنید"
+    @update:open="emit('update:open', $event)"
+  >
+    <div class="flex flex-col gap-4 px-4 py-4 overflow-y-auto flex-1">
         <div class="flex flex-col gap-1">
           <CustomLabel label="فصل" />
           <Select v-model="draftSeasonId" dir="rtl">
@@ -98,16 +95,15 @@
         </div>
       </div>
 
-      <DrawerFooter>
-        <Button class="dark:text-gray-300" @click="applyFilters">
-          اعمال فیلتر
-        </Button>
-        <Button variant="outline" @click="clearFilters">
-          همه لیگ‌ها و دوره‌ها
-        </Button>
-      </DrawerFooter>
-    </DrawerContent>
-  </Drawer>
+    <template #footer>
+      <Button class="dark:text-gray-300" @click="applyFilters">
+        اعمال فیلتر
+      </Button>
+      <Button variant="outline" @click="clearFilters">
+        همه لیگ‌ها و دوره‌ها
+      </Button>
+    </template>
+  </LayoutResponsiveSheet>
 </template>
 
 <script setup lang="ts">

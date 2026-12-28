@@ -1,8 +1,8 @@
 <template>
   <div class="flex flex-col gap-3">
-    <div v-if="isFirstLoading" class="flex flex-col gap-2" aria-hidden="true">
+    <div v-if="isFirstLoading" class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3" aria-hidden="true">
       <Card
-        v-for="n in 3"
+        v-for="n in 4"
         :key="`game-skeleton-${n}`"
         class="w-full shadow-xs! rounded-4xl gap-3 py-4"
       >
@@ -61,7 +61,7 @@
         :loading="gamesLoading"
         @load-more="loadMoreGames"
       >
-        <div class="flex flex-col">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3">
           <Card
             v-for="game in games"
             :key="game.id"
@@ -70,7 +70,7 @@
             :aria-label="`مشاهده جزئیات بازی ${game.homeTeam?.team?.name ?? ''} مقابل ${game.awayTeam?.team?.name ?? ''}`"
             :class="
               cn(
-                'w-full shadow-xs! rounded-4xl gap-3 py-4 mb-2 cursor-pointer transition-colors hover:border-gray-300 dark:hover:border-gray-700',
+                'w-full shadow-xs! rounded-4xl gap-3 py-4 cursor-pointer transition-colors hover:border-gray-300 dark:hover:border-gray-700',
                 game.status === 'CANCELED' && 'opacity-60',
               )
             "
@@ -257,138 +257,137 @@
       </InfiniteScroll>
     </template>
 
-    <Drawer :open="filterOpen" @update:open="filterOpen = $event">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>فیلتر بازی‌ها</DrawerTitle>
-          <DrawerDescription>بازی‌ها را فیلتر کنید</DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
-          <div class="flex flex-col gap-1">
-            <CustomLabel label="جستجو" />
-            <div class="relative">
-              <icon-search
-                class="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4.5 text-gray-400"
-              />
-              <Input
-                v-model="draft.search"
-                placeholder="نام تیم"
-                aria-label="جستجوی تیم"
-                class="ps-9"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <CustomLabel label="وضعیت" />
-            <Select v-model="draft.status" dir="rtl">
-              <SelectTrigger class="w-full" aria-label="انتخاب وضعیت بازی">
-                <SelectValue placeholder="همه" />
-              </SelectTrigger>
-              <SelectContent dir="rtl">
-                <SelectGroup>
-                  <SelectItem value="all" class="px-3"> همه </SelectItem>
-                  <SelectItem
-                    v-for="option in statusOptions"
-                    :key="option.value"
-                    :value="option.value"
-                    class="px-3"
-                  >
-                    {{ option.label }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div v-if="groups.length > 0" class="flex flex-col gap-1">
-            <CustomLabel label="گروه" />
-            <Select v-model="draft.groupId" dir="rtl">
-              <SelectTrigger class="w-full" aria-label="انتخاب گروه">
-                <SelectValue placeholder="همه" />
-              </SelectTrigger>
-              <SelectContent dir="rtl">
-                <SelectGroup>
-                  <SelectItem value="all" class="px-3"> همه </SelectItem>
-                  <SelectItem
-                    v-for="group in groups"
-                    :key="group.id"
-                    :value="String(group.id)"
-                    class="px-3"
-                  >
-                    {{ group.name }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <CustomLabel label="تیم" />
-            <Select v-model="draft.leagueTeamId" dir="rtl">
-              <SelectTrigger class="w-full" aria-label="انتخاب تیم">
-                <SelectValue placeholder="همه" />
-              </SelectTrigger>
-              <SelectContent dir="rtl">
-                <SelectGroup>
-                  <SelectItem value="all" class="px-3"> همه </SelectItem>
-                  <SelectItem
-                    v-for="option in teamOptionsForDraft"
-                    :key="option.value"
-                    :value="String(option.value)"
-                    class="px-3"
-                  >
-                    {{ option.label }}
-                  </SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <CustomLabel label="از تاریخ" />
-            <component
-              :is="DatePickerComponent"
-              v-if="DatePickerComponent"
-              v-model="draft.dateFrom"
-              simple
-              type="date"
-              id="game-filter-dateFrom"
-              format="jYYYY/jMM/jDD"
-              display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
-              color="#1d202e"
-              aria-label="از تاریخ"
+    <LayoutResponsiveSheet
+      :open="filterOpen"
+      title="فیلتر بازی‌ها"
+      description="بازی‌ها را فیلتر کنید"
+      mobile-content-class="h-screen max-h-screen mt-0 rounded-none"
+      @update:open="filterOpen = $event"
+    >
+      <div class="flex flex-col gap-4 px-4 overflow-y-auto">
+        <div class="flex flex-col gap-1">
+          <CustomLabel label="جستجو" />
+          <div class="relative">
+            <icon-search
+              class="absolute inset-s-3 top-1/2 -translate-y-1/2 size-4.5 text-gray-400"
             />
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <CustomLabel label="تا تاریخ" />
-            <component
-              :is="DatePickerComponent"
-              v-if="DatePickerComponent"
-              v-model="draft.dateTo"
-              simple
-              type="date"
-              id="game-filter-dateTo"
-              format="jYYYY/jMM/jDD"
-              display-format="jYYYY/jMM/jDD"
-              class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
-              color="#1d202e"
-              aria-label="تا تاریخ"
+            <Input
+              v-model="draft.search"
+              placeholder="نام تیم"
+              aria-label="جستجوی تیم"
+              class="ps-9"
             />
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button class="dark:text-gray-300" @click="applyFilters">
-            اعمال فیلتر
-          </Button>
-          <Button variant="outline" @click="clearFilters"> حذف فیلترها </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+        <div class="flex flex-col gap-1">
+          <CustomLabel label="وضعیت" />
+          <Select v-model="draft.status" dir="rtl">
+            <SelectTrigger class="w-full" aria-label="انتخاب وضعیت بازی">
+              <SelectValue placeholder="همه" />
+            </SelectTrigger>
+            <SelectContent dir="rtl">
+              <SelectGroup>
+                <SelectItem value="all" class="px-3"> همه </SelectItem>
+                <SelectItem
+                  v-for="option in statusOptions"
+                  :key="option.value"
+                  :value="option.value"
+                  class="px-3"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div v-if="groups.length > 0" class="flex flex-col gap-1">
+          <CustomLabel label="گروه" />
+          <Select v-model="draft.groupId" dir="rtl">
+            <SelectTrigger class="w-full" aria-label="انتخاب گروه">
+              <SelectValue placeholder="همه" />
+            </SelectTrigger>
+            <SelectContent dir="rtl">
+              <SelectGroup>
+                <SelectItem value="all" class="px-3"> همه </SelectItem>
+                <SelectItem
+                  v-for="group in groups"
+                  :key="group.id"
+                  :value="String(group.id)"
+                  class="px-3"
+                >
+                  {{ group.name }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <CustomLabel label="تیم" />
+          <Select v-model="draft.leagueTeamId" dir="rtl">
+            <SelectTrigger class="w-full" aria-label="انتخاب تیم">
+              <SelectValue placeholder="همه" />
+            </SelectTrigger>
+            <SelectContent dir="rtl">
+              <SelectGroup>
+                <SelectItem value="all" class="px-3"> همه </SelectItem>
+                <SelectItem
+                  v-for="option in teamOptionsForDraft"
+                  :key="option.value"
+                  :value="String(option.value)"
+                  class="px-3"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <CustomLabel label="از تاریخ" />
+          <component
+            :is="DatePickerComponent"
+            v-if="DatePickerComponent"
+            v-model="draft.dateFrom"
+            simple
+            type="date"
+            id="game-filter-dateFrom"
+            format="jYYYY/jMM/jDD"
+            display-format="jYYYY/jMM/jDD"
+            class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
+            color="#1d202e"
+            aria-label="از تاریخ"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <CustomLabel label="تا تاریخ" />
+          <component
+            :is="DatePickerComponent"
+            v-if="DatePickerComponent"
+            v-model="draft.dateTo"
+            simple
+            type="date"
+            id="game-filter-dateTo"
+            format="jYYYY/jMM/jDD"
+            display-format="jYYYY/jMM/jDD"
+            class="default-scroll tw:text-gray-300! tw:text-[12px]! tw:text-center!"
+            color="#1d202e"
+            aria-label="تا تاریخ"
+          />
+        </div>
+      </div>
+
+      <template #footer>
+        <Button class="dark:text-gray-300" @click="applyFilters">
+          اعمال فیلتر
+        </Button>
+        <Button variant="outline" @click="clearFilters"> حذف فیلترها </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

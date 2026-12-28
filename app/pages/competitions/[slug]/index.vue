@@ -1,7 +1,7 @@
 <template>
-  <div class="mt-2 px-3">
+  <div class="mt-2 px-3 lg:px-0">
     <!-- Season chips bar -->
-    <div v-if="seriesDetailLoading" class="flex items-center gap-2 mb-3 overflow-x-auto pb-1" aria-hidden="true">
+    <div v-if="seriesDetailLoading" class="flex items-center gap-2 mb-3 lg:mb-5 overflow-x-auto pb-1" aria-hidden="true">
       <Skeleton
         v-for="n in 4"
         :key="`season-chip-skeleton-${n}`"
@@ -11,7 +11,7 @@
 
     <div
       v-else-if="seasonEntries.length > 0"
-      class="flex items-center gap-2 mb-3 overflow-x-auto pb-1 no-scrollbar"
+      class="flex items-center gap-2 mb-3 lg:mb-5 overflow-x-auto pb-1 no-scrollbar"
     >
       <button
         v-for="entry in seasonEntries"
@@ -130,12 +130,26 @@
     </Card>
 
     <!-- Edition detail card -->
-    <template v-else>
-      <Card
-        v-if="leagueDetailLoading && !leagueDetail"
-        class="w-full shadow-xs! rounded-4xl py-5 gap-4"
-        aria-hidden="true"
+    <div
+      v-else
+      class="lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start"
+    >
+      <!-- Right Column: Sticky Edition Info Card + Registration Requests (hidden on desktop when Bracket tab is active) -->
+      <div
+        :class="
+          cn(
+            'min-w-0',
+            activeTab === 'bracket'
+              ? 'lg:hidden'
+              : 'lg:col-span-4 lg:sticky lg:top-24',
+          )
+        "
       >
+        <Card
+          v-if="leagueDetailLoading && !leagueDetail"
+          class="w-full shadow-xs! rounded-4xl py-5 gap-4"
+          aria-hidden="true"
+        >
         <CardContent class="tw-py-2 flex flex-col gap-3">
           <div class="flex justify-between items-start gap-2">
             <div class="flex justify-start items-center gap-3">
@@ -346,52 +360,63 @@
           </div>
         </Transition>
       </div>
+      </div>
 
-      <Tabs
-        v-model="activeTab"
-        dir="rtl"
-        class="mt-4 w-full"
+      <!-- Left Column: Tabs (2-col groups & games; full-width on bracket tab) -->
+      <div
+        :class="
+          cn(
+            'min-w-0',
+            activeTab === 'bracket' ? 'lg:col-span-12' : 'lg:col-span-8',
+          )
+        "
       >
-        <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+        <Tabs
+          v-model="activeTab"
+          dir="rtl"
+          class="mt-4 lg:mt-0 w-full"
         >
-          <TabsTrigger
-            v-if="showGroupsTab"
-            value="groups"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+          <TabsList
+            class="w-full lg:max-w-md h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
           >
-            <icon-users class="size-4" />
-            گروه‌ها
-          </TabsTrigger>
-          <TabsTrigger
-            value="games"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-date class="size-4" />
-            مسابقات
-          </TabsTrigger>
-          <TabsTrigger
-            value="bracket"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-cup class="size-4" />
-            براکت
-          </TabsTrigger>
-        </TabsList>
+            <TabsTrigger
+              v-if="showGroupsTab"
+              value="groups"
+              class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            >
+              <icon-users class="size-4" />
+              گروه‌ها
+            </TabsTrigger>
+            <TabsTrigger
+              value="games"
+              class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            >
+              <icon-date class="size-4" />
+              مسابقات
+            </TabsTrigger>
+            <TabsTrigger
+              value="bracket"
+              class="rounded-full text-[11px] lg:text-xs data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            >
+              <icon-cup class="size-4" />
+              براکت
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent v-if="showGroupsTab" value="groups" class="mt-3">
-          <ViewCompetitionLeagueGroupList :league-id="selectedEditionId" />
-        </TabsContent>
+          <TabsContent v-if="showGroupsTab" value="groups" class="mt-3">
+            <ViewCompetitionLeagueGroupList :league-id="selectedEditionId" />
+          </TabsContent>
 
-        <TabsContent value="games" class="mt-3">
-          <ViewCompetitionLeagueGameList :league-id="selectedEditionId" />
-        </TabsContent>
+          <TabsContent value="games" class="mt-3">
+            <ViewCompetitionLeagueGameList :league-id="selectedEditionId" />
+          </TabsContent>
 
-        <TabsContent value="bracket" class="mt-3">
-          <ViewCompetitionLeagueBracketView :league-id="selectedEditionId" />
-        </TabsContent>
-      </Tabs>
-    </template>
+          <TabsContent value="bracket" class="mt-3">
+            <ViewCompetitionLeagueBracketView :league-id="selectedEditionId" />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
 
     <ViewLeagueRegisterTeamDrawer
       v-model:open="registerOpen"

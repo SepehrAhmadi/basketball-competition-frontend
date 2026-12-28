@@ -308,7 +308,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div dir="rtl" class="mt-2 px-3 flex flex-col gap-3">
+  <div dir="rtl" class="mt-2 px-3 lg:px-0 flex flex-col gap-3 lg:gap-5">
     <!-- Top Action Bar -->
     <div class="flex items-center justify-between gap-2">
       <Button
@@ -403,12 +403,12 @@ onUnmounted(() => {
       <Card
         :class="
           cn(
-            'w-full shadow-xs! rounded-4xl gap-3 py-4',
+            'w-full shadow-xs! rounded-4xl gap-3 py-4 lg:py-6',
             game.status === 'CANCELED' && 'opacity-60',
           )
         "
       >
-        <CardContent class="px-4 flex flex-col gap-3">
+        <CardContent class="px-4 lg:px-8 flex flex-col gap-3 lg:gap-5">
           <!-- Context Badges + Status -->
           <div
             class="flex justify-between items-center gap-2 text-[10px] text-gray-600 dark:text-gray-300"
@@ -458,11 +458,11 @@ onUnmounted(() => {
           </div>
 
           <!-- Teams & Big Scoreboard -->
-          <div class="flex items-center justify-between gap-2 py-1">
+          <div class="flex items-center justify-between gap-2 lg:gap-6 py-1 lg:py-2 max-w-3xl lg:mx-auto w-full">
             <!-- Home Team -->
-            <div class="flex flex-col items-center gap-1.5 min-w-0 flex-1">
+            <div class="flex flex-col items-center gap-1.5 lg:gap-2 min-w-0 flex-1">
               <div
-                class="shrink-0 w-12 h-12 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                class="shrink-0 w-12 h-12 lg:w-18 lg:h-18 rounded-full border border-gray-300 bg-primary overflow-hidden"
               >
                 <img
                   v-if="game.homeTeam?.team?.logoUrl"
@@ -480,7 +480,7 @@ onUnmounted(() => {
               <span
                 :class="
                   cn(
-                    'text-[12px] font-semibold truncate max-w-full text-center',
+                    'text-[12px] lg:text-base font-semibold truncate max-w-full text-center',
                     game.status === 'CANCELED' && 'line-through',
                     game.winnerLeagueTeamId === game.homeTeam?.leagueTeamId &&
                       'font-bold',
@@ -491,7 +491,7 @@ onUnmounted(() => {
               </span>
               <span
                 v-if="game.homeTeam?.organization"
-                class="text-[9px] text-gray-500 dark:text-gray-400 truncate max-w-full text-center"
+                class="text-[9px] lg:text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center"
               >
                 {{ game.homeTeam.organization.name }}
               </span>
@@ -499,24 +499,24 @@ onUnmounted(() => {
 
             <!-- Score / VS Center -->
             <div
-              class="flex flex-col items-center justify-center gap-1.5 shrink-0 min-w-24"
+              class="flex flex-col items-center justify-center gap-1.5 lg:gap-2 shrink-0 min-w-24 lg:min-w-44"
             >
-              <div v-if="hasScore" class="flex items-center gap-1.5">
+              <div v-if="hasScore" class="flex items-center gap-1.5 lg:gap-3">
                 <span
                   :class="
                     cn(
-                      'px-3 py-1.5 rounded-2xl text-lg font-bold tabular-nums min-w-11 text-center',
+                      'px-3 py-1.5 lg:px-5 lg:py-2.5 rounded-2xl text-lg lg:text-3xl font-bold tabular-nums min-w-11 lg:min-w-16 text-center',
                       getScoreClass('home'),
                     )
                   "
                 >
                   {{ game.homeScore }}
                 </span>
-                <span class="text-xs font-bold text-gray-400">-</span>
+                <span class="text-xs lg:text-lg font-bold text-gray-400">-</span>
                 <span
                   :class="
                     cn(
-                      'px-3 py-1.5 rounded-2xl text-lg font-bold tabular-nums min-w-11 text-center',
+                      'px-3 py-1.5 lg:px-5 lg:py-2.5 rounded-2xl text-lg lg:text-3xl font-bold tabular-nums min-w-11 lg:min-w-16 text-center',
                       getScoreClass('away'),
                     )
                   "
@@ -526,13 +526,13 @@ onUnmounted(() => {
               </div>
               <span
                 v-else
-                class="text-base font-bold leading-none text-gray-700 dark:text-gray-200"
+                class="text-base lg:text-2xl font-bold leading-none text-gray-700 dark:text-gray-200"
               >
                 VS
               </span>
 
               <div
-                class="flex flex-col items-center leading-tight text-[9px] text-gray-500 dark:text-gray-400"
+                class="flex flex-col items-center leading-tight text-[9px] lg:text-xs text-gray-500 dark:text-gray-400"
               >
                 <span v-if="game.scheduledDate">{{ game.scheduledDate }}</span>
                 <span v-else>تاریخ نامشخص</span>
@@ -541,9 +541,9 @@ onUnmounted(() => {
             </div>
 
             <!-- Away Team -->
-            <div class="flex flex-col items-center gap-1.5 min-w-0 flex-1">
+            <div class="flex flex-col items-center gap-1.5 lg:gap-2 min-w-0 flex-1">
               <div
-                class="shrink-0 w-12 h-12 rounded-full border border-gray-300 bg-primary overflow-hidden"
+                class="shrink-0 w-12 h-12 lg:w-18 lg:h-18 rounded-full border border-gray-300 bg-primary overflow-hidden"
               >
                 <img
                   v-if="game.awayTeam?.team?.logoUrl"
@@ -561,7 +561,7 @@ onUnmounted(() => {
               <span
                 :class="
                   cn(
-                    'text-[12px] font-semibold truncate max-w-full text-center',
+                    'text-[12px] lg:text-base font-semibold truncate max-w-full text-center',
                     game.status === 'CANCELED' && 'line-through',
                     game.winnerLeagueTeamId === game.awayTeam?.leagueTeamId &&
                       'font-bold',
@@ -572,7 +572,7 @@ onUnmounted(() => {
               </span>
               <span
                 v-if="game.awayTeam?.organization"
-                class="text-[9px] text-gray-500 dark:text-gray-400 truncate max-w-full text-center"
+                class="text-[9px] lg:text-xs text-gray-500 dark:text-gray-400 truncate max-w-full text-center"
               >
                 {{ game.awayTeam.organization.name }}
               </span>
@@ -593,9 +593,9 @@ onUnmounted(() => {
       </Card>
 
       <!-- 2-Tab Navigation -->
-      <Tabs v-model="activeTab" dir="rtl" class="w-full gap-3">
+      <Tabs v-model="activeTab" dir="rtl" class="w-full gap-3 lg:gap-5">
         <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+          class="w-full lg:max-w-md lg:mx-auto h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
         >
           <TabsTrigger
             value="overview"
