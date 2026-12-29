@@ -33,6 +33,7 @@ export function useOrganizerSeasonsActions(state: StateType) {
     pageSize?: number;
     status?: SeasonStatusFilter | null;
     organizerId?: number;
+    append?: boolean;
   }): Promise<OrganizerSeasonItem[]> => {
     const organizerApi = useOrganizerApi();
     const targetId = organizerApi.resolveOrganizerId(options?.organizerId);
@@ -44,6 +45,7 @@ export function useOrganizerSeasonsActions(state: StateType) {
 
     const page = options?.page ?? 1;
     const pageSize = options?.pageSize ?? 10;
+    const append = Boolean(options?.append && page > 1);
     const params: Record<string, string | number> = { page, pageSize };
     if (options?.status) {
       params.status = options.status;
@@ -66,14 +68,22 @@ export function useOrganizerSeasonsActions(state: StateType) {
 
       const data = res.data?.data;
       const items = Array.isArray(data?.items) ? data.items : [];
-      state.seasons.value = items;
+      if (append) {
+        const seen = new Set(state.seasons.value.map((s) => s.id));
+        state.seasons.value = [
+          ...state.seasons.value,
+          ...items.filter((item) => !seen.has(item.id)),
+        ];
+      } else {
+        state.seasons.value = items;
+      }
       state.meta.value = {
-        total: typeof data?.total === "number" ? data.total : items.length,
+        total: typeof data?.total === "number" ? data.total : state.seasons.value.length,
         page: typeof data?.page === "number" ? data.page : page,
         pageSize: typeof data?.pageSize === "number" ? data.pageSize : pageSize,
       };
       state.loaded.value = true;
-      return items;
+      return state.seasons.value;
     } catch (err: any) {
       if (requestId !== listReqId) return state.seasons.value;
       const message =

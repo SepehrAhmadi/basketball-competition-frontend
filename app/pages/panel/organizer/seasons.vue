@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import InfiniteScroll from "~/components/InfiniteScroll.vue";
 import TablePageSize from "~/components/table/TablePageSize.vue";
-import TablePagination from "~/components/table/TablePagination.vue";
 import SeasonCard from "~/components/view/organizer/seasons/SeasonCard.vue";
 import SeasonFormSheet from "~/components/view/organizer/seasons/SeasonFormSheet.vue";
 import SeasonTable from "~/components/view/organizer/seasons/SeasonTable.vue";
@@ -51,9 +51,11 @@ const canCreate = computed(() => hasPermission("seasons.create"));
 const canUpdate = computed(() => hasPermission("seasons.update"));
 const canDelete = computed(() => hasPermission("seasons.delete"));
 
+const DEFAULT_CARD_PAGE_SIZE = 10;
+
 const viewMode = ref<"card" | "table">("card");
 const page = ref(1);
-const pageSize = ref(10);
+const pageSize = ref(DEFAULT_CARD_PAGE_SIZE);
 const selectedStatus = ref<"ALL" | SeasonStatusFilter>("ALL");
 
 const sheetOpen = ref(false);
@@ -66,22 +68,58 @@ const deleteTarget = ref<OrganizerSeasonItem | null>(null);
 
 const totalItems = computed(() => seasonsStore.meta.total);
 const isFiltered = computed(() => selectedStatus.value !== "ALL");
+const hasMoreCards = computed(
+  () =>
+    seasonsStore.seasons.length > 0 &&
+    seasonsStore.seasons.length < totalItems.value,
+);
 
 let suppressQueryWatch = false;
 
-const loadSeasons = async () => {
+const loadSeasons = async (options?: { append?: boolean }) => {
   if (!workspaceStore.activeOrganizerId || !canView.value) return;
+  const effectivePageSize =
+    viewMode.value === "card" ? DEFAULT_CARD_PAGE_SIZE : pageSize.value;
   await seasonsStore.fetchSeasons({
     page: page.value,
-    pageSize: pageSize.value,
+    pageSize: effectivePageSize,
     status: selectedStatus.value === "ALL" ? null : selectedStatus.value,
     organizerId: workspaceStore.activeOrganizerId,
+    append: options?.append,
+  });
+};
+
+const loadMoreCards = () => {
+  if (
+    viewMode.value !== "card" ||
+    seasonsStore.loading ||
+    !hasMoreCards.value
+  ) {
+    return;
+  }
+  suppressQueryWatch = true;
+  page.value += 1;
+  void loadSeasons({ append: true }).finally(() => {
+    suppressQueryWatch = false;
   });
 };
 
 watch([page, pageSize, selectedStatus], () => {
   if (suppressQueryWatch) return;
   void loadSeasons();
+});
+
+watch(viewMode, (mode, prev) => {
+  if (mode === prev) return;
+  suppressQueryWatch = true;
+  page.value = 1;
+  if (mode === "card") {
+    pageSize.value = DEFAULT_CARD_PAGE_SIZE;
+  }
+  nextTick(() => {
+    suppressQueryWatch = false;
+    void loadSeasons();
+  });
 });
 
 const handleStatusChange = (value: unknown) => {
@@ -174,7 +212,11 @@ const handleSheetSubmit = async (payload: CreateOrganizerSeasonPayload) => {
     if (updated) {
       sheetOpen.value = false;
       selectedSeason.value = null;
-      await loadSeasons();
+      if (viewMode.value === "card" && page.value !== 1) {
+        page.value = 1;
+      } else {
+        await loadSeasons();
+      }
     }
   }
 };
@@ -192,6 +234,15 @@ const confirmDelete = async () => {
 
   deleteDialogOpen.value = false;
   deleteTarget.value = null;
+
+  if (viewMode.value === "card") {
+    if (page.value !== 1) {
+      page.value = 1;
+    } else {
+      await loadSeasons();
+    }
+    return;
+  }
 
   if (seasonsStore.seasons.length <= 1 && page.value > 1) {
     page.value -= 1;
@@ -311,8 +362,9 @@ onMounted(() => {
               </SelectContent>
             </Select>
 
-            <!-- Page Size -->
+            <!-- Page Size (Table mode only; Card mode uses InfiniteScroll with default count) -->
             <TablePageSize
+              v-if="viewMode === 'table'"
               :model-value="pageSize"
               @update:model-value="handlePageSizeChange"
             />
@@ -480,16 +532,16 @@ onMounted(() => {
           </CardContent>
         </Card>
 
-        <!-- Seasons Card Grid + Pagination -->
-        <template v-else>
-          <div
-            class="grid grid-cols-1 gap-3.5 lg:grid-cols-2"
-            :class="
-              seasonsStore.loading
-                ? 'pointer-events-none opacity-60 transition-opacity'
-                : 'transition-opacity'
-            "
-          >
+        <!-- Seasons Card Grid + InfiniteScroll -->
+        <InfiniteScroll
+          v-else
+          :has-more="hasMoreCards"
+          :loading="seasonsStore.loading"
+          :show-end-message="seasonsStore.seasons.length > DEFAULT_CARD_PAGE_SIZE"
+          end-text="همه فصل‌ها نمایش داده شد."
+          @load-more="loadMoreCards"
+        >
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
             <SeasonCard
               v-for="season in seasonsStore.seasons"
               :key="season.id"
@@ -503,18 +555,7 @@ onMounted(() => {
               @delete="openDeleteDialog"
             />
           </div>
-
-          <Card
-            v-if="totalItems > 0"
-            class="gap-0 overflow-hidden rounded-2xl py-0 shadow-xs!"
-          >
-            <TablePagination
-              v-model:page="page"
-              v-model:items-per-page="pageSize"
-              :items-length="totalItems"
-            />
-          </Card>
-        </template>
+        </InfiniteScroll>
       </template>
 
       <!-- TABLE VIEW -->
