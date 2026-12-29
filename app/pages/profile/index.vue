@@ -110,46 +110,24 @@
       </button>
     </div>
 
-    <AlertDialog
+    <ConfirmDialog
       :open="logoutDialogOpen"
+      title="خروج از حساب کاربری"
+      description="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
+      confirm-text="بله، خارج شو"
+      variant="destructive"
+      icon="logout"
+      :loading="authStore.loading"
       @update:open="(v) => (logoutDialogOpen = v)"
-    >
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>خروج از حساب کاربری</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="authStore.loading"
-            @click="handleLogout"
-          >
-            <Spinner v-if="authStore.loading" />
-            <span v-else>بله، خارج شو</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="handleLogout"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, type Component } from "vue";
 import { Spinner } from "~/components/ui/spinner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import defaultAvatar from "~/assets/img/avatar.png";
 import IconDate from "~/components/icon/date.vue";
 import IconCup from "~/components/icon/cup.vue";

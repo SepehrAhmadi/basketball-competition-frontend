@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -411,30 +402,16 @@ onBeforeUnmount(() => {
       />
 
       <!-- Delete Confirmation Dialog -->
-      <AlertDialog v-model:open="deleteDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>حذف نقش</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از حذف نقش «{{ deleteTarget?.name }}» مطمئن هستید؟ این عملیات
-              قابل بازگشت نیست.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(rolesStore.deletingId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(rolesStore.deletingId)"
-              @click.prevent="confirmDelete"
-            >
-              <Spinner v-if="rolesStore.deletingId" class="size-3.5" />
-              <span v-else>بله، حذف شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="حذف نقش"
+        :description="`آیا از حذف نقش «${deleteTarget?.name ?? ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`"
+        confirm-text="بله، حذف شود"
+        variant="destructive"
+        icon="trash"
+        :loading="Boolean(rolesStore.deletingId)"
+        @confirm="confirmDelete"
+      />
     </template>
   </div>
 </template>

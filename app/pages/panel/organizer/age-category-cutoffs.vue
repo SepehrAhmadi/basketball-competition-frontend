@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -479,7 +470,7 @@ onMounted(() => {
 
       <!-- Filters Bar: Age Category Switcher (start/right) & Remaining Filters (end/left) -->
       <div
-        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        class="grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-row sm:items-center sm:justify-between"
       >
         <!-- Age Category Selector (WorkspaceSwitcher-style dropdown, Read-Only Platform Categories) -->
         <Skeleton
@@ -487,7 +478,7 @@ onMounted(() => {
             cutoffsStore.ageCategoriesLoading &&
             cutoffsStore.ageCategoryOptions.length === 0
           "
-          class="h-[54px] w-full rounded-2xl sm:w-64"
+          class="h-9 w-full rounded-xl sm:h-[54px] sm:w-64 sm:rounded-2xl"
           aria-hidden="true"
         />
 
@@ -495,20 +486,20 @@ onMounted(() => {
           <DropdownMenuTrigger as-child>
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border border-border/70 bg-card px-3 py-2 text-right shadow-xs transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-64"
+              class="flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-border/70 bg-card px-3 text-right shadow-xs transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-auto sm:w-auto sm:min-w-64 sm:gap-2.5 sm:rounded-2xl sm:py-2"
               aria-label="انتخاب رده سنی استاندارد پلتفرم"
             >
               <div
-                class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-sky-300"
+                class="hidden size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-sky-300 sm:flex"
               >
                 <icon-date-number class="size-4.5" aria-hidden="true" />
               </div>
 
               <div class="min-w-0 flex-1">
-                <div class="truncate text-xs font-bold text-foreground">
+                <div class="truncate text-xs font-medium text-foreground sm:font-bold">
                   {{ selectedAgeCategoryLabel }}
                 </div>
-                <div class="mt-0.5 truncate text-[10.5px] text-muted-foreground">
+                <div class="mt-0.5 hidden truncate text-[10.5px] text-muted-foreground sm:block">
                   رده‌های سنی استاندارد پلتفرم
                 </div>
               </div>
@@ -571,14 +562,14 @@ onMounted(() => {
         </DropdownMenu>
 
         <!-- Remaining Filters (left / end in RTL) -->
-        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+        <div class="contents sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-2">
           <Select
             :model-value="selectedSeasonId"
             @update:model-value="handleSeasonFilterChange"
           >
             <SelectTrigger
               size="sm"
-              class="h-9 min-w-[156px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+              class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[156px]"
               aria-label="فیلتر فصل"
             >
               <SelectValue placeholder="همه فصل‌ها" />
@@ -601,7 +592,7 @@ onMounted(() => {
             type="button"
             variant="outline"
             size="sm"
-            class="h-9 cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs"
+            class="col-span-2 h-9 w-full cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs sm:w-auto"
             @click="clearFilters"
           >
             حذف فیلترها
@@ -842,31 +833,16 @@ onMounted(() => {
       />
 
       <!-- Delete Confirmation Dialog -->
-      <AlertDialog v-model:open="deleteDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>حذف حدنصاب سنی</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از حذف حدنصاب سنی رده «{{ deleteTarget?.ageCategory.name }}»
-              در فصل «{{ deleteTarget?.season.name }}» مطمئن هستید؟ این عملیات
-              قابل بازگشت نیست.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(cutoffsStore.deletingId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(cutoffsStore.deletingId)"
-              @click.prevent="confirmDelete"
-            >
-              <Spinner v-if="cutoffsStore.deletingId" class="size-3.5" />
-              <span v-else>بله، حذف شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="حذف حدنصاب سنی"
+        :description="`آیا از حذف حدنصاب سنی رده «${deleteTarget?.ageCategory.name ?? ''}» در فصل «${deleteTarget?.season.name ?? ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`"
+        confirm-text="بله، حذف شود"
+        variant="destructive"
+        icon="trash"
+        :loading="Boolean(cutoffsStore.deletingId)"
+        @confirm="confirmDelete"
+      />
     </template>
   </div>
 </template>

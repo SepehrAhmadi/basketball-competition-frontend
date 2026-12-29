@@ -36,26 +36,11 @@
 
     <LayoutResponsiveSheet v-model:open="open">
       <template #header>
-        <div class="flex flex-row items-start justify-between gap-2 pl-6">
-          <div class="text-right">
-            <h3 class="text-base font-semibold text-foreground">نشست‌های فعال</h3>
-            <p class="mt-0.5 text-xs text-muted-foreground">
-              دستگاه‌هایی که هم‌اکنون به حساب شما متصل هستند
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="icon"
-            class="rounded-full size-8 shrink-0"
-            aria-label="بروزرسانی نشست‌ها"
-            :disabled="authStore.sessionsLoading || handlerStore.loadingBtn"
-            @click="authStore.getSessions()"
-          >
-            <icon-refresh
-              class="size-4"
-              :class="authStore.sessionsLoading ? 'animate-spin' : ''"
-            />
-          </Button>
+        <div class="text-right pl-6">
+          <h3 class="text-base font-semibold text-foreground">نشست‌های فعال</h3>
+          <p class="mt-0.5 text-xs text-muted-foreground">
+            دستگاه‌هایی که هم‌اکنون به حساب شما متصل هستند
+          </p>
         </div>
       </template>
 
@@ -117,12 +102,19 @@
                 </template>
               </Button>
 
-              <AlertDialog
+              <ConfirmDialog
                 v-else
                 :open="currentRevokeDialogOpen"
+                title="خروج از نشست فعلی"
+                description="آیا مطمئن هستید که می‌خواهید از نشست فعلی خود خارج شوید؟"
+                confirm-text="بله، خارج شو"
+                variant="destructive"
+                icon="logout"
+                :loading="handlerStore.loadingBtn"
                 @update:open="(v) => (currentRevokeDialogOpen = v)"
+                @confirm="confirmRevokeCurrent(session.id)"
               >
-                <AlertDialogTrigger as-child>
+                <template #trigger>
                   <Button
                     size="sm"
                     variant="outline"
@@ -132,37 +124,25 @@
                     <icon-logout class="size-3.5" />
                     <span>خروج</span>
                   </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent dir="rtl">
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>خروج از نشست فعلی</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      آیا مطمئن هستید که می‌خواهید از نشست فعلی خود خارج شوید؟
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>انصراف</AlertDialogCancel>
-                    <AlertDialogAction
-                      class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-                      :disabled="handlerStore.loadingBtn"
-                      @click="confirmRevokeCurrent(session.id)"
-                    >
-                      <Spinner v-if="handlerStore.loadingBtn" />
-                      <span v-else>بله، خارج شو</span>
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                </template>
+              </ConfirmDialog>
             </div>
           </template>
         </div>
 
       <template #footer>
-        <AlertDialog
+        <ConfirmDialog
           :open="logoutAllDialogOpen"
+          title="خروج از همه دستگاه‌ها"
+          description="تمام نشست‌های فعال حساب شما در موبایل، مرورگرها و سایر دستگاه‌ها لغو می‌شوند و باید دوباره وارد شوید."
+          confirm-text="بله، خروج از همه"
+          variant="destructive"
+          icon="logout"
+          :loading="handlerStore.loadingBtn || authStore.loading"
           @update:open="(v) => (logoutAllDialogOpen = v)"
+          @confirm="handleLogoutAll"
         >
-          <AlertDialogTrigger as-child>
+          <template #trigger>
             <Button
               variant="outline"
               class="w-full text-[11.5px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
@@ -175,27 +155,8 @@
               <icon-logout class="size-4" />
               <span>خروج از همه دستگاه‌ها</span>
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent dir="rtl">
-            <AlertDialogHeader>
-              <AlertDialogTitle>خروج از همه دستگاه‌ها</AlertDialogTitle>
-              <AlertDialogDescription>
-                تمام نشست‌های فعال حساب شما در موبایل، مرورگرها و سایر دستگاه‌ها لغو می‌شوند و باید دوباره وارد شوید.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>انصراف</AlertDialogCancel>
-              <AlertDialogAction
-                class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-                :disabled="handlerStore.loadingBtn || authStore.loading"
-                @click="handleLogoutAll"
-              >
-                <Spinner v-if="handlerStore.loadingBtn || authStore.loading" />
-                <span v-else>بله، خروج از همه</span>
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          </template>
+        </ConfirmDialog>
       </template>
     </LayoutResponsiveSheet>
   </div>
@@ -205,17 +166,7 @@
 import { ref } from "vue";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { useAuthStore } from "~/store/auth";
 import { useHandlerStore } from "~/store/handler";
 

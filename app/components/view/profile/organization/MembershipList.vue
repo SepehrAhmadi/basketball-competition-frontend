@@ -73,43 +73,22 @@
       </div>
     </template>
 
-    <AlertDialog v-model:open="leaveDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>خروج از تیم</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا از خروج از تیم «{{ leaveTarget?.teamName }}» به‌عنوان
-            {{ leaveTarget ? getRoleLabel(leaveTarget) : "" }} مطمئن هستید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="handlerStore.loadingBtn"
-            @click="confirmLeave"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>بله، خارج می‌شوم</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="leaveDialogOpen"
+      title="خروج از تیم"
+      :description="`آیا از خروج از تیم «${leaveTarget?.teamName ?? ''}» به‌عنوان ${leaveTarget ? getRoleLabel(leaveTarget) : ''} مطمئن هستید؟`"
+      confirm-text="بله، خارج می‌شوم"
+      variant="destructive"
+      icon="logout"
+      :loading="handlerStore.loadingBtn"
+      @confirm="confirmLeave"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { Skeleton } from "~/components/ui/skeleton";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { useOrganizationStore } from "~/store/organization";
 import { useTeamStore } from "~/store/team";
 import { useHandlerStore } from "~/store/handler";

@@ -1,21 +1,19 @@
 <template>
-  <Drawer :open="open" @update:open="emit('update:open', $event)">
-    <DrawerContent class="h-screen max-h-screen mt-0 rounded-none flex flex-col">
-      <DrawerHeader class="shrink-0">
-        <DrawerTitle>
-          {{ isApprovalRequired ? "ارسال درخواست ثبت‌نام" : "ثبت تیم در لیگ" }}
-        </DrawerTitle>
-        <DrawerDescription>
-          {{
-            isApprovalRequired
-              ? "تیم مورد نظر را انتخاب کنید تا درخواست ثبت‌نام برای ادمین ارسال شود"
-              : "تیم مورد نظر را انتخاب کنید"
-          }}
-        </DrawerDescription>
-      </DrawerHeader>
-
+  <LayoutResponsiveSheet
+    :open="open"
+    :title="isApprovalRequired ? 'ارسال درخواست ثبت‌نام' : 'ثبت تیم در لیگ'"
+    :description="
+      isApprovalRequired
+        ? 'تیم مورد نظر را انتخاب کنید تا درخواست ثبت‌نام برای ادمین ارسال شود'
+        : 'تیم مورد نظر را انتخاب کنید'
+    "
+    drawer-content-class="h-screen max-h-screen mt-0 rounded-none flex flex-col"
+    sheet-content-class="w-full sm:max-w-md p-0 gap-0"
+    @update:open="emit('update:open', $event)"
+  >
+    <div class="flex flex-col h-full min-h-0">
       <!-- Sticky filter & search controls -->
-      <div class="px-4 pb-3 flex flex-col gap-2.5 shrink-0">
+      <div class="px-4 py-3 flex flex-col gap-2.5 shrink-0 sticky top-0 z-10 bg-background/95 backdrop-blur-xs border-b border-border/40">
         <div
           class="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 px-3 py-2"
         >
@@ -56,7 +54,7 @@
       </div>
 
       <!-- Scrollable team list -->
-      <div class="flex-1 overflow-y-auto min-h-0 px-4 pb-4">
+      <div class="flex-1 overflow-y-auto min-h-0 px-4 py-3">
         <div
           v-if="eligibleTeamsLoading && eligibleTeamOptions.length === 0"
           class="flex flex-col gap-2"
@@ -231,8 +229,10 @@
           </TransitionGroup>
         </InfiniteScroll>
       </div>
+    </div>
 
-      <DrawerFooter class="shrink-0 border-t border-gray-200/70 dark:border-gray-800 pt-3 flex flex-col gap-2">
+    <template #footer>
+      <div class="w-full flex flex-col gap-2">
         <div v-if="isApprovalRequired" class="flex flex-col gap-1">
           <CustomLabel label="یادداشت برای ادمین (اختیاری)" />
           <Textarea
@@ -261,9 +261,9 @@
             }}
           </template>
         </Button>
-      </DrawerFooter>
-    </DrawerContent>
-  </Drawer>
+      </div>
+    </template>
+  </LayoutResponsiveSheet>
 </template>
 
 <script setup lang="ts">

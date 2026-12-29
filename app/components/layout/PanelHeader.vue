@@ -37,6 +37,8 @@ const pageTitle = computed(() => {
     return "حدنصاب‌های سنی";
   if (path.startsWith("/panel/organizer/league-series"))
     return "مدیریت سری لیگ‌ها";
+  if (/^\/panel\/organizer\/leagues\/[^/]+\/teams\/?$/.test(path))
+    return "مدیریت تیم‌های لیگ";
   if (path.startsWith("/panel/organizer/leagues"))
     return "مدیریت دوره‌های لیگ";
   return "پنل کاربری";

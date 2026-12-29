@@ -86,8 +86,17 @@
                 </div>
               </div>
               <div class="flex gap-2">
-                <AlertDialog v-if="teamDetail?.can?.delete">
-                  <AlertDialogTrigger as-child>
+                <ConfirmDialog
+                  v-if="teamDetail?.can?.delete"
+                  title="حذف تیم"
+                  :description="`آیا از حذف «${teamDetail?.name ?? ''}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`"
+                  confirm-text="حذف"
+                  variant="destructive"
+                  icon="trash"
+                  :loading="handlerStore.loadingBtn"
+                  @confirm="confirmDelete"
+                >
+                  <template #trigger>
                     <Button
                       class="text-[10px]"
                       size="sm"
@@ -96,28 +105,8 @@
                     >
                       <icon-trash class="size-4" />
                     </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>حذف تیم</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        آیا از حذف «{{ teamDetail?.name }}» مطمئن هستید؟ این عمل
-                        قابل بازگشت نیست.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>انصراف</AlertDialogCancel>
-                      <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                        :disabled="handlerStore.loadingBtn"
-                        @click="confirmDelete"
-                      >
-                        <Spinner v-if="handlerStore.loadingBtn" />
-                        <span v-else>حذف</span>
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  </template>
+                </ConfirmDialog>
                 <Button
                   v-if="teamDetail?.can?.edit"
                   class="text-[10px]"
@@ -160,28 +149,16 @@
     </Card>
 
     <!-- Confirm Self-Leave Dialog -->
-    <AlertDialog v-model:open="leaveDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{{ leaveActionLabel }}</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا از {{ leaveActionLabel }} در تیم «{{ teamDetail?.name }}» مطمئن
-            هستید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="handlerStore.loadingBtn"
-            @click="confirmLeave"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>بله، خارج می‌شوم</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="leaveDialogOpen"
+      :title="leaveActionLabel"
+      :description="`آیا از ${leaveActionLabel} در تیم «${teamDetail?.name ?? ''}» مطمئن هستید؟`"
+      confirm-text="بله، خارج می‌شوم"
+      variant="destructive"
+      icon="logout"
+      :loading="handlerStore.loadingBtn"
+      @confirm="confirmLeave"
+    />
 
       </div>
 
@@ -375,17 +352,7 @@
 import defaultAvatar from "../../../../assets/img/icon/team.png";
 import teamAvatar from "../../../../assets/img/icon/team.png";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 
 definePageMeta({
   middleware: ["auth", "profile-layout"],

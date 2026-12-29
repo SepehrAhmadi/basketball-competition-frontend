@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -522,8 +513,10 @@ onBeforeUnmount(() => {
         <!-- TAB: MEMBERS -->
         <TabsContent value="members" class="mt-4 flex flex-col gap-4">
           <!-- Filters Bar -->
-          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div class="relative flex-1 sm:max-w-xs">
+          <div
+            class="grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-row sm:items-center"
+          >
+            <div class="relative col-span-2 w-full sm:max-w-xs sm:flex-1">
               <icon-search
                 class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -546,7 +539,9 @@ onBeforeUnmount(() => {
             </div>
 
             <Select v-model="memberStatusFilter" dir="rtl">
-              <SelectTrigger class="h-9 w-full rounded-full bg-white text-xs dark:bg-card sm:w-40">
+              <SelectTrigger
+                class="h-9 w-full min-w-0 rounded-full bg-white text-xs dark:bg-card sm:w-40"
+              >
                 <SelectValue placeholder="وضعیت" />
               </SelectTrigger>
               <SelectContent>
@@ -557,7 +552,9 @@ onBeforeUnmount(() => {
             </Select>
 
             <Select v-model="memberRoleFilter" dir="rtl">
-              <SelectTrigger class="h-9 w-full rounded-full bg-white text-xs dark:bg-card sm:w-48">
+              <SelectTrigger
+                class="h-9 w-full min-w-0 rounded-full bg-white text-xs dark:bg-card sm:w-48"
+              >
                 <SelectValue placeholder="فیلتر نقش" />
               </SelectTrigger>
               <SelectContent>
@@ -872,118 +869,56 @@ onBeforeUnmount(() => {
       />
 
       <!-- Toggle Status Dialog -->
-      <AlertDialog v-model:open="statusDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {{
-                statusTarget?.status === "ACTIVE"
-                  ? "تعلیق عضویت همکار"
-                  : "فعال‌سازی مجدد همکار"
-              }}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از
-              {{
-                statusTarget?.status === "ACTIVE" ? "تعلیق" : "فعال‌سازی مجدد"
-              }}
-              همکاری «{{ statusTarget?.user.fullName }}» مطمئن هستید؟
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(membersStore.actionMemberId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              :disabled="Boolean(membersStore.actionMemberId)"
-              @click.prevent="confirmToggleStatus"
-            >
-              <Spinner v-if="membersStore.actionMemberId" class="size-3.5" />
-              <span v-else>تأیید</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="statusDialogOpen"
+        :title="
+          statusTarget?.status === 'ACTIVE'
+            ? 'تعلیق عضویت همکار'
+            : 'فعال‌سازی مجدد همکار'
+        "
+        :description="`آیا از ${statusTarget?.status === 'ACTIVE' ? 'تعلیق' : 'فعال‌سازی مجدد'} همکاری «${statusTarget?.user.fullName ?? ''}» مطمئن هستید؟`"
+        confirm-text="تأیید"
+        :variant="statusTarget?.status === 'ACTIVE' ? 'destructive' : 'primary'"
+        :icon="statusTarget?.status === 'ACTIVE' ? 'none' : 'check'"
+        :loading="Boolean(membersStore.actionMemberId)"
+        @confirm="confirmToggleStatus"
+      />
 
       <!-- Remove Member Dialog -->
-      <AlertDialog v-model:open="removeDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>حذف همکار از برگزارکننده</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از حذف «{{ removeTarget?.user.fullName }}» از تیم این
-              برگزارکننده مطمئن هستید؟ تمام دسترسی‌های او بلافاصله لغو می‌شود.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(membersStore.actionMemberId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(membersStore.actionMemberId)"
-              @click.prevent="confirmRemoveMember"
-            >
-              <Spinner v-if="membersStore.actionMemberId" class="size-3.5" />
-              <span v-else>بله، حذف شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="removeDialogOpen"
+        title="حذف همکار از برگزارکننده"
+        :description="`آیا از حذف «${removeTarget?.user.fullName ?? ''}» از تیم این برگزارکننده مطمئن هستید؟ تمام دسترسی‌های او بلافاصله لغو می‌شود.`"
+        confirm-text="بله، حذف شود"
+        variant="destructive"
+        icon="trash"
+        :loading="Boolean(membersStore.actionMemberId)"
+        @confirm="confirmRemoveMember"
+      />
 
       <!-- Cancel Invite Dialog -->
-      <AlertDialog v-model:open="cancelInviteDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>لغو دعوت‌نامه همکاری</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از لغو دعوت‌نامه ارسال‌شده برای «{{
-                cancelInviteTarget?.targetUser.fullName
-              }}» مطمئن هستید؟
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(membersStore.actionInviteId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(membersStore.actionInviteId)"
-              @click.prevent="confirmCancelInvite"
-            >
-              <Spinner v-if="membersStore.actionInviteId" class="size-3.5" />
-              <span v-else>بله، لغو شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="cancelInviteDialogOpen"
+        title="لغو دعوت‌نامه همکاری"
+        :description="`آیا از لغو دعوت‌نامه ارسال‌شده برای «${cancelInviteTarget?.targetUser.fullName ?? ''}» مطمئن هستید؟`"
+        confirm-text="بله، لغو شود"
+        variant="destructive"
+        icon="close"
+        :loading="Boolean(membersStore.actionInviteId)"
+        @confirm="confirmCancelInvite"
+      />
     </template>
 
     <!-- Leave Organizer Dialog (also accessible in no-permission state for non-owners) -->
-    <AlertDialog v-model:open="leaveDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>خروج از برگزارکننده</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا از خروج داوطلبانه از فضای کاری «{{
-              workspaceStore.activeWorkspace?.name
-            }}» مطمئن هستید؟ برای بازگشت باید دوباره دعوت شوید.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="membersStore.submitting">
-            انصراف
-          </AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-            :disabled="membersStore.submitting"
-            @click.prevent="confirmLeave"
-          >
-            <Spinner v-if="membersStore.submitting" class="size-3.5" />
-            <span v-else>بله، خارج شو</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="leaveDialogOpen"
+      title="خروج از برگزارکننده"
+      :description="`آیا از خروج داوطلبانه از فضای کاری «${workspaceStore.activeWorkspace?.name ?? ''}» مطمئن هستید؟ برای بازگشت باید دوباره دعوت شوید.`"
+      confirm-text="بله، خارج شو"
+      variant="destructive"
+      icon="logout"
+      :loading="membersStore.submitting"
+      @confirm="confirmLeave"
+    />
   </div>
 </template>

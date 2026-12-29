@@ -277,51 +277,31 @@
       </template>
     </LayoutResponsiveSheet>
 
-    <!-- Cancel Confirmation AlertDialog -->
-    <AlertDialog v-model:open="cancelDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{
-              cancelTarget?.itemType === "LEAGUE_REGISTRATION"
-                ? "لغو درخواست ثبت‌نام در لیگ"
-                : "لغو درخواست عضویت"
-            }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            <template v-if="cancelTarget?.itemType === 'LEAGUE_REGISTRATION'">
-              آیا از لغو درخواست ثبت‌نام تیم «{{ cancelTarget?.team?.name }}» در
-              دوره «{{ cancelTarget?.edition?.series?.name ?? "لیگ" }}» مطمئن
-              هستید؟
-            </template>
-            <template v-else>
-              آیا از لغو دعوت ارسال‌شده برای «{{
-                cancelTarget?.targetUser?.fullName
-              }}» در تیم «{{ cancelTarget?.team?.name }}» مطمئن هستید؟
-            </template>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="
-              !cancelTarget ||
-              requestStore.actionLoadingKey === itemKey(cancelTarget)
-            "
-            @click="confirmCancel"
-          >
-            <Spinner
-              v-if="
-                cancelTarget &&
-                requestStore.actionLoadingKey === itemKey(cancelTarget)
-              "
-            />
-            <span v-else>بله، لغو شود</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <!-- Cancel Confirmation Dialog -->
+    <ConfirmDialog
+      v-model:open="cancelDialogOpen"
+      :title="
+        cancelTarget?.itemType === 'LEAGUE_REGISTRATION'
+          ? 'لغو درخواست ثبت‌نام در لیگ'
+          : 'لغو درخواست عضویت'
+      "
+      :description="
+        cancelTarget?.itemType === 'LEAGUE_REGISTRATION'
+          ? `آیا از لغو درخواست ثبت‌نام تیم «${cancelTarget?.team?.name ?? ''}» در دوره «${cancelTarget?.edition?.series?.name ?? 'لیگ'}» مطمئن هستید؟`
+          : `آیا از لغو دعوت ارسال‌شده برای «${cancelTarget?.targetUser?.fullName ?? ''}» در تیم «${cancelTarget?.team?.name ?? ''}» مطمئن هستید؟`
+      "
+      confirm-text="بله، لغو شود"
+      variant="destructive"
+      icon="close"
+      :loading="
+        Boolean(
+          cancelTarget &&
+            requestStore.actionLoadingKey === itemKey(cancelTarget),
+        )
+      "
+      :disabled="!cancelTarget"
+      @confirm="confirmCancel"
+    />
 
     <!-- Sent Filter Drawer -->
     <ViewProfileRequestsFilterDrawer
@@ -340,16 +320,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { useApi } from "~/composables/useApi";
 import { useBaseStore } from "~/store/base";
 import { useRequestStore } from "~/store/request";

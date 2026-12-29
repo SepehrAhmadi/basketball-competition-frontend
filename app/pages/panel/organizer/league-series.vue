@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -557,8 +548,10 @@ onBeforeUnmount(() => {
       </Card>
 
       <!-- Filters Bar: standard filters starting from the right (start in RTL) -->
-      <div class="flex flex-wrap items-center justify-start gap-2.5">
-        <div class="relative w-full sm:w-64">
+      <div
+        class="grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-start"
+      >
+        <div class="relative col-span-2 w-full sm:w-64">
           <icon-search
             class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -587,7 +580,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[160px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[160px]"
             aria-label="فیلتر رده سنی"
           >
             <SelectValue placeholder="همه رده‌های سنی" />
@@ -611,7 +604,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[140px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[140px]"
             aria-label="فیلتر وضعیت سری لیگ"
           >
             <SelectValue placeholder="همه وضعیت‌ها" />
@@ -634,7 +627,7 @@ onBeforeUnmount(() => {
           type="button"
           variant="outline"
           size="sm"
-          class="h-9 cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs"
+          class="col-span-2 h-9 w-full cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs sm:w-auto"
           @click="clearFilters"
         >
           حذف فیلترها
@@ -842,30 +835,16 @@ onBeforeUnmount(() => {
       />
 
       <!-- Delete Confirmation Dialog -->
-      <AlertDialog v-model:open="deleteDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>حذف سری لیگ</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از حذف سری لیگ «{{ deleteTarget?.name }}» مطمئن هستید؟ این
-              عملیات قابل بازگشت نیست.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(seriesStore.deletingId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(seriesStore.deletingId)"
-              @click.prevent="confirmDelete"
-            >
-              <Spinner v-if="seriesStore.deletingId" class="size-3.5" />
-              <span v-else>بله، حذف شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="حذف سری لیگ"
+        :description="`آیا از حذف سری لیگ «${deleteTarget?.name ?? ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`"
+        confirm-text="بله، حذف شود"
+        variant="destructive"
+        icon="trash"
+        :loading="Boolean(seriesStore.deletingId)"
+        @confirm="confirmDelete"
+      />
     </template>
   </div>
 </template>

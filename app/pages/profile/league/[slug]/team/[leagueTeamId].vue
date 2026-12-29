@@ -1,6 +1,8 @@
 <template>
-  <div class="mt-2 px-3!">
-    <!-- Team Detail -->
+  <div class="mt-2 px-3! pb-4">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div class="min-w-0 lg:col-span-4 lg:sticky lg:top-20 flex flex-col gap-3">
+        <!-- Team Detail -->
     <!-- Skeleton content: shown while team detail is loading -->
     <Card
       v-if="isDetailLoading"
@@ -38,8 +40,8 @@
               class="object-cover w-full h-full rounded-full p-2"
             />
           </div>
-          <div class="w-full flex-1 flex justify-between items-start gap-2">
-            <div class="flex flex-col gap-1">
+          <div class="w-full flex-1 min-w-0 flex justify-between items-start gap-2">
+            <div class="flex flex-col gap-1 min-w-0">
               <div class="flex flex-wrap justify-start items-center gap-2">
                 <div class="text-[14px]">
                   {{ activeTeamName }}
@@ -79,8 +81,18 @@
                 {{ activeOrganizationName }}
               </div>
             </div>
-            <AlertDialog v-if="isPendingRequestMode && pendingRequest?.can?.cancel" v-model:open="cancelRequestDialogOpen">
-              <AlertDialogTrigger as-child>
+            <ConfirmDialog
+              v-if="isPendingRequestMode && pendingRequest?.can?.cancel"
+              v-model:open="cancelRequestDialogOpen"
+              title="لغو درخواست ثبت‌نام"
+              :description="`آیا از لغو درخواست ثبت‌نام تیم «${activeTeamName}» در این دوره مطمئن هستید؟`"
+              confirm-text="بله، لغو شود"
+              variant="destructive"
+              icon="close"
+              :loading="handlerStore.loadingBtn"
+              @confirm="confirmCancelPendingRequest"
+            >
+              <template #trigger>
                 <Button
                   class="text-[10px] rounded-xl border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 cursor-pointer"
                   size="sm"
@@ -89,30 +101,19 @@
                 >
                   لغو درخواست
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent dir="rtl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>لغو درخواست ثبت‌نام</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    آیا از لغو درخواست ثبت‌نام تیم «{{ activeTeamName }}» در این دوره
-                    مطمئن هستید؟
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel :disabled="handlerStore.loadingBtn">انصراف</AlertDialogCancel>
-                  <AlertDialogAction
-                    class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                    :disabled="handlerStore.loadingBtn"
-                    @click.prevent="confirmCancelPendingRequest"
-                  >
-                    <Spinner v-if="handlerStore.loadingBtn" />
-                    <span v-else>بله، لغو شود</span>
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            <AlertDialog v-else-if="!isPendingRequestMode && teamDetail?.can?.unregister">
-              <AlertDialogTrigger as-child>
+              </template>
+            </ConfirmDialog>
+            <ConfirmDialog
+              v-else-if="!isPendingRequestMode && teamDetail?.can?.unregister"
+              title="حذف تیم از لیگ"
+              :description="`آیا از حذف «${teamDetail?.team?.name ?? ''}» از این لیگ مطمئن هستید؟`"
+              confirm-text="حذف"
+              variant="destructive"
+              icon="trash"
+              :loading="handlerStore.loadingBtn"
+              @confirm="confirmDelete"
+            >
+              <template #trigger>
                 <Button
                   class="text-[10px]"
                   size="sm"
@@ -121,37 +122,63 @@
                 >
                   <icon-trash class="size-4" />
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>حذف تیم از لیگ</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    آیا از حذف «{{ teamDetail?.team?.name }}» از این لیگ مطمئن
-                    هستید؟
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>انصراف</AlertDialogCancel>
-                  <AlertDialogAction
-                    class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                    :disabled="handlerStore.loadingBtn"
-                    @click="confirmDelete"
-                  >
-                    <Spinner v-if="handlerStore.loadingBtn" />
-                    <span v-else>حذف</span>
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+              </template>
+            </ConfirmDialog>
           </div>
         </div>
       </CardContent>
     </Card>
 
+    <!-- Player Limits & Roster Advisories -->
+    <div
+      v-if="
+        !isDetailLoading &&
+        !isPendingRequestMode &&
+        (minPlayersPerTeam !== null ||
+          maxPlayersPerTeam !== null ||
+          rosterIssues.length > 0 ||
+          addPlayersLock)
+      "
+      class="rounded-3xl border border-gray-200 dark:border-gray-700 bg-card px-4 py-2.5 flex flex-col gap-1.5"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="text-gray-600 dark:text-gray-300">
+          بازیکنان انتخاب‌شده:
+          <strong class="text-foreground">{{ playersCount }}</strong>
+          <template v-if="maxPlayersPerTeam !== null">
+            از {{ maxPlayersPerTeam }}
+          </template>
+        </span>
+        <span
+          v-if="minPlayersPerTeam !== null"
+          class="text-[10px] text-gray-500 dark:text-gray-400"
+        >
+          حداقل بازیکن مجاز: {{ minPlayersPerTeam }}
+        </span>
+      </div>
+
+      <div v-if="rosterIssues.length > 0" class="flex flex-wrap gap-1">
+        <AdvisoryChip
+          v-for="issue in rosterIssues"
+          :key="issue.code"
+          :advisory="issue"
+        />
+      </div>
+
+      <div
+        v-if="addPlayersLock"
+        class="text-[10.5px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-2.5 py-1.5"
+      >
+        {{ addPlayersLock.message }}
+      </div>
+    </div>
+      </div>
+
+      <div class="min-w-0 lg:col-span-8">
     <!-- Pending Request / Invite Info (shown instead of roster until approved) -->
     <Card
       v-if="!isDetailLoading && isPendingRequestMode"
-      class="mt-4 w-full shadow-xs! rounded-4xl py-4"
+      class="w-full shadow-xs! rounded-4xl py-4"
     >
       <CardContent class="px-5 flex flex-col gap-2.5 text-[11px]">
         <div
@@ -256,6 +283,161 @@
       </CardContent>
     </Card>
 
+    <!-- Rosters -->
+    <Tabs v-if="!isPendingRequestMode" v-model="activeTab" dir="rtl" class="w-full">
+      <TabsList
+        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+      >
+        <TabsTrigger
+          value="COACH"
+          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+        >
+          <icon-users class="size-4" />
+          مربیان
+        </TabsTrigger>
+        <TabsTrigger
+          value="PLAYER"
+          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+        >
+          <icon-user class="size-4" />
+          بازیکنان
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent
+        v-for="section in sections"
+        :key="section.role"
+        :value="section.role"
+        class="mt-3"
+      >
+        <template v-if="section.loading">
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Card
+              v-for="n in 4"
+              :key="`${section.role}-skeleton-${n}`"
+              class="w-full shadow-xs! rounded-4xl gap-4 py-3"
+              aria-hidden="true"
+            >
+              <CardContent class="px-3">
+                <div class="flex items-center gap-2">
+                  <Skeleton class="w-13 h-13 xl:w-15 xl:h-15 rounded-full shrink-0" />
+                  <div class="flex-1 flex flex-col gap-1">
+                    <Skeleton class="h-5.25 w-28 rounded-md" />
+                    <Skeleton class="h-4.5 w-24 rounded-md" />
+                  </div>
+                  <Skeleton class="size-8 rounded-full shrink-0" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </template>
+        <Card
+          v-else-if="section.items.length === 0"
+          class="w-full shadow-xs! rounded-4xl"
+        >
+          <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
+            <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
+            <p class="text-gray-500 dark:text-gray-300 text-[12px]">
+              {{ section.error ? "دسترسی به این بخش ندارید" : section.empty }}
+            </p>
+          </CardContent>
+        </Card>
+        <InfiniteScroll
+          v-else
+          :has-more="section.hasMore"
+          :loading="section.loadingMore"
+          @load-more="loadMore(section.role)"
+        >
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Card
+              v-for="person in section.items"
+              :key="personKey(person)"
+              :class="
+                cn(
+                  'h-full w-full shadow-xs! rounded-4xl gap-4 py-3 transition',
+                  person.selected && 'border-gray-300',
+                )
+              "
+            >
+              <CardContent class="px-3">
+                <div class="w-full flex items-center gap-2">
+                  <div class="relative shrink-0">
+                    <div
+                      class="w-13 h-13 xl:w-15 xl:h-15 rounded-full border border-gray-300"
+                      :class="person.avatarUrl ? '' : 'bg-primary'"
+                    >
+                      <img
+                        v-if="person.avatarUrl && person.avatarUrl !== null"
+                        :src="person.avatarUrl"
+                        class="w-full h-full object-cover rounded-full"
+                        alt="آواتار"
+                      />
+                      <img
+                        v-else
+                        :src="defaultAvatar"
+                        class="w-full h-full object-cover rounded-full p-1.5"
+                        alt="آواتار"
+                      />
+                    </div>
+                    <span
+                      v-if="person.role === 'PLAYER' && person.jerseyNumber != null"
+                      class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[9px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
+                      dir="ltr"
+                    >
+                      {{ person.jerseyNumber }}
+                    </span>
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col gap-1">
+                    <div class="text-[12px] font-semibold truncate">
+                      {{ person.fullName ?? "—" }}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span
+                        v-if="person.role === 'PLAYER'"
+                        class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold"
+                      >
+                        پیراهن: {{ person.jerseyNumber ?? "—" }}
+                      </span>
+                      <span
+                        v-if="person.isHeadCoach"
+                        class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
+                      >
+                        سرمربی
+                      </span>
+                      <AdvisoryChip
+                        v-if="isManageMode && !person.eligible && !person.selected"
+                        :advisory="person.ineligibility"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    v-if="!isLocked(person)"
+                    size="icon-sm"
+                    class="rounded-full! shrink-0 dark:text-gray-300"
+                    :variant="person.selected ? 'default' : 'outline'"
+                    :disabled="busyId !== null || handlerStore.loadingBtn"
+                    :aria-label="
+                      person.selected ? 'حذف از ترکیب' : 'افزودن به ترکیب'
+                    "
+                    @click="toggle(person)"
+                  >
+                    <icon-spinner
+                      v-if="busyId !== null && busyId === personKey(person)"
+                      class="size-4 animate-spin"
+                    />
+                    <icon-check v-else-if="person.selected" class="size-4" />
+                    <icon-plus v-else class="size-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </InfiniteScroll>
+      </TabsContent>
+    </Tabs>
+      </div>
+    </div>
+
     <Drawer v-model:open="rejectInviteDrawerOpen">
       <DrawerContent>
         <div dir="rtl">
@@ -291,216 +473,13 @@
         </div>
       </DrawerContent>
     </Drawer>
-
-    <!-- Player Limits & Roster Advisories -->
-    <div
-      v-if="
-        !isDetailLoading &&
-        !isPendingRequestMode &&
-        (minPlayersPerTeam !== null ||
-          maxPlayersPerTeam !== null ||
-          rosterIssues.length > 0 ||
-          addPlayersLock)
-      "
-      class="mt-3 rounded-3xl border border-gray-200 dark:border-gray-700 bg-card px-4 py-2.5 flex flex-col gap-1.5"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span class="text-gray-600 dark:text-gray-300">
-          بازیکنان انتخاب‌شده:
-          <strong class="text-foreground">{{ playersCount }}</strong>
-          <template v-if="maxPlayersPerTeam !== null">
-            از {{ maxPlayersPerTeam }}
-          </template>
-        </span>
-        <span
-          v-if="minPlayersPerTeam !== null"
-          class="text-[10px] text-gray-500 dark:text-gray-400"
-        >
-          حداقل بازیکن مجاز: {{ minPlayersPerTeam }}
-        </span>
-      </div>
-
-      <div v-if="rosterIssues.length > 0" class="flex flex-wrap gap-1">
-        <AdvisoryChip
-          v-for="issue in rosterIssues"
-          :key="issue.code"
-          :advisory="issue"
-        />
-      </div>
-
-      <div
-        v-if="addPlayersLock"
-        class="text-[10.5px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-2.5 py-1.5"
-      >
-        {{ addPlayersLock.message }}
-      </div>
-    </div>
-
-    <!-- Rosters -->
-    <Tabs v-if="!isPendingRequestMode" v-model="activeTab" dir="rtl" class="mt-4 w-full">
-      <TabsList
-        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
-      >
-        <TabsTrigger
-          value="COACH"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-users class="size-4" />
-          مربیان
-        </TabsTrigger>
-        <TabsTrigger
-          value="PLAYER"
-          class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-        >
-          <icon-user class="size-4" />
-          بازیکنان
-        </TabsTrigger>
-      </TabsList>
-
-      <TabsContent
-        v-for="section in sections"
-        :key="section.role"
-        :value="section.role"
-        class="mt-3"
-      >
-        <template v-if="section.loading">
-          <Card
-            v-for="n in 3"
-            :key="`${section.role}-skeleton-${n}`"
-            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
-            aria-hidden="true"
-          >
-            <CardContent class="px-3">
-              <div class="flex items-center gap-2">
-                <Skeleton class="w-15 h-15 rounded-full shrink-0" />
-                <div class="flex-1 flex flex-col gap-1">
-                  <Skeleton class="h-5.25 w-28 rounded-md" />
-                  <Skeleton class="h-4.5 w-24 rounded-md" />
-                </div>
-                <Skeleton class="size-8 rounded-full shrink-0" />
-              </div>
-            </CardContent>
-          </Card>
-        </template>
-        <Card
-          v-else-if="section.items.length === 0"
-          class="w-full shadow-xs! rounded-4xl"
-        >
-          <CardContent class="flex flex-col justify-center items-center gap-2 py-8 px-4">
-            <icon-users class="size-8 text-gray-500 dark:text-gray-300" />
-            <p class="text-gray-500 dark:text-gray-300 text-[12px]">
-              {{ section.error ? "دسترسی به این بخش ندارید" : section.empty }}
-            </p>
-          </CardContent>
-        </Card>
-        <InfiniteScroll
-          v-else
-          :has-more="section.hasMore"
-          :loading="section.loadingMore"
-          @load-more="loadMore(section.role)"
-        >
-          <Card
-            v-for="person in section.items"
-            :key="personKey(person)"
-            :class="
-              cn(
-                'w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2 transition',
-                person.selected && 'border-gray-300',
-              )
-            "
-          >
-            <CardContent class="px-3">
-              <div class="w-full flex items-center gap-2">
-                <div class="relative shrink-0">
-                  <div
-                    class="w-15 h-15 rounded-full border border-gray-300"
-                    :class="person.avatarUrl ? '' : 'bg-primary'"
-                  >
-                    <img
-                      v-if="person.avatarUrl && person.avatarUrl !== null"
-                      :src="person.avatarUrl"
-                      class="w-full h-full object-cover rounded-full"
-                      alt="آواتار"
-                    />
-                    <img
-                      v-else
-                      :src="defaultAvatar"
-                      class="w-full h-full object-cover rounded-full p-1.5"
-                      alt="آواتار"
-                    />
-                  </div>
-                  <span
-                    v-if="person.role === 'PLAYER' && person.jerseyNumber != null"
-                    class="absolute -bottom-1 -right-1 flex items-center justify-center min-w-6 h-6 px-1 rounded-full bg-primary text-white text-[9px] font-bold border-2 border-white dark:border-gray-900 shadow-sm"
-                    dir="ltr"
-                  >
-                    {{ person.jerseyNumber }}
-                  </span>
-                </div>
-                <div class="flex-1 min-w-0 flex flex-col gap-1">
-                  <div class="text-[12px] font-semibold truncate">
-                    {{ person.fullName ?? "—" }}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span
-                      v-if="person.role === 'PLAYER'"
-                      class="text-[10px] text-gray-600 dark:text-gray-400 font-semibold"
-                    >
-                      پیراهن: {{ person.jerseyNumber ?? "—" }}
-                    </span>
-                    <span
-                      v-if="person.isHeadCoach"
-                      class="w-fit text-[8px] font-semibold rounded-full px-2 py-0.5 bg-gray-200 text-gray-600 dark:bg-gray-500/15 dark:text-gray-400"
-                    >
-                      سرمربی
-                    </span>
-                    <AdvisoryChip
-                      v-if="isManageMode && !person.eligible && !person.selected"
-                      :advisory="person.ineligibility"
-                    />
-                  </div>
-                </div>
-                <Button
-                  v-if="!isLocked(person)"
-                  size="icon-sm"
-                  class="rounded-full! shrink-0 dark:text-gray-300"
-                  :variant="person.selected ? 'default' : 'outline'"
-                  :disabled="busyId !== null || handlerStore.loadingBtn"
-                  :aria-label="
-                    person.selected ? 'حذف از ترکیب' : 'افزودن به ترکیب'
-                  "
-                  @click="toggle(person)"
-                >
-                  <icon-spinner
-                    v-if="busyId !== null && busyId === personKey(person)"
-                    class="size-4 animate-spin"
-                  />
-                  <icon-check v-else-if="person.selected" class="size-4" />
-                  <icon-plus v-else class="size-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </InfiniteScroll>
-      </TabsContent>
-    </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
 import teamLogo from "../../../../../assets/img/icon/team.png";
 import defaultAvatar from "../../../../../assets/img/avatar.png";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import {
   DropdownMenu,
   DropdownMenuContent,

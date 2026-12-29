@@ -71,8 +71,17 @@
             </div>
             <div class="flex shrink-0 justify-end items-start">
               <div class="flex gap-2">
-                <AlertDialog v-if="organizationDetail?.can?.delete">
-                  <AlertDialogTrigger as-child>
+                <ConfirmDialog
+                  v-if="organizationDetail?.can?.delete"
+                  title="حذف سازمان"
+                  :description="`آیا از حذف «${organizationDetail?.name ?? ''}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`"
+                  confirm-text="حذف"
+                  variant="destructive"
+                  icon="trash"
+                  :loading="handlerStore.loadingBtn"
+                  @confirm="confirmDelete"
+                >
+                  <template #trigger>
                     <Button
                       class="text-[10px]"
                       size="sm"
@@ -81,28 +90,8 @@
                     >
                       <icon-trash class="size-4" />
                     </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>حذف سازمان</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        آیا از حذف «{{ organizationDetail?.name }}» مطمئن هستید؟
-                        این عمل قابل بازگشت نیست.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>انصراف</AlertDialogCancel>
-                      <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                        :disabled="handlerStore.loadingBtn"
-                        @click="confirmDelete"
-                      >
-                        <Spinner v-if="handlerStore.loadingBtn" />
-                        <span v-else>حذف</span>
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  </template>
+                </ConfirmDialog>
                 <Button
                   v-if="organizationDetail?.can?.edit"
                   class="text-[10px]"
@@ -382,17 +371,7 @@ import building from "../../../../assets/img/icon/building.png";
 import defaultAvatar from "../../../../assets/img/avatar.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Textarea } from "~/components/ui/textarea";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 
 import { useOrganizationStore } from "~/store/organization";
 const organizationStore = useOrganizationStore();

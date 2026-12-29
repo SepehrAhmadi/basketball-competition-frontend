@@ -20,6 +20,7 @@ const props = withDefaults(
     edition: OrganizerLeagueEditionItem;
     canUpdate: boolean;
     canDelete: boolean;
+    canViewTeams?: boolean;
     isSuspended: boolean;
     statusLabel?: string;
     formatLabel?: string;
@@ -29,6 +30,7 @@ const props = withDefaults(
     deleting?: boolean;
   }>(),
   {
+    canViewTeams: false,
     statusLabel: "",
     formatLabel: "",
     groupRoundTypeLabel: "",
@@ -161,6 +163,26 @@ const hasFooterBadges = computed(() =>
             :group-round-type-label="groupRoundTypeLabel"
           />
 
+          <!-- Manage Teams Link -->
+          <Tooltip v-if="canViewTeams">
+            <TooltipTrigger as-child>
+              <Button
+                as-child
+                variant="outline"
+                size="icon-sm"
+                class="size-8 cursor-pointer rounded-full"
+              >
+                <NuxtLink
+                  :to="`/panel/organizer/leagues/${edition.id}/teams`"
+                  aria-label="مدیریت تیم‌های لیگ"
+                >
+                  <icon-users class="size-3.5" aria-hidden="true" />
+                </NuxtLink>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">مدیریت تیم‌ها</TooltipContent>
+          </Tooltip>
+
           <!-- Status Change Button -->
           <Tooltip v-if="canUpdate">
             <TooltipTrigger as-child>
@@ -253,7 +275,32 @@ const hasFooterBadges = computed(() =>
       <div
         class="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-2xl bg-muted/40 px-3.5 py-2.5 text-xs sm:flex sm:items-center sm:justify-between"
       >
-        <div class="min-w-0">
+        <NuxtLink
+          v-if="canViewTeams"
+          :to="`/panel/organizer/leagues/${edition.id}/teams`"
+          class="group min-w-0 rounded-lg transition-colors hover:text-primary"
+        >
+          <div class="text-[10.5px] text-muted-foreground group-hover:text-primary">
+            تیم‌ها
+          </div>
+          <Tooltip v-if="edition.isFull">
+            <TooltipTrigger as-child>
+              <div
+                class="mt-0.5 truncate font-semibold text-amber-700 underline-offset-2 group-hover:underline dark:text-amber-300"
+              >
+                {{ teamsCountText }}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent side="top">تکمیل ظرفیت</TooltipContent>
+          </Tooltip>
+          <div
+            v-else
+            class="mt-0.5 truncate font-semibold text-foreground underline-offset-2 group-hover:text-primary group-hover:underline"
+          >
+            {{ teamsCountText }}
+          </div>
+        </NuxtLink>
+        <div v-else class="min-w-0">
           <div class="text-[10.5px] text-muted-foreground">تیم‌ها</div>
           <Tooltip v-if="edition.isFull">
             <TooltipTrigger as-child>

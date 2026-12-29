@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -226,30 +217,16 @@ watch(
         </CardContent>
       </Card>
 
-      <AlertDialog v-model:open="leaveDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>خروج از برگزارکننده</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از خروج داوطلبانه از فضای کاری «{{ profile.name }}» مطمئن
-              هستید؟ برای بازگشت باید دوباره دعوت شوید.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="membersStore.submitting">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="membersStore.submitting"
-              @click.prevent="confirmLeave"
-            >
-              <Spinner v-if="membersStore.submitting" class="size-3.5" />
-              <span v-else>بله، خارج شو</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="leaveDialogOpen"
+        title="خروج از برگزارکننده"
+        :description="`آیا از خروج داوطلبانه از فضای کاری «${profile.name}» مطمئن هستید؟ برای بازگشت باید دوباره دعوت شوید.`"
+        confirm-text="بله، خارج شو"
+        variant="destructive"
+        icon="logout"
+        :loading="membersStore.submitting"
+        @confirm="confirmLeave"
+      />
     </template>
   </div>
 </template>

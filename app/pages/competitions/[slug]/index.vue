@@ -425,28 +425,17 @@
       @registered="onTeamRegistered"
     />
 
-    <AlertDialog v-model:open="cancelDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>لغو درخواست ثبت‌نام</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا از لغو درخواست ثبت‌نام تیم «{{ cancelRequestTarget?.team?.name }}» در
-            این دوره مطمئن هستید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="handlerStore.loadingBtn">انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="!cancelRequestTarget || handlerStore.loadingBtn"
-            @click.prevent="confirmCancelEditionRequest"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>بله، لغو شود</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="cancelDialogOpen"
+      title="لغو درخواست ثبت‌نام"
+      :description="`آیا از لغو درخواست ثبت‌نام تیم «${cancelRequestTarget?.team?.name ?? ''}» در این دوره مطمئن هستید؟`"
+      confirm-text="بله، لغو شود"
+      variant="destructive"
+      icon="close"
+      :loading="handlerStore.loadingBtn"
+      :disabled="!cancelRequestTarget"
+      @confirm="confirmCancelEditionRequest"
+    />
   </div>
 </template>
 
@@ -454,16 +443,7 @@
 import { cn } from "~/lib/utils";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeagueStore } from "~/store/league";
 import { useCompetitionStore } from "~/store/competition";

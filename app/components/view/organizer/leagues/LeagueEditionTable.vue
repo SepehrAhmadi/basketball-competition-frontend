@@ -26,6 +26,7 @@ const props = withDefaults(
     loading: boolean;
     canUpdate: boolean;
     canDelete: boolean;
+    canViewTeams?: boolean;
     isSuspended: boolean;
     statusLabels?: Record<string, string>;
     formatLabels?: Record<string, string>;
@@ -36,6 +37,7 @@ const props = withDefaults(
     emptyText?: string;
   }>(),
   {
+    canViewTeams: false,
     statusLabels: () => ({}),
     formatLabels: () => ({}),
     groupRoundTypeLabels: () => ({}),
@@ -66,7 +68,7 @@ const headers = computed<DataTableHeader[]>(() => [
   { title: "بازه برگزاری", key: "dates", align: "start", minWidth: 165 },
   { title: "ساختار", key: "format", align: "center", width: 130 },
   { title: "وضعیت", key: "status", align: "center", width: 125 },
-  { title: "عملیات", key: "actions", align: "center", width: 185 },
+  { title: "عملیات", key: "actions", align: "center", width: 220 },
 ]);
 
 const rowNumber = (index: number) =>
@@ -175,17 +177,39 @@ const teamsCountText = (item: OrganizerLeagueEditionItem) => {
 
     <template #cell-teams="{ item }">
       <div class="flex flex-col items-center gap-0.5">
-        <Tooltip v-if="item.isFull">
-          <TooltipTrigger as-child>
-            <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">
-              {{ teamsCountText(item) }}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="top">تکمیل ظرفیت</TooltipContent>
-        </Tooltip>
-        <span v-else class="text-xs font-semibold text-foreground">
-          {{ teamsCountText(item) }}
-        </span>
+        <NuxtLink
+          v-if="canViewTeams"
+          :to="`/panel/organizer/leagues/${item.id}/teams`"
+          class="flex flex-col items-center gap-0.5 underline-offset-2 hover:underline"
+        >
+          <Tooltip v-if="item.isFull">
+            <TooltipTrigger as-child>
+              <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                {{ teamsCountText(item) }}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="top">تکمیل ظرفیت</TooltipContent>
+          </Tooltip>
+          <span
+            v-else
+            class="text-xs font-semibold text-foreground hover:text-primary"
+          >
+            {{ teamsCountText(item) }}
+          </span>
+        </NuxtLink>
+        <template v-else>
+          <Tooltip v-if="item.isFull">
+            <TooltipTrigger as-child>
+              <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                {{ teamsCountText(item) }}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="top">تکمیل ظرفیت</TooltipContent>
+          </Tooltip>
+          <span v-else class="text-xs font-semibold text-foreground">
+            {{ teamsCountText(item) }}
+          </span>
+        </template>
         <span
           v-if="(item.pendingRequestsCount ?? 0) > 0"
           class="text-[10px] font-medium text-amber-700 dark:text-amber-300"
@@ -239,6 +263,25 @@ const teamsCountText = (item: OrganizerLeagueEditionItem) => {
               : ''
           "
         />
+
+        <Tooltip v-if="canViewTeams">
+          <TooltipTrigger as-child>
+            <Button
+              as-child
+              variant="outline"
+              size="icon-sm"
+              class="size-8 cursor-pointer rounded-full"
+            >
+              <NuxtLink
+                :to="`/panel/organizer/leagues/${item.id}/teams`"
+                aria-label="مدیریت تیم‌های لیگ"
+              >
+                <icon-users class="size-3.5" aria-hidden="true" />
+              </NuxtLink>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">مدیریت تیم‌ها</TooltipContent>
+        </Tooltip>
 
         <Tooltip v-if="canUpdate">
           <TooltipTrigger as-child>

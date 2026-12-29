@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,6 +48,7 @@ const canView = computed(() => hasPermission("leagues.view"));
 const canCreate = computed(() => hasPermission("leagues.create"));
 const canUpdate = computed(() => hasPermission("leagues.update"));
 const canDelete = computed(() => hasPermission("leagues.delete"));
+const canViewTeams = computed(() => hasPermission("league-teams.view"));
 const canManageCutoffs = computed(() =>
   hasPermission("age-category-cutoffs.view"),
 );
@@ -806,8 +798,10 @@ onBeforeUnmount(() => {
       </Card>
 
       <!-- Filters Bar: standard filters starting from the right (start in RTL) -->
-      <div class="flex flex-wrap items-center justify-start gap-2.5">
-        <div class="relative w-full sm:w-60">
+      <div
+        class="grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-start"
+      >
+        <div class="relative col-span-2 w-full sm:w-60">
           <icon-search
             class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -836,7 +830,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[140px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[140px]"
             aria-label="فیلتر وضعیت دوره"
           >
             <SelectValue placeholder="همه وضعیت‌ها" />
@@ -860,7 +854,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[145px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[145px]"
             aria-label="فیلتر فصل"
           >
             <SelectValue placeholder="همه فصل‌ها" />
@@ -884,7 +878,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[155px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[155px]"
             aria-label="فیلتر سری لیگ"
           >
             <SelectValue placeholder="همه سری‌های لیگ" />
@@ -910,7 +904,7 @@ onBeforeUnmount(() => {
         >
           <SelectTrigger
             size="sm"
-            class="h-9 min-w-[150px] rounded-xl bg-card px-3.5 text-xs shadow-xs"
+            class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[150px]"
             aria-label="فیلتر رده سنی"
           >
             <SelectValue placeholder="همه رده‌های سنی" />
@@ -933,7 +927,7 @@ onBeforeUnmount(() => {
           type="button"
           variant="outline"
           size="sm"
-          class="h-9 cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs"
+          class="col-span-2 h-9 w-full cursor-pointer rounded-full bg-card px-4 text-xs shadow-xs sm:w-auto"
           @click="clearFilters"
         >
           حذف فیلترها
@@ -1048,6 +1042,7 @@ onBeforeUnmount(() => {
               :edition="item"
               :can-update="canUpdate"
               :can-delete="canDelete"
+              :can-view-teams="canViewTeams"
               :is-suspended="isSuspended"
               :status-label="statusLabelsMap[item.status]"
               :format-label="item.format ? (formatLabelsMap[item.format] ?? item.format) : ''"
@@ -1081,6 +1076,7 @@ onBeforeUnmount(() => {
         :loading="leaguesStore.loading"
         :can-update="canUpdate"
         :can-delete="canDelete"
+        :can-view-teams="canViewTeams"
         :is-suspended="isSuspended"
         :status-labels="statusLabelsMap"
         :format-labels="formatLabelsMap"
@@ -1181,32 +1177,17 @@ onBeforeUnmount(() => {
         @confirm="handleStatusConfirm"
       />
 
-      <!-- Delete Confirmation Dialog (Neutral Buttons) -->
-      <AlertDialog v-model:open="deleteDialogOpen">
-        <AlertDialogContent dir="rtl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>حذف دوره لیگ</AlertDialogTitle>
-            <AlertDialogDescription>
-              آیا از حذف دوره «{{ deleteTarget?.series?.name }} -
-              {{ deleteTarget?.season?.name }}» مطمئن هستید؟ این عملیات قابل
-              بازگشت نیست.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel :disabled="Boolean(leaguesStore.deletingId)">
-              انصراف
-            </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-              :disabled="Boolean(leaguesStore.deletingId)"
-              @click.prevent="confirmDelete"
-            >
-              <Spinner v-if="leaguesStore.deletingId" class="size-3.5" />
-              <span v-else>بله، حذف شود</span>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <!-- Delete Confirmation Dialog -->
+      <ConfirmDialog
+        v-model:open="deleteDialogOpen"
+        title="حذف دوره لیگ"
+        :description="`آیا از حذف دوره «${deleteTarget?.series?.name ?? ''} - ${deleteTarget?.season?.name ?? ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`"
+        confirm-text="بله، حذف شود"
+        variant="destructive"
+        icon="trash"
+        :loading="Boolean(leaguesStore.deletingId)"
+        @confirm="confirmDelete"
+      />
     </template>
   </div>
 </template>

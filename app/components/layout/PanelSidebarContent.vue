@@ -9,16 +9,7 @@ import IconCup from "~/components/icon/cup.vue";
 import IconBuilding from "~/components/icon/building.vue";
 import IconInbox from "~/components/icon/inbox.vue";
 import IconUser from "~/components/icon/user.vue";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -262,29 +253,16 @@ const handleLogout = () => {
       </TooltipContent>
     </Tooltip>
 
-    <AlertDialog
+    <ConfirmDialog
       :open="logoutDialogOpen"
+      title="خروج از حساب کاربری"
+      description="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
+      confirm-text="بله، خارج شو"
+      variant="destructive"
+      icon="logout"
+      :loading="authStore.loading"
       @update:open="(v) => (logoutDialogOpen = v)"
-    >
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>خروج از حساب کاربری</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
-            :disabled="authStore.loading"
-            @click="handleLogout"
-          >
-            <Spinner v-if="authStore.loading" />
-            <span v-else>بله، خارج شو</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="handleLogout"
+    />
   </SidebarFooter>
 </template>

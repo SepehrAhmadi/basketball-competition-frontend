@@ -1,9 +1,9 @@
 <template>
-    <div class="mt-2">
+    <div class="mt-2 h-full">
         <!-- Skeleton content: shown while user profile is loading -->
         <Card
             v-if="isProfileLoading"
-            class="w-full shadow-xs! rounded-4xl py-5 gap-4"
+            class="flex h-full w-full flex-col justify-center gap-4 rounded-4xl py-5 shadow-xs!"
             aria-hidden="true"
         >
             <CardContent class="tw-py-2">
@@ -23,7 +23,7 @@
             </CardContent>
         </Card>
         <!-- Real content: shown after user profile is loaded -->
-        <Card v-else class="card-decor w-full shadow-xs! rounded-4xl py-5 gap-4">
+        <Card v-else class="card-decor flex h-full w-full flex-col justify-center gap-4 rounded-4xl py-5 shadow-xs!">
             <CardContent class="tw-py-2">
                 <div class="flex flex-col justify-center items-center gap-1">
                     <div class="flex justify-start items-ceneter">
@@ -209,7 +209,7 @@
                                 <ComboboxTrigger as-child>
                                     <Button
                                         variant="outline"
-                                        class="w-full! justify-between"
+                                        class="w-full! justify-between bg-white"
                                     >
                                         <span
                                             v-if="selectedRoles.length > 0"
@@ -267,8 +267,17 @@
                     </div>
 
                     <div class="pt-4 mt-2 border-t border-gray-200 dark:border-gray-800">
-                        <AlertDialog>
-                            <AlertDialogTrigger as-child>
+                        <ConfirmDialog
+                            title="حذف حساب کاربری"
+                            description="پیش از حذف حساب کاربری، لطفاً به موارد زیر توجه کنید:"
+                            confirm-text="تأیید و حذف حساب"
+                            variant="destructive"
+                            icon="trash"
+                            :loading="handlerStore.loadingBtn"
+                            :disabled="Boolean(userProfile?.lock)"
+                            @confirm="handleDeleteAccount"
+                        >
+                            <template #trigger>
                                 <Button
                                     class="w-full text-[11px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
                                     size="sm"
@@ -278,51 +287,31 @@
                                     <icon-trash class="size-3.75" />
                                     حذف حساب کاربری
                                 </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent dir="rtl">
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>حذف حساب کاربری</AlertDialogTitle>
-                                    <AlertDialogDescription as-child>
-                                        <div class="flex flex-col gap-3 text-right text-xs sm:text-sm leading-6 text-gray-600 dark:text-gray-300 mt-2">
-                                            <p>
-                                                پیش از حذف حساب کاربری، لطفاً به موارد زیر توجه کنید:
-                                            </p>
-                                            <ul class="list-disc pr-5 flex flex-col gap-1.5">
-                                                <li>
-                                                    با حذف حساب کاربری، دسترسی شما به این حساب به‌طور کامل قطع می‌شود و دیگر امکان ورود به آن را نخواهید داشت.
-                                                </li>
-                                                <li>
-                                                    سابقه مسابقات، تیم‌ها و فعالیت‌های قبلی شما برای حفظ تاریخچه لیگ‌ها در سیستم باقی می‌ماند.
-                                                </li>
-                                                <li>
-                                                    شماره موبایل، ایمیل و کد ملی شما آزاد می‌شوند؛ در صورت ثبت‌نام مجدد با همین اطلاعات، یک حساب کاربری کاملاً جدید و مستقل (بدون سوابق و نقش‌های قبلی) ایجاد خواهد شد.
-                                                </li>
-                                                <li>
-                                                    اگر در حال حاضر عضو تیمی در یک لیگ باز (در حال ثبت‌نام یا در حال برگزاری) باشید، تا پایان لیگ یا خروج از تیم امکان حذف حساب وجود ندارد.
-                                                </li>
-                                            </ul>
-                                            <div
-                                                v-if="userProfile?.lock"
-                                                class="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-800 p-3 text-red-700 dark:text-red-300 text-xs font-medium"
-                                            >
-                                                {{ userProfile.lock.message }}
-                                            </div>
-                                        </div>
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>انصراف</AlertDialogCancel>
-                                    <AlertDialogAction
-                                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                                        :disabled="!!userProfile?.lock || handlerStore.loadingBtn"
-                                        @click="handleDeleteAccount"
-                                    >
-                                        <Spinner v-if="handlerStore.loadingBtn" />
-                                        <span v-else>تأیید و حذف حساب</span>
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                            </template>
+
+                            <div class="flex flex-col gap-3 text-right text-xs leading-6 text-muted-foreground">
+                                <ul class="list-disc pr-5 flex flex-col gap-1.5">
+                                    <li>
+                                        با حذف حساب کاربری، دسترسی شما به این حساب به‌طور کامل قطع می‌شود و دیگر امکان ورود به آن را نخواهید داشت.
+                                    </li>
+                                    <li>
+                                        سابقه مسابقات، تیم‌ها و فعالیت‌های قبلی شما برای حفظ تاریخچه لیگ‌ها در سیستم باقی می‌ماند.
+                                    </li>
+                                    <li>
+                                        شماره موبایل، ایمیل و کد ملی شما آزاد می‌شوند؛ در صورت ثبت‌نام مجدد با همین اطلاعات، یک حساب کاربری کاملاً جدید و مستقل (بدون سوابق و نقش‌های قبلی) ایجاد خواهد شد.
+                                    </li>
+                                    <li>
+                                        اگر در حال حاضر عضو تیمی در یک لیگ باز (در حال ثبت‌نام یا در حال برگزاری) باشید، تا پایان لیگ یا خروج از تیم امکان حذف حساب وجود ندارد.
+                                    </li>
+                                </ul>
+                                <div
+                                    v-if="userProfile?.lock"
+                                    class="rounded-2xl border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-800 p-3 text-red-700 dark:text-red-300 text-xs font-medium"
+                                >
+                                    {{ userProfile.lock.message }}
+                                </div>
+                            </div>
+                        </ConfirmDialog>
                     </div>
                 </div>
 
@@ -474,17 +463,7 @@
 <script setup lang="ts">
 import defaultAvatar from "../../../assets/img/avatar.png";
 import { Skeleton } from "~/components/ui/skeleton";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { useHandlerStore } from "~/store/handler";
 import { useUserStore } from "~/store/user";
 import { useBaseStore } from "~/store/base";

@@ -210,8 +210,17 @@
                 >
                   <icon-edit class="size-4" />
                 </Button>
-                <AlertDialog v-if="member?.can?.delete">
-                  <AlertDialogTrigger as-child>
+                <ConfirmDialog
+                  v-if="member?.can?.delete"
+                  title="حذف مربی"
+                  :description="`آیا از حذف «${member.user?.fullName ?? ''}» مطمئن هستید؟ این عمل قابل بازگشت نیست.`"
+                  confirm-text="حذف"
+                  variant="destructive"
+                  icon="trash"
+                  :loading="handlerStore.loadingBtn"
+                  @confirm="confirmDelete(member)"
+                >
+                  <template #trigger>
                     <Button
                       class="text-[10px]"
                       size="sm"
@@ -220,28 +229,8 @@
                     >
                       <icon-trash class="size-4.5" />
                     </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>حذف مربی</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        آیا از حذف «{{ member.user?.fullName }}» مطمئن هستید؟
-                        این عمل قابل بازگشت نیست.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>انصراف</AlertDialogCancel>
-                      <AlertDialogAction
-                        class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:pointer-events-none"
-                        :disabled="handlerStore.loadingBtn"
-                        @click="confirmDelete(member)"
-                      >
-                        <Spinner v-if="handlerStore.loadingBtn" />
-                        <span v-else>حذف</span>
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  </template>
+                </ConfirmDialog>
               </div>
             </div>
           </div>
@@ -250,36 +239,20 @@
     </InfiniteScroll>
     </template>
 
-    <!-- Cancel Pending Request AlertDialog -->
-    <AlertDialog v-model:open="cancelDialogOpen">
-      <AlertDialogContent dir="rtl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>لغو درخواست دعوت مربی</AlertDialogTitle>
-          <AlertDialogDescription>
-            آیا از لغو درخواست ارسال‌شده برای «{{
-              cancelTarget?.targetUser?.fullName
-            }}» مطمئن هستید؟
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>انصراف</AlertDialogCancel>
-          <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-            :disabled="
-              !cancelTarget || requestStore.actionLoadingId === cancelTarget.id
-            "
-            @click="confirmCancelPending"
-          >
-            <Spinner
-              v-if="
-                cancelTarget && requestStore.actionLoadingId === cancelTarget.id
-              "
-            />
-            <span v-else>بله، لغو شود</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <!-- Cancel Pending Request Dialog -->
+    <ConfirmDialog
+      v-model:open="cancelDialogOpen"
+      title="لغو درخواست دعوت مربی"
+      :description="`آیا از لغو درخواست ارسال‌شده برای «${cancelTarget?.targetUser?.fullName ?? ''}» مطمئن هستید؟`"
+      confirm-text="بله، لغو شود"
+      variant="destructive"
+      icon="close"
+      :loading="
+        Boolean(cancelTarget && requestStore.actionLoadingId === cancelTarget.id)
+      "
+      :disabled="!cancelTarget"
+      @confirm="confirmCancelPending"
+    />
 
     <!-- Add Coach Drawer -->
     <LayoutResponsiveSheet
@@ -599,17 +572,7 @@ import defaultAvatar from "../../../../assets/img/avatar.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
 import { Textarea } from "~/components/ui/textarea";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
+import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { Switch } from "~/components/ui/switch";
 
 import { useTeamStore } from "~/store/team";

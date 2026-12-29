@@ -85,7 +85,7 @@
                   <Button
                     type="button"
                     variant="outline"
-                    class="w-full! justify-between"
+                    class="w-full! justify-between bg-white"
                     aria-label="پست بازی"
                   >
                     <span

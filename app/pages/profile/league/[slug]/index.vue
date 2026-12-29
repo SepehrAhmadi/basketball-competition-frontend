@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-2 px-3!">
+  <div class="mt-2 px-3! pb-4">
     <!-- Season chips for user's editions in this series -->
     <div
       v-if="myEditionsLoading"
@@ -49,17 +49,22 @@
       </CardContent>
     </Card>
 
-    <template v-else-if="selectedEditionId !== null">
-      <ViewProfileLeagueDetail
-        :edition-id="selectedEditionId"
-        :series-id="seriesId"
-        @registered="reloadSelectedEdition"
-      />
-      <ViewProfileLeagueMyTeamList
-        :edition-id="selectedEditionId"
-        class="mt-4"
-      />
-    </template>
+    <div
+      v-else-if="selectedEditionId !== null"
+      class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start"
+    >
+      <div class="min-w-0 lg:col-span-4 lg:sticky lg:top-20">
+        <ViewProfileLeagueDetail
+          :edition-id="selectedEditionId"
+          :series-id="seriesId"
+          @registered="reloadSelectedEdition"
+        />
+      </div>
+
+      <div class="min-w-0 lg:col-span-8">
+        <ViewProfileLeagueMyTeamList :edition-id="selectedEditionId" />
+      </div>
+    </div>
   </div>
 </template>
 

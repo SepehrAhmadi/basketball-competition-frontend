@@ -14,11 +14,11 @@
             <Skeleton class="h-5 w-28 rounded-md" />
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-3 mt-3">
+        <div class="grid grid-cols-3 gap-2 mt-3 lg:grid-cols-1 xl:grid-cols-3">
           <Skeleton
             v-for="n in 3"
             :key="`detail-date-skeleton-${n}`"
-            class="h-22 w-full rounded-lg"
+            class="h-20 w-full rounded-lg lg:h-10 xl:h-20"
           />
         </div>
         <div class="w-full mt-4">
@@ -43,7 +43,7 @@
             <icon-cup v-else class="size-9 text-white" />
           </div>
           <div class="flex flex-col gap-1 min-w-0 flex-1">
-            <div class="flex justify-start items-center gap-2 min-w-0">
+            <div class="flex flex-wrap justify-start items-center gap-1.5 min-w-0">
               <div class="text-[12px] font-semibold truncate">
                 {{ leagueDetail?.series?.name ?? "—" }}
               </div>
@@ -91,48 +91,42 @@
 
         <div
           v-if="leagueDetail?.startDate || leagueDetail?.endDate || leagueDetail?.rosterDeadline"
-          class="grid grid-cols-3 gap-3 mt-3"
+          class="grid grid-cols-3 gap-2 mt-3 lg:grid-cols-1 xl:grid-cols-3"
         >
           <div
             v-if="leagueDetail?.startDate"
-            class="flex flex-col justify-center items-center gap-2 p-3 rounded-lg border border-gray-200 dark:border-gray-500"
+            class="flex flex-col justify-center items-center gap-1.5 p-2.5 rounded-lg border border-gray-200 dark:border-gray-500 lg:flex-row lg:justify-between lg:px-3 lg:py-2 xl:flex-col xl:justify-center xl:p-2.5"
           >
-            <icon-date-number class="size-6 text-gray-400 dark:text-gray-300" />
-            <div
-              class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
-            >
-              <div class="text-[9px]">تاریخ شروع</div>
-              <div class="text-[12px]">
-                {{ leagueDetail.startDate }}
-              </div>
+            <div class="flex flex-col items-center gap-1 lg:flex-row lg:gap-2 xl:flex-col xl:gap-1">
+              <icon-date-number class="size-5 shrink-0 text-gray-400 dark:text-gray-300" />
+              <div class="text-[9px] text-gray-600 dark:text-gray-300 whitespace-nowrap">تاریخ شروع</div>
+            </div>
+            <div class="text-[11px] font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap tabular-nums">
+              {{ leagueDetail.startDate }}
             </div>
           </div>
           <div
             v-if="leagueDetail?.endDate"
-            class="flex flex-col justify-center items-center gap-2 p-3 rounded-lg border border-gray-200 dark:border-gray-500"
+            class="flex flex-col justify-center items-center gap-1.5 p-2.5 rounded-lg border border-gray-200 dark:border-gray-500 lg:flex-row lg:justify-between lg:px-3 lg:py-2 xl:flex-col xl:justify-center xl:p-2.5"
           >
-            <icon-date-number class="size-6 text-gray-400 dark:text-gray-300" />
-            <div
-              class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
-            >
-              <div class="text-[9px]">تاریخ پایان</div>
-              <div class="text-[12px]">
-                {{ leagueDetail.endDate }}
-              </div>
+            <div class="flex flex-col items-center gap-1 lg:flex-row lg:gap-2 xl:flex-col xl:gap-1">
+              <icon-date-number class="size-5 shrink-0 text-gray-400 dark:text-gray-300" />
+              <div class="text-[9px] text-gray-600 dark:text-gray-300 whitespace-nowrap">تاریخ پایان</div>
+            </div>
+            <div class="text-[11px] font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap tabular-nums">
+              {{ leagueDetail.endDate }}
             </div>
           </div>
           <div
             v-if="leagueDetail?.rosterDeadline"
-            class="flex flex-col justify-center items-center gap-2 p-3 rounded-lg border border-gray-200 dark:border-gray-500"
+            class="flex flex-col justify-center items-center gap-1.5 p-2.5 rounded-lg border border-gray-200 dark:border-gray-500 lg:flex-row lg:justify-between lg:px-3 lg:py-2 xl:flex-col xl:justify-center xl:p-2.5"
           >
-            <icon-date-plus class="size-6 text-gray-400 dark:text-gray-300" />
-            <div
-              class="text-gray-600 dark:text-gray-300 flex flex-col justify-center items-center gap-0.5"
-            >
-              <div class="text-[9px]">مهلت ثبت‌نام</div>
-              <div class="text-[12px]">
-                {{ leagueDetail.rosterDeadline }}
-              </div>
+            <div class="flex flex-col items-center gap-1 lg:flex-row lg:gap-2 xl:flex-col xl:gap-1">
+              <icon-date-plus class="size-5 shrink-0 text-gray-400 dark:text-gray-300" />
+              <div class="text-[9px] text-gray-600 dark:text-gray-300 whitespace-nowrap">مهلت ثبت‌نام</div>
+            </div>
+            <div class="text-[11px] font-medium text-gray-700 dark:text-gray-200 whitespace-nowrap tabular-nums">
+              {{ leagueDetail.rosterDeadline }}
             </div>
           </div>
         </div>

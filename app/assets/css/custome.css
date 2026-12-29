@@ -26,6 +26,32 @@
   background: var(--ring);
 }
 
+/* Reka UI ComboboxViewport hides scrollbars by default; restore thin app scrollbar */
+[data-reka-combobox-viewport] {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--border) transparent !important;
+  -ms-overflow-style: auto !important;
+}
+
+[data-reka-combobox-viewport]::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+[data-reka-combobox-viewport]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-reka-combobox-viewport]::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+[data-reka-combobox-viewport]::-webkit-scrollbar-thumb:hover {
+  background: var(--ring);
+}
+
 @utility custom-input-focus {
   @apply shadow-none border-input!;
 
@@ -114,7 +140,7 @@
   box-sizing: border-box !important;
   border: 1px solid var(--input) !important;
   border-radius: var(--radius) !important;
-  background-color: transparent !important;
+  background-color: #ffffff !important;
   font-size: 12px !important;
 }
 

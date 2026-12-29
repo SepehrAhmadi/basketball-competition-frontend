@@ -339,7 +339,7 @@ onMounted(() => {
                             <ComboboxTrigger as-child>
                                 <Button
                                     variant="outline"
-                                    class="w-full! justify-between"
+                                    class="w-full! justify-between bg-white"
                                 >
                                     <span
                                         v-if="roles.length > 0"

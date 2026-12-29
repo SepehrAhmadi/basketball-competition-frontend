@@ -10,23 +10,29 @@
       </NuxtLink>
     </div>
 
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-      <div class="flex flex-col gap-4 lg:col-span-5 lg:sticky lg:top-20">
-        <view-profile-edit-profile />
+    <div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+      <!-- Profile Card (exact same top & height as the 3 role cards on desktop) -->
+      <div class="order-1 min-w-0 lg:col-span-5 lg:flex lg:flex-col">
+        <view-profile-edit-profile class="mt-0! flex-1" />
+      </div>
+
+      <!-- Active Sessions (below profile on mobile; full-width row below cards on desktop) -->
+      <div class="order-2 min-w-0 lg:order-3 lg:col-span-12">
         <view-profile-active-sessions />
       </div>
 
-      <div class="min-w-0 lg:col-span-7">
-        <div class="flex items-center gap-2">
+      <!-- Additional Info Cards (Coach, Referee, Player) -->
+      <div class="order-3 min-w-0 lg:order-2 lg:col-span-7 lg:flex lg:flex-col">
+        <div class="mb-2 flex items-center gap-2 lg:hidden">
           <icon-document class="size-3.75 text-gray-500 dark:text-gray-300" />
           <div class="text-[11px] font-medium text-gray-500 dark:text-gray-300">
             اطلاعات تکمیلی
           </div>
         </div>
-        <div class="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <view-profile-coach v-if="canSetCoachInfo" />
-          <view-profile-referee v-if="canSetRefereeInfo" />
-          <view-profile-player v-if="canSetPlayerInfo" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:h-full">
+          <view-profile-coach v-if="canSetCoachInfo" class="mt-0!" />
+          <view-profile-referee v-if="canSetRefereeInfo" class="mt-0!" />
+          <view-profile-player v-if="canSetPlayerInfo" class="mt-0!" />
         </div>
       </div>
     </div>
