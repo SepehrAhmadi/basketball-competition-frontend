@@ -5,7 +5,7 @@
     :aria-label="`مشاهده جزئیات بازی ${game.homeTeam?.team?.name ?? ''} مقابل ${game.awayTeam?.team?.name ?? ''}`"
     :class="
       cn(
-        'w-full shadow-xs! rounded-4xl gap-3 py-4 cursor-pointer transition hover:shadow-glow-primary',
+        'h-full w-full shadow-xs! rounded-4xl gap-3 py-4 cursor-pointer transition hover:shadow-glow-primary',
         game.status === 'CANCELED' && 'opacity-60',
       )
     "

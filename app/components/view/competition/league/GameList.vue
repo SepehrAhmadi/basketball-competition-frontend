@@ -22,7 +22,7 @@
         <Button
           size="sm"
           variant="outline"
-          class="relative"
+          class="relative lg:rounded-full lg:px-4"
           aria-label="فیلتر بازی‌ها"
           @click="filterOpen = true"
         >

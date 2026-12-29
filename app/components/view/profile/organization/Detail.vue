@@ -138,14 +138,12 @@
       </CardContent>
     </Card>
 
-    <Drawer v-model:open="open">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>ویرایش سازمان</DrawerTitle>
-          <DrawerDescription>اطلاعات سازمان را ویرایش کنید</DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="open"
+      title="ویرایش سازمان"
+      description="اطلاعات سازمان را ویرایش کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <div class="flex justify-start items-center gap-5">
             <div class="w-20 h-20 rounded-full border border-gray-300">
               <img
@@ -252,23 +250,20 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button :disabled="handlerStore.loadingBtn" @click="handleSubmit">
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ثبت</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button :disabled="handlerStore.loadingBtn" @click="handleSubmit">
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ثبت</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
 
-    <Drawer v-model:open="teamDrawerOpen">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>ثبت تیم</DrawerTitle>
-          <DrawerDescription>اطلاعات تیم جدید را وارد کنید</DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="teamDrawerOpen"
+      title="ثبت تیم"
+      description="اطلاعات تیم جدید را وارد کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <div class="flex justify-start items-center gap-5">
             <div class="w-20 h-20 rounded-full border border-gray-300">
               <img
@@ -372,14 +367,13 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button :disabled="handlerStore.loadingBtn" @click="handleTeamSubmit">
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ثبت</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button :disabled="handlerStore.loadingBtn" @click="handleTeamSubmit">
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ثبت</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

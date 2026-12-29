@@ -314,18 +314,16 @@
     </AlertDialog>
 
     <!-- Add Player Drawer -->
-    <Drawer v-model:open="addDrawerOpen">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none flex flex-col">
-        <DrawerHeader class="shrink-0">
-          <DrawerTitle>دعوت بازیکن</DrawerTitle>
-          <DrawerDescription>
-            {{
-              selectedUser
-                ? "شماره پیراهن پیشنهادی و پیام دعوت را وارد و ارسال کنید"
-                : "نام یا شماره موبایل بازیکن را جستجو و انتخاب کنید"
-            }}
-          </DrawerDescription>
-        </DrawerHeader>
+    <LayoutResponsiveSheet
+      v-model:open="addDrawerOpen"
+      title="دعوت بازیکن"
+      :description="
+        selectedUser
+          ? 'شماره پیراهن پیشنهادی و پیام دعوت را وارد و ارسال کنید'
+          : 'نام یا شماره موبایل بازیکن را جستجو و انتخاب کنید'
+      "
+    >
+      <div class="flex flex-col flex-1 min-h-0 pt-2">
 
         <!-- Search & filter bar (hidden once user is selected) -->
         <div
@@ -572,36 +570,32 @@
           </Transition>
         </div>
 
-        <DrawerFooter class="shrink-0 border-t border-gray-200/70 dark:border-gray-800 pt-3">
-          <Button
-            :disabled="!selectedUser || !addJerseyNumber || handlerStore.loadingBtn"
-            @click="handleAddSubmit"
-            class="w-full dark:text-gray-100"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <template v-else>
-              {{
-                selectedUser
-                  ? `ارسال درخواست به «${selectedUser.fullName}»`
-                  : "ابتدا یک بازیکن انتخاب کنید"
-              }}
-            </template>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      </div>
+      <template #footer>
+        <Button
+          :disabled="!selectedUser || !addJerseyNumber || handlerStore.loadingBtn"
+          @click="handleAddSubmit"
+          class="w-full dark:text-gray-100"
+        >
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <template v-else>
+            {{
+              selectedUser
+                ? `ارسال درخواست به «${selectedUser.fullName}»`
+                : "ابتدا یک بازیکن انتخاب کنید"
+            }}
+          </template>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
 
     <!-- Edit Player Drawer -->
-    <Drawer v-model:open="editDrawerOpen">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>ویرایش بازیکن</DrawerTitle>
-          <DrawerDescription
-            >شماره پیراهن بازیکن را ویرایش کنید</DrawerDescription
-          >
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="editDrawerOpen"
+      title="ویرایش بازیکن"
+      description="شماره پیراهن بازیکن را ویرایش کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <!-- Selected user info (read-only) -->
           <div
             v-if="editingMember"
@@ -642,18 +636,17 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button
-            :disabled="!editJerseyNumber || handlerStore.loadingBtn"
-            @click="handleEditSubmit"
-            class="dark:text-gray-300"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ذخیره</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          :disabled="!editJerseyNumber || handlerStore.loadingBtn"
+          @click="handleEditSubmit"
+          class="dark:text-gray-300"
+        >
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ذخیره</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

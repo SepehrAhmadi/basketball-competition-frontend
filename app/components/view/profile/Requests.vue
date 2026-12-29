@@ -44,10 +44,11 @@
         </div>
 
         <template v-if="requestStore.incomingLoading">
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Card
             v-for="n in 3"
             :key="`req-in-skel-${n}`"
-            class="w-full shadow-xs! rounded-4xl py-3.5 px-1 mb-2.5"
+            class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
             aria-hidden="true"
           >
             <CardContent class="px-3.5 flex flex-col gap-2.5">
@@ -62,6 +63,7 @@
               <Skeleton class="h-12 w-full rounded-2xl" />
             </CardContent>
           </Card>
+          </div>
         </template>
 
         <Card
@@ -84,6 +86,7 @@
           :loading="requestStore.incomingLoadingMore"
           @load-more="loadMoreIncoming"
         >
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <template
             v-for="item in requestStore.incomingItems"
             :key="itemKey(item)"
@@ -105,6 +108,7 @@
               @reject="openRejectDrawer"
             />
           </template>
+          </div>
         </InfiniteScroll>
       </TabsContent>
 
@@ -143,10 +147,11 @@
         </div>
 
         <template v-if="requestStore.sentLoading">
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Card
             v-for="n in 3"
             :key="`req-sent-skel-${n}`"
-            class="w-full shadow-xs! rounded-4xl py-3.5 px-1 mb-2.5"
+            class="w-full shadow-xs! rounded-4xl py-3.5 px-1"
             aria-hidden="true"
           >
             <CardContent class="px-3.5 flex flex-col gap-2.5">
@@ -161,6 +166,7 @@
               <Skeleton class="h-12 w-full rounded-2xl" />
             </CardContent>
           </Card>
+          </div>
         </template>
 
         <Card
@@ -183,6 +189,7 @@
           :loading="requestStore.sentLoadingMore"
           @load-more="loadMoreSent"
         >
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <template
             v-for="item in requestStore.sentItems"
             :key="itemKey(item)"
@@ -202,69 +209,62 @@
               @cancel="openCancelConfirm"
             />
           </template>
+          </div>
         </InfiniteScroll>
       </TabsContent>
     </Tabs>
 
     <!-- Reject Reason Drawer (shared for Team Invites & League Invites) -->
-    <Drawer v-model:open="rejectDrawerOpen">
-      <DrawerContent>
-        <div dir="rtl">
-          <DrawerHeader>
-            <DrawerTitle>
-              {{
-                rejectTarget?.itemType === "LEAGUE_REGISTRATION"
-                  ? "رد دعوت شرکت در لیگ"
-                  : "رد درخواست عضویت"
-              }}
-            </DrawerTitle>
-            <DrawerDescription>
-              <template v-if="rejectTarget?.itemType === 'LEAGUE_REGISTRATION'">
-                آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» برای دوره «{{
-                  rejectTarget?.edition?.series?.name ?? "لیگ"
-                }}» مطمئن هستید؟
-              </template>
-              <template v-else>
-                آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» مطمئن هستید؟
-              </template>
-            </DrawerDescription>
-          </DrawerHeader>
+    <LayoutResponsiveSheet
+      v-model:open="rejectDrawerOpen"
+      :title="
+        rejectTarget?.itemType === 'LEAGUE_REGISTRATION'
+          ? 'رد دعوت شرکت در لیگ'
+          : 'رد درخواست عضویت'
+      "
+      :description="
+        rejectTarget?.itemType === 'LEAGUE_REGISTRATION'
+          ? `آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» برای دوره «${rejectTarget?.edition?.series?.name ?? 'لیگ'}» مطمئن هستید؟`
+          : `آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» مطمئن هستید؟`
+      "
+    >
+      <div class="px-4 py-3 flex flex-col gap-1.5">
+        <CustomLabel label="توضیح (اختیاری)" />
+        <Textarea
+          v-model="rejectNote"
+          placeholder="در صورت تمایل دلیل رد درخواست را بنسید..."
+          class="custom-input-focus text-[12px]"
+          :maxlength="500"
+        />
+      </div>
 
-          <div class="px-4 pb-2 flex flex-col gap-1.5">
-            <CustomLabel label="توضیح (اختیاری)" />
-            <Textarea
-              v-model="rejectNote"
-              placeholder="در صورت تمایل دلیل رد درخواست را بنویسید..."
-              class="custom-input-focus text-[12px]"
-              :maxlength="500"
-            />
-          </div>
-
-          <DrawerFooter>
-            <Button
-              type="button"
-              class="bg-destructive text-white hover:bg-destructive/90"
-              :disabled="
-                !rejectTarget ||
-                requestStore.actionLoadingKey === itemKey(rejectTarget)
-              "
-              @click="confirmReject"
-            >
-              <Spinner
-                v-if="
-                  rejectTarget &&
-                  requestStore.actionLoadingKey === itemKey(rejectTarget)
-                "
-              />
-              <span v-else>تأیید و رد درخواست</span>
-            </Button>
-            <DrawerClose as-child>
-              <Button type="button" variant="outline">انصراف</Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </div>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          type="button"
+          class="bg-destructive text-white hover:bg-destructive/90"
+          :disabled="
+            !rejectTarget ||
+            requestStore.actionLoadingKey === itemKey(rejectTarget)
+          "
+          @click="confirmReject"
+        >
+          <Spinner
+            v-if="
+              rejectTarget &&
+              requestStore.actionLoadingKey === itemKey(rejectTarget)
+            "
+          />
+          <span v-else>تأیید و رد درخواست</span>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          @click="rejectDrawerOpen = false"
+        >
+          انصراف
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
 
     <!-- Cancel Confirmation AlertDialog -->
     <AlertDialog v-model:open="cancelDialogOpen">

@@ -1,98 +1,104 @@
 <template>
-    <div class="px-3!"> 
-        <ViewProfileOrganizationDetail class="mt-2" />
+    <div class="px-3! pb-4">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+            <div class="lg:col-span-4 lg:sticky lg:top-20">
+                <ViewProfileOrganizationDetail class="mt-2" />
+            </div>
 
-        <Tabs
-            v-if="isOrgManager"
-            v-model="activeOrgTab"
-            dir="rtl"
-            class="mt-4 w-full"
-        >
-            <TabsList
-                class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
-            >
-                <TabsTrigger
-                    value="teams"
-                    class="rounded-full text-[11px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+            <div class="min-w-0 lg:col-span-8">
+                <Tabs
+                    v-if="isOrgManager"
+                    v-model="activeOrgTab"
+                    dir="rtl"
+                    class="mt-2 w-full"
                 >
-                    <icon-users class="size-4" />
-                    تیم‌ها
-                </TabsTrigger>
-                <TabsTrigger
-                    value="requests"
-                    class="rounded-full text-[11px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-                >
-                    <icon-user-add class="size-4" />
-                    درخواست‌ها
-                </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="teams" class="mt-2">
-                <ViewProfileOrganizationMembershipList class="mt-2" />
-                <ViewProfileOrganizationTeamList :teams="teamList" class="mt-2" />
-
-                <Pagination
-                    v-if="!teamLoading && pageCount > 1"
-                    v-model:page="page"
-                    :items-per-page="pageSize"
-                    :total="teamListMeta?.total ?? 0"
-                    :sibling-count="1"
-                    show-edges
-                    class="mt-4"
-                    aria-label="صفحه‌بندی تیم‌ها"
-                >
-                    <PaginationContent>
-                        <PaginationPrevious aria-label="صفحه قبلی" />
-                        <PaginationItem
-                            v-for="pageNumber in pageCount"
-                            :key="pageNumber"
-                            :value="pageNumber"
-                            :is-active="pageNumber === page"
-                            :aria-label="`صفحه ${pageNumber}`"
-                            class="w-7! h-7! p-1! text-[12px]!"
-                        >
-                            {{ pageNumber }}
-                        </PaginationItem>
-                        <PaginationNext aria-label="صفحه بعدی" />
-                    </PaginationContent>
-                </Pagination>
-            </TabsContent>
-
-            <TabsContent value="requests" class="mt-2">
-                <ViewProfileOrganizationRequests :organization-id="Number(organizationId)" />
-            </TabsContent>
-        </Tabs>
-
-        <template v-else>
-            <ViewProfileOrganizationMembershipList class="mt-2" />
-            <ViewProfileOrganizationTeamList :teams="teamList" class="mt-2" />
-
-            <Pagination
-                v-if="!teamLoading && pageCount > 1"
-                v-model:page="page"
-                :items-per-page="pageSize"
-                :total="teamListMeta?.total ?? 0"
-                :sibling-count="1"
-                show-edges
-                class="mt-4"
-                aria-label="صفحه‌بندی تیم‌ها"
-            >
-                <PaginationContent>
-                    <PaginationPrevious aria-label="صفحه قبلی" />
-                    <PaginationItem
-                        v-for="pageNumber in pageCount"
-                        :key="pageNumber"
-                        :value="pageNumber"
-                        :is-active="pageNumber === page"
-                        :aria-label="`صفحه ${pageNumber}`"
-                        class="w-7! h-7! p-1! text-[12px]!"
+                    <TabsList
+                        class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
                     >
-                        {{ pageNumber }}
-                    </PaginationItem>
-                    <PaginationNext aria-label="صفحه بعدی" />
-                </PaginationContent>
-            </Pagination>
-        </template>
+                        <TabsTrigger
+                            value="teams"
+                            class="rounded-full text-[11px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+                        >
+                            <icon-users class="size-4" />
+                            تیم‌ها
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="requests"
+                            class="rounded-full text-[11px] gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+                        >
+                            <icon-user-add class="size-4" />
+                            درخواست‌ها
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="teams" class="mt-2">
+                        <ViewProfileOrganizationMembershipList class="mt-2" />
+                        <ViewProfileOrganizationTeamList :teams="teamList" class="mt-2" />
+
+                        <Pagination
+                            v-if="!teamLoading && pageCount > 1"
+                            v-model:page="page"
+                            :items-per-page="pageSize"
+                            :total="teamListMeta?.total ?? 0"
+                            :sibling-count="1"
+                            show-edges
+                            class="mt-4"
+                            aria-label="صفحه‌بندی تیم‌ها"
+                        >
+                            <PaginationContent>
+                                <PaginationPrevious aria-label="صفحه قبلی" />
+                                <PaginationItem
+                                    v-for="pageNumber in pageCount"
+                                    :key="pageNumber"
+                                    :value="pageNumber"
+                                    :is-active="pageNumber === page"
+                                    :aria-label="`صفحه ${pageNumber}`"
+                                    class="w-7! h-7! p-1! text-[12px]!"
+                                >
+                                    {{ pageNumber }}
+                                </PaginationItem>
+                                <PaginationNext aria-label="صفحه بعدی" />
+                            </PaginationContent>
+                        </Pagination>
+                    </TabsContent>
+
+                    <TabsContent value="requests" class="mt-2">
+                        <ViewProfileOrganizationRequests :organization-id="Number(organizationId)" />
+                    </TabsContent>
+                </Tabs>
+
+                <template v-else>
+                    <ViewProfileOrganizationMembershipList class="mt-2" />
+                    <ViewProfileOrganizationTeamList :teams="teamList" class="mt-2" />
+
+                    <Pagination
+                        v-if="!teamLoading && pageCount > 1"
+                        v-model:page="page"
+                        :items-per-page="pageSize"
+                        :total="teamListMeta?.total ?? 0"
+                        :sibling-count="1"
+                        show-edges
+                        class="mt-4"
+                        aria-label="صفحه‌بندی تیم‌ها"
+                    >
+                        <PaginationContent>
+                            <PaginationPrevious aria-label="صفحه قبلی" />
+                            <PaginationItem
+                                v-for="pageNumber in pageCount"
+                                :key="pageNumber"
+                                :value="pageNumber"
+                                :is-active="pageNumber === page"
+                                :aria-label="`صفحه ${pageNumber}`"
+                                class="w-7! h-7! p-1! text-[12px]!"
+                            >
+                                {{ pageNumber }}
+                            </PaginationItem>
+                            <PaginationNext aria-label="صفحه بعدی" />
+                        </PaginationContent>
+                    </Pagination>
+                </template>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -107,7 +113,7 @@ import {
 } from "~/components/ui/pagination";
 
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["auth", "profile-layout"],
 });
 
 import { useOrganizationStore } from "~/store/organization";

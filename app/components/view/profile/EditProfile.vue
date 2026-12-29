@@ -68,22 +68,12 @@
             </CardContent>
         </Card>
 
-        <Drawer v-model:open="open">
-            <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-                <DrawerHeader>
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <DrawerTitle>ویرایش پروفایل</DrawerTitle>
-                            <DrawerDescription
-                                >اطلاعات پروفایل خود را ویرایش
-                                کنید</DrawerDescription
-                            >
-                        </div>
-                        <div></div>
-                    </div>
-                </DrawerHeader>
-
-                <div class="flex flex-col gap-4 px-4 flex-1 min-h-0 overflow-y-auto pb-4">
+        <LayoutResponsiveSheet
+            v-model:open="open"
+            title="ویرایش پروفایل"
+            description="اطلاعات پروفایل خود را ویرایش کنید"
+        >
+            <div class="flex flex-col gap-4 px-4 py-3 flex-1 min-h-0 overflow-y-auto">
                     <div class="flex justify-start items-center gap-5">
                         <div
                             class="w-20 h-20 rounded-full border border-gray-300"
@@ -336,31 +326,25 @@
                     </div>
                 </div>
 
-                <DrawerFooter class="shrink-0 border-t border-gray-100 dark:border-gray-800">
-                    <Button
-                        aria-label="ذخیره تغییرات پروفایل"
-                        :disabled="handlerStore.loadingBtn"
-                        @click="handleSubmit"
-                        class="dark:text-gray-300"
-                    >
-                        <Spinner v-if="handlerStore.loadingBtn" />
-                        <span v-else>ثبت</span>
-                    </Button>
-                </DrawerFooter>
-            </DrawerContent>
-        </Drawer>
+            <template #footer>
+                <Button
+                    aria-label="ذخیره تغییرات پروفایل"
+                    :disabled="handlerStore.loadingBtn"
+                    @click="handleSubmit"
+                    class="dark:text-gray-300"
+                >
+                    <Spinner v-if="handlerStore.loadingBtn" />
+                    <span v-else>ثبت</span>
+                </Button>
+            </template>
+        </LayoutResponsiveSheet>
 
-        <Drawer v-model:open="passwordDrawerOpen">
-            <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-                <DrawerHeader>
-                    <DrawerTitle>تغییر رمز عبور</DrawerTitle>
-                    <DrawerDescription
-                        >رمز عبور حساب کاربری خود را تغییر
-                        دهید</DrawerDescription
-                    >
-                </DrawerHeader>
-
-                <div class="flex flex-col gap-4 px-4 flex-1 min-h-0 overflow-y-auto pb-4">
+        <LayoutResponsiveSheet
+            v-model:open="passwordDrawerOpen"
+            title="تغییر رمز عبور"
+            description="رمز عبور حساب کاربری خود را تغییر دهید"
+        >
+            <div class="flex flex-col gap-4 px-4 py-3 flex-1 min-h-0 overflow-y-auto">
                     <div class="flex flex-col gap-1">
                         <Label
                             class="text-gray-600 text-xs"
@@ -467,24 +451,23 @@
                     </div>
                 </div>
 
-                <DrawerFooter class="shrink-0 border-t border-gray-100 dark:border-gray-800">
-                    <Button
-                        aria-label="ذخیره رمز عبور جدید"
-                        :disabled="
-                            handlerStore.loadingBtn ||
-                            !currentPassword ||
-                            !newPassword ||
-                            !confirmPassword
-                        "
-                        @click="handlePasswordSubmit"
-                        class="dark:text-gray-300"
-                    >
-                        <Spinner v-if="handlerStore.loadingBtn" />
-                        <span v-else>ثبت</span>
-                    </Button>
-                </DrawerFooter>
-            </DrawerContent>
-        </Drawer>
+            <template #footer>
+                <Button
+                    aria-label="ذخیره رمز عبور جدید"
+                    :disabled="
+                        handlerStore.loadingBtn ||
+                        !currentPassword ||
+                        !newPassword ||
+                        !confirmPassword
+                    "
+                    @click="handlePasswordSubmit"
+                    class="dark:text-gray-300"
+                >
+                    <Spinner v-if="handlerStore.loadingBtn" />
+                    <span v-else>ثبت</span>
+                </Button>
+            </template>
+        </LayoutResponsiveSheet>
     </div>
 </template>
 

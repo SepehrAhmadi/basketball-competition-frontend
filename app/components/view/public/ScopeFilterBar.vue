@@ -4,7 +4,7 @@
       <Button
         size="sm"
         variant="outline"
-        class="relative bg-card shrink-0"
+        class="relative bg-card shrink-0 lg:rounded-full lg:px-4"
         aria-label="فیلتر بازه مسابقات"
         @click="drawerOpen = true"
       >

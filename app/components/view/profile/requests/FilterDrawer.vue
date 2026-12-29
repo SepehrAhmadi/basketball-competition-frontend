@@ -1,15 +1,11 @@
 <template>
-  <Drawer :open="open" @update:open="emit('update:open', $event)">
-    <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-      <div dir="rtl" class="flex flex-col h-full w-full min-w-0">
-        <DrawerHeader>
-          <DrawerTitle>فیلتر درخواست‌ها</DrawerTitle>
-          <DrawerDescription>
-            درخواست‌ها را بر اساس معیارهای دلخواه فیلتر کنید
-          </DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex-1 overflow-y-auto overflow-x-hidden min-w-0 flex flex-col gap-4 px-4 pb-4">
+  <LayoutResponsiveSheet
+    :open="open"
+    title="فیلتر درخواست‌ها"
+    description="درخواست‌ها را بر اساس معیارهای دلخواه فیلتر کنید"
+    @update:open="emit('update:open', $event)"
+  >
+    <div class="flex-1 overflow-y-auto overflow-x-hidden min-w-0 flex flex-col gap-4 px-4 py-3">
           <div class="flex flex-col gap-1">
             <CustomLabel label="نوع درخواست" />
             <Select v-model="draft.type" dir="rtl">
@@ -192,15 +188,13 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button class="dark:text-gray-300" @click="applyFilters">
-            اعمال فیلتر
-          </Button>
-          <Button variant="outline" @click="clearFilters">حذف فیلترها</Button>
-        </DrawerFooter>
-      </div>
-    </DrawerContent>
-  </Drawer>
+    <template #footer>
+      <Button class="dark:text-gray-300" @click="applyFilters">
+        اعمال فیلتر
+      </Button>
+      <Button variant="outline" @click="clearFilters">حذف فیلترها</Button>
+    </template>
+  </LayoutResponsiveSheet>
 </template>
 
 <script setup lang="ts">

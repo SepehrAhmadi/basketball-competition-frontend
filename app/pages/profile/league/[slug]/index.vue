@@ -69,7 +69,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useLeagueStore } from "~/store/league";
 
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["auth", "profile-layout"],
 });
 
 const route = useRoute();

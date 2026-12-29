@@ -1,7 +1,7 @@
 <template>
-  <div class="mb-2.5">
-    <Card class="relative z-10 w-full shadow-xs! rounded-4xl py-3.5 px-1">
-      <CardContent class="px-3.5 flex flex-col gap-2.5">
+  <div class="mb-2.5 h-full lg:mb-0">
+    <Card class="relative z-10 h-full w-full shadow-xs! rounded-4xl py-3.5 px-1">
+      <CardContent class="flex h-full flex-col gap-2.5 px-3.5">
         <!-- Top row: Team avatar, title, status badge -->
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">

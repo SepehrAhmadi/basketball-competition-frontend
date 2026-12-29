@@ -1,9 +1,9 @@
 <template>
-  <div class="mt-2">
+  <div class="mt-2 h-full">
     <!-- Skeleton content: shown while player profile is loading -->
     <Card
       v-if="isPlayerLoading"
-      class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
+      class="h-full w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
       aria-hidden="true"
     >
       <CardContent class="px-3">
@@ -21,7 +21,7 @@
       </CardContent>
     </Card>
     <!-- Real content: shown after player profile is loaded -->
-    <Card v-else class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1">
+    <Card v-else class="h-full w-full shadow-xs! rounded-4xl gap-4 py-3 px-1">
       <CardContent class="px-3">
         <div class="flex justify-start items-center gap-1">
           <div class="w-full flex justify-start items-center gap-2">
@@ -52,14 +52,12 @@
       </CardContent>
     </Card>
 
-    <Drawer v-model:open="open">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>اطلاعات بازیکن</DrawerTitle>
-          <DrawerDescription>قد و پست بازی خود را انتخاب کنید</DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="open"
+      title="اطلاعات بازیکن"
+      description="قد و پست بازی خود را انتخاب کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <div class="flex flex-col gap-1">
             <CustomLabel label="قد" />
             <Input
@@ -138,18 +136,17 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button
-            class="dark:text-gray-300"
-            :disabled="isHeightInvalid || handlerStore.loadingBtn"
-            @click="save"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ثبت</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          class="dark:text-gray-300"
+          :disabled="isHeightInvalid || handlerStore.loadingBtn"
+          @click="save"
+        >
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ثبت</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

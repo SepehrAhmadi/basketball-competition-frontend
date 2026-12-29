@@ -514,7 +514,7 @@ import { useRequestStore } from "~/store/request";
 import { useHandlerStore } from "~/store/handler";
 
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["auth", "profile-layout"],
 });
 
 const handlerStore = useHandlerStore();

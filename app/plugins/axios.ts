@@ -109,7 +109,7 @@ export default defineNuxtPlugin(() => {
         });
       }
 
-      if (status === 403) {
+      if (status === 403 && !originalRequest?.skipGlobalForbidden) {
         handlerStore.setForbidden();
       }
 

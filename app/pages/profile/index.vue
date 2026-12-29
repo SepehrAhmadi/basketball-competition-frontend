@@ -161,7 +161,7 @@ import { useUserStore } from "~/store/user";
 import { useRequestStore } from "~/store/request";
 
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["auth", "profile-layout"],
 });
 
 const route = useRoute();

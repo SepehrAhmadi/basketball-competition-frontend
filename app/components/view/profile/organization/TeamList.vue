@@ -12,10 +12,11 @@
         </div>
         <template v-if="isTeamListLoading">
             <!-- Skeleton content: shown while team list is loading -->
+            <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
             <Card
                 v-for="n in 10"
                 :key="`team-skeleton-${n}`"
-                class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+                class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
                 aria-hidden="true"
             >
                 <CardContent class="px-3">
@@ -35,13 +36,15 @@
                     </div>
                 </CardContent>
             </Card>
+            </div>
         </template>
         <template v-else>
         <!-- Real content: shown after team list is loaded -->
+        <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
         <Card
             v-for="team in teams"
             :key="team.id"
-            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+            class="h-full w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
         >
             <CardContent class="px-3">
                 <div class="flex justify-start items-center gap-1">
@@ -93,6 +96,7 @@
                 </div>
             </CardContent>
         </Card>
+        </div>
         </template>
     </div>
 </template>

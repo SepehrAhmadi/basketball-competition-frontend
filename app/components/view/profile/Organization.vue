@@ -10,29 +10,31 @@
         <Skeleton class="h-8 w-23 rounded-md" aria-hidden="true" />
       </div>
       <!-- Skeleton content: shown while organization list is loading -->
-      <Card
-        v-for="n in pageSize"
-        :key="`org-skeleton-${n}`"
-        class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
-        aria-hidden="true"
-      >
-        <CardContent class="px-3">
-          <div class="flex justify-start items-center gap-1">
-            <div class="w-full flex justify-start items-center gap-2">
-              <Skeleton class="w-15 h-15 rounded-full mb-2 shrink-0" />
-              <div
-                class="shrink w-full flex-1 flex justify-between items-center gap-4"
-              >
-                <div class="flex flex-col gap-1">
-                  <Skeleton class="h-5.25 w-28 rounded-md" />
-                  <Skeleton class="h-4.5 w-40 rounded-md" />
+      <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Card
+          v-for="n in pageSize"
+          :key="`org-skeleton-${n}`"
+          class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
+          aria-hidden="true"
+        >
+          <CardContent class="px-3">
+            <div class="flex justify-start items-center gap-1">
+              <div class="w-full flex justify-start items-center gap-2">
+                <Skeleton class="w-15 h-15 rounded-full mb-2 shrink-0" />
+                <div
+                  class="shrink w-full flex-1 flex justify-between items-center gap-4"
+                >
+                  <div class="flex flex-col gap-1">
+                    <Skeleton class="h-5.25 w-28 rounded-md" />
+                    <Skeleton class="h-4.5 w-40 rounded-md" />
+                  </div>
                 </div>
+                <Skeleton class="h-5.25 w-18 rounded-md shrink-0" />
               </div>
-              <Skeleton class="h-5.25 w-18 rounded-md shrink-0" />
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </template>
     <template v-else>
       <Card
@@ -77,10 +79,11 @@
           :loading="orgLoadingMore"
           @load-more="loadMore"
         >
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Card
             v-for="organization in organizationList"
             :key="organization.id"
-            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+            class="h-full w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
           >
             <CardContent class="px-3">
               <div class="flex justify-start items-center gap-1">
@@ -127,20 +130,17 @@
               </div>
             </CardContent>
           </Card>
+          </div>
         </InfiniteScroll>
       </template>
     </template>
 
-    <Drawer v-model:open="open">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>ثبت سازمان</DrawerTitle>
-          <DrawerDescription
-            >اطلاعات سازمان جدید را وارد کنید</DrawerDescription
-          >
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="open"
+      title="ثبت سازمان"
+      description="اطلاعات سازمان جدید را وارد کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <div class="flex justify-start items-center gap-5">
             <div class="w-20 h-20 rounded-full border border-gray-300">
               <img
@@ -247,18 +247,17 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button
-            :disabled="handlerStore.loadingBtn"
-            @click="handleSubmit"
-            class="dark:text-gray-300"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ثبت</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          :disabled="handlerStore.loadingBtn"
+          @click="handleSubmit"
+          class="dark:text-gray-300"
+        >
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ثبت</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

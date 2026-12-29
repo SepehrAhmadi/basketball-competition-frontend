@@ -34,14 +34,14 @@
       </CardContent>
     </Card>
 
-    <Drawer v-model:open="open">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader class="flex flex-row items-start justify-between gap-2">
+    <LayoutResponsiveSheet v-model:open="open">
+      <template #header>
+        <div class="flex flex-row items-start justify-between gap-2 pl-6">
           <div class="text-right">
-            <DrawerTitle>نشست‌های فعال</DrawerTitle>
-            <DrawerDescription>
+            <h3 class="text-base font-semibold text-foreground">نشست‌های فعال</h3>
+            <p class="mt-0.5 text-xs text-muted-foreground">
               دستگاه‌هایی که هم‌اکنون به حساب شما متصل هستند
-            </DrawerDescription>
+            </p>
           </div>
           <Button
             variant="outline"
@@ -56,9 +56,10 @@
               :class="authStore.sessionsLoading ? 'animate-spin' : ''"
             />
           </Button>
-        </DrawerHeader>
+        </div>
+      </template>
 
-        <div class="flex flex-col gap-2.5 px-4 flex-1 min-h-0 overflow-y-auto pb-4">
+      <div class="flex flex-col gap-2.5 px-4 py-3 flex-1 min-h-0 overflow-y-auto">
           <template v-if="authStore.sessionsLoading">
             <Skeleton
               v-for="n in 3"
@@ -156,48 +157,47 @@
           </template>
         </div>
 
-        <DrawerFooter class="shrink-0 border-t border-gray-100 dark:border-gray-800">
-          <AlertDialog
-            :open="logoutAllDialogOpen"
-            @update:open="(v) => (logoutAllDialogOpen = v)"
-          >
-            <AlertDialogTrigger as-child>
-              <Button
-                variant="outline"
-                class="w-full text-[11.5px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
-                :disabled="
-                  handlerStore.loadingBtn ||
-                  authStore.loading ||
-                  authStore.sessions.length === 0
-                "
+      <template #footer>
+        <AlertDialog
+          :open="logoutAllDialogOpen"
+          @update:open="(v) => (logoutAllDialogOpen = v)"
+        >
+          <AlertDialogTrigger as-child>
+            <Button
+              variant="outline"
+              class="w-full text-[11.5px] text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+              :disabled="
+                handlerStore.loadingBtn ||
+                authStore.loading ||
+                authStore.sessions.length === 0
+              "
+            >
+              <icon-logout class="size-4" />
+              <span>خروج از همه دستگاه‌ها</span>
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent dir="rtl">
+            <AlertDialogHeader>
+              <AlertDialogTitle>خروج از همه دستگاه‌ها</AlertDialogTitle>
+              <AlertDialogDescription>
+                تمام نشست‌های فعال حساب شما در موبایل، مرورگرها و سایر دستگاه‌ها لغو می‌شوند و باید دوباره وارد شوید.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>انصراف</AlertDialogCancel>
+              <AlertDialogAction
+                class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+                :disabled="handlerStore.loadingBtn || authStore.loading"
+                @click="handleLogoutAll"
               >
-                <icon-logout class="size-4" />
-                <span>خروج از همه دستگاه‌ها</span>
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent dir="rtl">
-              <AlertDialogHeader>
-                <AlertDialogTitle>خروج از همه دستگاه‌ها</AlertDialogTitle>
-                <AlertDialogDescription>
-                  تمام نشست‌های فعال حساب شما در موبایل، مرورگرها و سایر دستگاه‌ها لغو می‌شوند و باید دوباره وارد شوید.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>انصراف</AlertDialogCancel>
-                <AlertDialogAction
-                  class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
-                  :disabled="handlerStore.loadingBtn || authStore.loading"
-                  @click="handleLogoutAll"
-                >
-                  <Spinner v-if="handlerStore.loadingBtn || authStore.loading" />
-                  <span v-else>بله، خروج از همه</span>
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+                <Spinner v-if="handlerStore.loadingBtn || authStore.loading" />
+                <span v-else>بله، خروج از همه</span>
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

@@ -1,7 +1,9 @@
 <template>
-  <div class="mt-2 px-3!">
-    <!-- Team Detail -->
-    <!-- Skeleton content: shown while team detail is loading -->
+  <div class="mt-2 px-3! pb-4">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-4 lg:sticky lg:top-20">
+        <!-- Team Detail -->
+        <!-- Skeleton content: shown while team detail is loading -->
     <Card
       v-if="isTeamDetailLoading"
       class="w-full shadow-xs! rounded-4xl py-5 gap-4"
@@ -181,64 +183,67 @@
       </AlertDialogContent>
     </AlertDialog>
 
-    <!-- No access to roster -->
-    <Card
-      v-if="!hasRosterAccess"
-      class="w-full shadow-xs! rounded-4xl mt-4"
-    >
-      <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
-        <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
-        <p class="text-gray-500 dark:text-gray-300 text-[13px] text-center">
-          شما دسترسی لازم برای مشاهده اعضای این تیم را ندارید
-        </p>
-      </CardContent>
-    </Card>
-
-    <!-- Roster Tabs -->
-    <div v-show="hasRosterAccess" class="mt-4">
-      <div class="flex items-center gap-2 px-1 mb-2">
-        <span class="text-[11px] font-medium text-muted-foreground">
-          ترکیب فعلی تیم
-        </span>
       </div>
-      <Tabs v-model="activeRosterTab" dir="rtl" class="w-full">
-        <TabsList
-          class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+
+      <div class="min-w-0 lg:col-span-8">
+        <!-- No access to roster -->
+        <Card
+          v-if="!hasRosterAccess"
+          class="w-full shadow-xs! rounded-4xl"
         >
-          <TabsTrigger
-            value="coaches"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-users class="size-4" />
-            مربیان
-          </TabsTrigger>
-          <TabsTrigger
-            value="players"
-            class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
-          >
-            <icon-user class="size-4" />
-            بازیکنان
-          </TabsTrigger>
-        </TabsList>
+          <CardContent class="flex flex-col justify-center items-center gap-2 p-6">
+            <icon-users class="size-9 text-gray-500 dark:text-gray-300" />
+            <p class="text-gray-500 dark:text-gray-300 text-[13px] text-center">
+              شما دسترسی لازم برای مشاهده اعضای این تیم را ندارید
+            </p>
+          </CardContent>
+        </Card>
 
-        <TabsContent value="coaches" class="mt-3">
-          <view-profile-team-coach-roster />
-        </TabsContent>
+        <!-- Roster Tabs -->
+        <div v-show="hasRosterAccess">
+          <div class="flex items-center gap-2 px-1 mb-2">
+            <span class="text-[11px] font-medium text-muted-foreground">
+              ترکیب فعلی تیم
+            </span>
+          </div>
+          <Tabs v-model="activeRosterTab" dir="rtl" class="w-full">
+            <TabsList
+              class="w-full h-11 rounded-full bg-card border border-gray-200 dark:border-gray-700 p-1 shadow-xs"
+            >
+              <TabsTrigger
+                value="coaches"
+                class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-users class="size-4" />
+                مربیان
+              </TabsTrigger>
+              <TabsTrigger
+                value="players"
+                class="rounded-full text-[11px] data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-primary dark:data-[state=active]:text-white"
+              >
+                <icon-user class="size-4" />
+                بازیکنان
+              </TabsTrigger>
+            </TabsList>
 
-        <TabsContent value="players" class="mt-3">
-          <view-profile-team-player-roster />
-        </TabsContent>
-      </Tabs>
+            <TabsContent value="coaches" class="mt-3">
+              <view-profile-team-coach-roster />
+            </TabsContent>
+
+            <TabsContent value="players" class="mt-3">
+              <view-profile-team-player-roster />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
     </div>
 
-    <Drawer v-model:open="open">
-      <DrawerContent class="h-screen max-h-screen mt-0 rounded-none">
-        <DrawerHeader>
-          <DrawerTitle>ویرایش تیم</DrawerTitle>
-          <DrawerDescription>اطلاعات تیم را ویرایش کنید</DrawerDescription>
-        </DrawerHeader>
-
-        <div class="flex flex-col gap-4 px-4">
+    <LayoutResponsiveSheet
+      v-model:open="open"
+      title="ویرایش تیم"
+      description="اطلاعات تیم را ویرایش کنید"
+    >
+      <div class="flex flex-col gap-4 px-4 py-3">
           <div class="flex justify-start items-center gap-5">
             <div
               class="w-20 h-20 rounded-full border border-gray-300"
@@ -352,18 +357,17 @@
           </div>
         </div>
 
-        <DrawerFooter>
-          <Button
-            :disabled="handlerStore.loadingBtn"
-            @click="handleSubmit"
-            class="dark:text-gray-300"
-          >
-            <Spinner v-if="handlerStore.loadingBtn" />
-            <span v-else>ثبت</span>
-          </Button>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          :disabled="handlerStore.loadingBtn"
+          @click="handleSubmit"
+          class="dark:text-gray-300"
+        >
+          <Spinner v-if="handlerStore.loadingBtn" />
+          <span v-else>ثبت</span>
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 
@@ -384,7 +388,7 @@ import {
 } from "~/components/ui/alert-dialog";
 
 definePageMeta({
-  middleware: ["auth"],
+  middleware: ["auth", "profile-layout"],
 });
 
 import { useTeamStore } from "~/store/team";

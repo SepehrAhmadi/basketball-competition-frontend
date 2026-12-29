@@ -1,4 +1,5 @@
 import { useApi } from "~/composables/useApi";
+import { clearStoredOrganizerId } from "~/utils/organizerStorage";
 import type { useUserState } from "./state";
 import { useHandlerStore } from "../handler";
 import { useAuthStore } from "../auth";
@@ -110,6 +111,7 @@ state.loading.value = false;
         useCookie("token").value = null;
         state.userProfile.value = null;
         useAuthStore().sessions = [];
+        clearStoredOrganizerId();
         navigateTo("/auth");
         return true;
       })
@@ -139,6 +141,7 @@ state.loading.value = false;
         }
         state.userProfile.value = null;
         useAuthStore().sessions = [];
+        clearStoredOrganizerId();
         navigateTo("/auth");
       })
       .catch((err) => {

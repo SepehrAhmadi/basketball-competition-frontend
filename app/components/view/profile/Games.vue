@@ -17,10 +17,12 @@
           </div>
           <Skeleton class="h-8 w-16 rounded-md" />
         </div>
-        <ViewScheduleGameCardSkeleton
-          v-for="n in 3"
-          :key="`my-games-skel-${n}`"
-        />
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ViewScheduleGameCardSkeleton
+            v-for="n in 3"
+            :key="`my-games-skel-${n}`"
+          />
+        </div>
       </div>
     </div>
 
@@ -88,7 +90,7 @@
           <Button
             size="sm"
             variant="outline"
-            class="relative bg-card"
+            class="relative bg-card lg:rounded-full lg:px-4"
             aria-label="فیلتر بازی‌های من"
             @click="filterOpen = true"
           >
@@ -136,7 +138,7 @@
           :loading="myGamesLoading && page > 1"
           @load-more="loadMore"
         >
-          <div class="flex flex-col gap-2">
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <ViewScheduleGameCard
               v-for="game in myResultsGames"
               :key="`my-res-${game.id}`"

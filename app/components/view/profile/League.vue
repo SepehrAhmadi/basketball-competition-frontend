@@ -51,29 +51,31 @@
         </div>
       </div>
       <!-- Skeleton content -->
-      <Card
-        v-for="n in pageSize"
-        :key="`league-skeleton-${n}`"
-        class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
-        aria-hidden="true"
-      >
-        <CardContent class="px-3">
-          <div class="flex justify-start items-center gap-1">
-            <div class="w-full flex justify-start items-center gap-2">
-              <Skeleton class="w-15 h-15 rounded-full shrink-0" />
-              <div
-                class="shrink w-full flex-1 flex justify-between items-center gap-4"
-              >
-                <div class="flex flex-col gap-1.5">
-                  <Skeleton class="h-5.25 w-28 rounded-md" />
-                  <Skeleton class="h-4.5 w-40 rounded-md" />
+      <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Card
+          v-for="n in pageSize"
+          :key="`league-skeleton-${n}`"
+          class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
+          aria-hidden="true"
+        >
+          <CardContent class="px-3">
+            <div class="flex justify-start items-center gap-1">
+              <div class="w-full flex justify-start items-center gap-2">
+                <Skeleton class="w-15 h-15 rounded-full shrink-0" />
+                <div
+                  class="shrink w-full flex-1 flex justify-between items-center gap-4"
+                >
+                  <div class="flex flex-col gap-1.5">
+                    <Skeleton class="h-5.25 w-28 rounded-md" />
+                    <Skeleton class="h-4.5 w-40 rounded-md" />
+                  </div>
                 </div>
+                <Skeleton class="h-5.25 w-14 rounded-md shrink-0" />
               </div>
-              <Skeleton class="h-5.25 w-14 rounded-md shrink-0" />
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </template>
 
     <template v-else>
@@ -122,10 +124,11 @@
           :loading="mySeriesLoadingMore"
           @load-more="loadMore"
         >
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Card
             v-for="item in mySeriesList"
             :key="item.series.id"
-            class="w-full shadow-xs! rounded-4xl gap-4 py-3 px-1 mb-2"
+            class="h-full w-full shadow-xs! rounded-4xl gap-4 py-3 px-1"
           >
             <CardContent class="px-3">
               <div class="w-full flex justify-start items-center gap-3">
@@ -220,22 +223,18 @@
               </div>
             </CardContent>
           </Card>
+          </div>
         </InfiniteScroll>
       </template>
     </template>
 
     <!-- League Filter Drawer -->
-    <Drawer v-model:open="filterDrawerOpen">
-      <DrawerContent>
-        <div dir="rtl" class="flex flex-col">
-          <DrawerHeader>
-            <DrawerTitle>فیلتر لیگ‌های من</DrawerTitle>
-            <DrawerDescription>
-              وضعیت، فصل یا رده سنی مورد نظر را انتخاب کنید
-            </DrawerDescription>
-          </DrawerHeader>
-
-          <div class="px-4 pb-4 flex flex-col gap-4">
+    <LayoutResponsiveSheet
+      v-model:open="filterDrawerOpen"
+      title="فیلتر لیگ‌های من"
+      description="وضعیت، فصل یا رده سنی مورد نظر را انتخاب کنید"
+    >
+      <div class="px-4 py-3 flex flex-col gap-4">
             <div class="flex flex-col gap-1">
               <CustomLabel label="وضعیت" />
               <Select v-model="draftFilters.status" dir="rtl">
@@ -305,17 +304,15 @@
             </div>
           </div>
 
-          <DrawerFooter>
-            <Button class="dark:text-gray-300" @click="applyFilters">
-              اعمال فیلتر
-            </Button>
-            <Button variant="outline" @click="clearDrawerFilters">
-              حذف فیلترها
-            </Button>
-          </DrawerFooter>
-        </div>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button class="dark:text-gray-300" @click="applyFilters">
+          اعمال فیلتر
+        </Button>
+        <Button variant="outline" @click="clearDrawerFilters">
+          حذف فیلترها
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
   </div>
 </template>
 

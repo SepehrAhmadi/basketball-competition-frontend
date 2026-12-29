@@ -190,55 +190,50 @@
     </Tabs>
 
     <!-- Reject Invite Drawer -->
-    <Drawer v-model:open="rejectDrawerOpen">
-      <DrawerContent>
-        <div dir="rtl">
-          <DrawerHeader>
-            <DrawerTitle>رد دعوت شرکت در لیگ</DrawerTitle>
-            <DrawerDescription>
-              آیا از رد دعوت تیم «{{ rejectTarget?.team?.name }}» برای دوره «{{
-                rejectTarget?.edition?.series?.name ?? "لیگ"
-              }}» مطمئن هستید؟
-            </DrawerDescription>
-          </DrawerHeader>
+    <LayoutResponsiveSheet
+      v-model:open="rejectDrawerOpen"
+      title="رد دعوت شرکت در لیگ"
+      :description="`آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» برای دوره «${rejectTarget?.edition?.series?.name ?? 'لیگ'}» مطمئن هستید؟`"
+    >
+      <div class="px-4 py-3 flex flex-col gap-1.5">
+        <CustomLabel label="توضیح (اختیاری)" />
+        <Textarea
+          v-model="rejectNote"
+          placeholder="در صورت تمایل دلیل رد دعوت را بنویسید..."
+          class="custom-input-focus text-[12px]"
+          :maxlength="500"
+        />
+      </div>
 
-          <div class="px-4 pb-2 flex flex-col gap-1.5">
-            <CustomLabel label="توضیح (اختیاری)" />
-            <Textarea
-              v-model="rejectNote"
-              placeholder="در صورت تمایل دلیل رد دعوت را بنویسید..."
-              class="custom-input-focus text-[12px]"
-              :maxlength="500"
-            />
-          </div>
-
-          <DrawerFooter>
-            <Button
-              type="button"
-              class="bg-destructive text-white hover:bg-destructive/90"
-              :disabled="
-                !rejectTarget ||
-                requestStore.actionLoadingKey ===
-                  `LEAGUE_REGISTRATION-${rejectTarget.id}`
-              "
-              @click="confirmReject"
-            >
-              <Spinner
-                v-if="
-                  rejectTarget &&
-                  requestStore.actionLoadingKey ===
-                    `LEAGUE_REGISTRATION-${rejectTarget.id}`
-                "
-              />
-              <span v-else>تأیید و رد دعوت</span>
-            </Button>
-            <DrawerClose as-child>
-              <Button type="button" variant="outline">انصراف</Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </div>
-      </DrawerContent>
-    </Drawer>
+      <template #footer>
+        <Button
+          type="button"
+          class="bg-destructive text-white hover:bg-destructive/90"
+          :disabled="
+            !rejectTarget ||
+            requestStore.actionLoadingKey ===
+              `LEAGUE_REGISTRATION-${rejectTarget.id}`
+          "
+          @click="confirmReject"
+        >
+          <Spinner
+            v-if="
+              rejectTarget &&
+              requestStore.actionLoadingKey ===
+                `LEAGUE_REGISTRATION-${rejectTarget.id}`
+            "
+          />
+          <span v-else>تأیید و رد دعوت</span>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          @click="rejectDrawerOpen = false"
+        >
+          انصراف
+        </Button>
+      </template>
+    </LayoutResponsiveSheet>
 
     <!-- Cancel Sent Request AlertDialog -->
     <AlertDialog v-model:open="cancelDialogOpen">
