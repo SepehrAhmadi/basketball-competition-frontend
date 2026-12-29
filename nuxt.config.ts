@@ -28,6 +28,7 @@ export default defineNuxtConfig({
             if (
               normalized.includes("/pages/panel/organizer") ||
               normalized.includes("/components/organizer/") ||
+              normalized.includes("/composables/organizer/") ||
               normalized.includes("/store/organizer/")
             ) {
               return "organizer-panel";

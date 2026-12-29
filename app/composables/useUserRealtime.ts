@@ -46,7 +46,12 @@ export function useUserRealtime() {
     requestStore.handleRealtimeNotification(payload);
 
     if (!isNew) return;
-    if (payload.entityType !== "MEMBERSHIP_REQUEST") return;
+    if (
+      payload.entityType !== "MEMBERSHIP_REQUEST" &&
+      payload.entityType !== "ORGANIZER_MEMBER_INVITE"
+    ) {
+      return;
+    }
     if (drawerOpen.value) return;
 
     const targetRoute = getNotificationRoute(payload);

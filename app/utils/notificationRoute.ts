@@ -6,9 +6,16 @@ export function getNotificationRoute(
   const routeMeta = item.metadata?.route;
   if (
     routeMeta === "/profile?tab=requests" ||
-    item.entityType === "MEMBERSHIP_REQUEST"
+    item.entityType === "MEMBERSHIP_REQUEST" ||
+    item.entityType === "ORGANIZER_MEMBER_INVITE"
   ) {
     return "/profile/requests";
+  }
+  if (
+    item.entityType === "ORGANIZER_MEMBER" ||
+    item.entityType === "ORGANIZER"
+  ) {
+    return "/panel/organizer/settings";
   }
   if (typeof routeMeta === "string" && routeMeta.startsWith("/")) {
     return routeMeta;

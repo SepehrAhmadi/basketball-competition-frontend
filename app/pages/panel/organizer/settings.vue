@@ -1,11 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import OrganizerForm from "~/components/organizer/OrganizerForm.vue";
 import OrganizerProfileHeaderCard from "~/components/organizer/OrganizerProfileHeaderCard.vue";
+import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useOrganizerMembersStore } from "~/store/organizer/members";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 
 definePageMeta({
@@ -14,21 +27,36 @@ definePageMeta({
 });
 
 const workspaceStore = useOrganizerWorkspaceStore();
+const membersStore = useOrganizerMembersStore();
+const { isOwner, hasPermission, isSuspended: isWorkspaceSuspended } =
+  useOrganizerPermission();
+
+const leaveDialogOpen = ref(false);
+
+const confirmLeave = async () => {
+  const ok = await membersStore.leaveOrganizer();
+  if (ok) {
+    leaveDialogOpen.value = false;
+    if (workspaceStore.hasWorkspaces) {
+      await navigateTo("/panel/organizer/settings");
+      await loadData();
+    } else {
+      await navigateTo("/panel/organizer/onboarding");
+    }
+  }
+};
 
 const profile = computed(() => workspaceStore.currentProfile);
 
 const canUpdateSettings = computed(() =>
-  Boolean(
-    profile.value &&
-      (profile.value.membership.isOwner ||
-        profile.value.membership.permissions.includes(
-          "organizer.settings.update",
-        )),
-  ),
+  Boolean(profile.value && hasPermission("organizer.settings.update")),
 );
 
 const isFormDisabled = computed(
-  () => !canUpdateSettings.value || profile.value?.status === "SUSPENDED",
+  () =>
+    !canUpdateSettings.value ||
+    isWorkspaceSuspended.value ||
+    profile.value?.status === "SUSPENDED",
 );
 
 const organizerTypeLabel = computed(() => {
@@ -166,6 +194,62 @@ watch(
         submit-label="ذخیره تغییرات"
         @submit="handleUpdate"
       />
+
+      <!-- Voluntary Leave Card (Non-Owners Only) -->
+      <Card
+        v-if="!isOwner"
+        class="rounded-4xl border border-destructive/25 bg-card shadow-xs!"
+      >
+        <CardContent
+          class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        >
+          <div class="flex flex-col gap-1">
+            <h3 class="text-sm font-bold text-destructive">
+              خروج از این برگزارکننده
+            </h3>
+            <p class="max-w-xl text-xs leading-6 text-muted-foreground">
+              با خروج داوطلبانه، دسترسی شما به این فضای کاری فوراً لغو می‌شود و
+              برای بازگشت نیازمند دعوت مجدد خواهید بود.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            :disabled="membersStore.submitting"
+            class="h-9 shrink-0 cursor-pointer gap-1.5 rounded-full border-destructive/40 px-5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            @click="leaveDialogOpen = true"
+          >
+            <icon-logout class="size-3.5" aria-hidden="true" />
+            <span>خروج از برگزارکننده</span>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <AlertDialog v-model:open="leaveDialogOpen">
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>خروج از برگزارکننده</AlertDialogTitle>
+            <AlertDialogDescription>
+              آیا از خروج داوطلبانه از فضای کاری «{{ profile.name }}» مطمئن
+              هستید؟ برای بازگشت باید دوباره دعوت شوید.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel :disabled="membersStore.submitting">
+              انصراف
+            </AlertDialogCancel>
+            <AlertDialogAction
+              class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+              :disabled="membersStore.submitting"
+              @click.prevent="confirmLeave"
+            >
+              <Spinner v-if="membersStore.submitting" class="size-3.5" />
+              <span v-else>بله، خارج شو</span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </template>
   </div>
 </template>

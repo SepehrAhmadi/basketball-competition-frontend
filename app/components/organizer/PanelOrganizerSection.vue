@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted, type Component } from "vue";
+import IconSettings from "~/components/icon/settings.vue";
+import IconShieldCheck from "~/components/icon/shield-check.vue";
+import IconUsers from "~/components/icon/users.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,12 +15,53 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import {
+  useOrganizerPermission,
+  type OrganizerPermission,
+} from "~/composables/organizer/useOrganizerPermission";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import WorkspaceSwitcher from "./WorkspaceSwitcher.vue";
 
+interface OrganizerNavItem {
+  key: "settings" | "roles" | "members";
+  to: string;
+  label: string;
+  icon: Component;
+  permissions: OrganizerPermission[];
+}
+
 const route = useRoute();
 const workspaceStore = useOrganizerWorkspaceStore();
+const { hasAnyPermission } = useOrganizerPermission();
 const { setOpenMobile } = useSidebar();
+
+const organizerNavItems: OrganizerNavItem[] = [
+  {
+    key: "settings",
+    to: "/panel/organizer/settings",
+    label: "تنظیمات برگزارکننده",
+    icon: IconSettings,
+    permissions: ["organizer.settings.view"],
+  },
+  {
+    key: "roles",
+    to: "/panel/organizer/roles",
+    label: "مدیریت نقش‌ها",
+    icon: IconShieldCheck,
+    permissions: ["organizer.roles.view"],
+  },
+  {
+    key: "members",
+    to: "/panel/organizer/members",
+    label: "مدیریت همکاران",
+    icon: IconUsers,
+    permissions: ["organizer.members.view"],
+  },
+];
+
+const visibleNavItems = computed(() =>
+  organizerNavItems.filter((item) => hasAnyPermission(item.permissions)),
+);
 
 const isActive = (to: string) =>
   route.path === to || route.path.startsWith(`${to}/`);
@@ -106,22 +150,26 @@ onMounted(() => {
         </div>
 
         <SidebarMenu>
-          <SidebarMenuItem>
+          <SidebarMenuItem v-for="item in visibleNavItems" :key="item.key">
             <SidebarMenuButton
               as-child
-              tooltip="تنظیمات برگزارکننده"
-              :is-active="isActive('/panel/organizer/settings')"
+              :tooltip="item.label"
+              :is-active="isActive(item.to)"
               :class="
                 cn(
                   'rounded-xl text-xs transition-colors',
-                  isActive('/panel/organizer/settings') &&
+                  isActive(item.to) &&
                     'bg-primary! font-semibold text-white! shadow-xs hover:bg-primary/95! hover:text-white!',
                 )
               "
             >
-              <NuxtLink to="/panel/organizer/settings" @click="closeMobile">
-                <icon-settings class="size-4 shrink-0" aria-hidden="true" />
-                <span>تنظیمات برگزارکننده</span>
+              <NuxtLink :to="item.to" @click="closeMobile">
+                <component
+                  :is="item.icon"
+                  class="size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{{ item.label }}</span>
               </NuxtLink>
             </SidebarMenuButton>
           </SidebarMenuItem>

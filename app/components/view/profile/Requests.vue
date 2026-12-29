@@ -99,6 +99,13 @@
               @accept="handleAcceptLeagueInvite"
               @reject="openRejectDrawer"
             />
+            <ViewProfileRequestsOrganizerInviteRequestCard
+              v-else-if="item.itemType === 'ORGANIZER_INVITE'"
+              :request="item"
+              :busy="requestStore.actionLoadingKey === itemKey(item)"
+              @accept="handleAcceptOrganizerInvite"
+              @reject="openRejectDrawer"
+            />
             <ViewProfileRequestsRequestCard
               v-else
               :request="item"
@@ -220,12 +227,16 @@
       :title="
         rejectTarget?.itemType === 'LEAGUE_REGISTRATION'
           ? 'رد دعوت شرکت در لیگ'
-          : 'رد درخواست عضویت'
+          : rejectTarget?.itemType === 'ORGANIZER_INVITE'
+            ? 'رد دعوت‌نامه همکاری'
+            : 'رد درخواست عضویت'
       "
       :description="
         rejectTarget?.itemType === 'LEAGUE_REGISTRATION'
           ? `آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» برای دوره «${rejectTarget?.edition?.series?.name ?? 'لیگ'}» مطمئن هستید؟`
-          : `آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» مطمئن هستید؟`
+          : rejectTarget?.itemType === 'ORGANIZER_INVITE'
+            ? `آیا از رد دعوت‌نامه همکاری از طرف «${rejectTarget?.organizer?.name ?? ''}» مطمئن هستید؟`
+            : `آیا از رد دعوت تیم «${rejectTarget?.team?.name ?? ''}» مطمئن هستید؟`
       "
     >
       <div class="px-4 py-3 flex flex-col gap-1.5">
@@ -346,6 +357,7 @@ import type {
   LeagueRegistrationRequestItem,
   MembershipRequestItem,
   MembershipRequestStatus,
+  OrganizerInviteRequestItem,
   RequestFeedItem,
   SentRequestItem,
   SentRequestType,
@@ -546,6 +558,10 @@ const handleAcceptLeagueInvite = async (req: LeagueRegistrationRequestItem) => {
   await requestStore.acceptLeagueInvite(req.id);
 };
 
+const handleAcceptOrganizerInvite = async (req: OrganizerInviteRequestItem) => {
+  await requestStore.acceptOrganizerInvite(req.id);
+};
+
 const rejectDrawerOpen = ref(false);
 const rejectTarget = ref<RequestFeedItem | null>(null);
 const rejectNote = ref("");
@@ -564,10 +580,15 @@ const confirmReject = async () => {
           rejectTarget.value.id,
           rejectNote.value,
         )
-      : await requestStore.rejectRequest(
-          rejectTarget.value.id,
-          rejectNote.value,
-        );
+      : rejectTarget.value.itemType === "ORGANIZER_INVITE"
+        ? await requestStore.rejectOrganizerInvite(
+            rejectTarget.value.id,
+            rejectNote.value,
+          )
+        : await requestStore.rejectRequest(
+            rejectTarget.value.id,
+            rejectNote.value,
+          );
   if (updated) {
     rejectDrawerOpen.value = false;
     rejectTarget.value = null;

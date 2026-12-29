@@ -30,6 +30,8 @@ const pageTitle = computed(() => {
     return "ساخت برگزارکننده جدید";
   if (path.startsWith("/panel/organizer/settings"))
     return "تنظیمات برگزارکننده";
+  if (path.startsWith("/panel/organizer/roles")) return "مدیریت نقش‌ها";
+  if (path.startsWith("/panel/organizer/members")) return "مدیریت همکاران";
   return "پنل کاربری";
 });
 </script>

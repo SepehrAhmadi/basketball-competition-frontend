@@ -40,6 +40,16 @@ export const useOrganizerWorkspaceStore = defineStore(
       }
     });
 
+    const workspaceRefreshTick = useState<number>(
+      "organizer-workspaces-refresh-tick",
+      () => 0,
+    );
+    watch(workspaceRefreshTick, () => {
+      if (import.meta.client && state.loaded.value) {
+        void actions.fetchMyWorkspaces(true);
+      }
+    });
+
     return {
       ...state,
       ...actions,

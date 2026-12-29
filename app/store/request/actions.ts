@@ -6,6 +6,7 @@ import type {
   LeagueRegistrationRequestStatus,
   MembershipRequestItem,
   MembershipRequestStatus,
+  OrganizerInviteRequestItem,
   RequestFeedItem,
   SentRequestItem,
   SentRequestType,
@@ -31,7 +32,7 @@ export interface FetchSentOptions {
 }
 
 export interface FetchIncomingOptions {
-  type?: SentRequestType;
+  type?: SentRequestType | "ORGANIZER_INVITE";
   organizationId?: number;
   status?: MembershipRequestStatus | LeagueRegistrationRequestStatus;
   page?: number;
@@ -488,13 +489,108 @@ export function useRequestActions(state: StateType) {
     }
   };
 
+  const acceptOrganizerInvite = async (requestId: number) => {
+    const axios = useApi();
+    state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `ORGANIZER_INVITE-${requestId}`;
+    try {
+      const res = await axios.post(`/organizer-invites/${requestId}/accept`);
+      const data = res.data.data as {
+        request: OrganizerInviteRequestItem;
+        member: unknown;
+      };
+      if (data?.request) {
+        const normalized: OrganizerInviteRequestItem = {
+          ...data.request,
+          itemType: "ORGANIZER_INVITE",
+        };
+        state.incomingItems.value = replaceInList(
+          state.incomingItems.value,
+          normalized,
+        );
+      }
+      if (state.incomingPendingCount.value > 0) {
+        state.incomingPendingCount.value -= 1;
+      }
+      // Signal organizer workspace store without statically importing it into the PWA chunk.
+      const workspaceRefreshTick = useState<number>(
+        "organizer-workspaces-refresh-tick",
+        () => 0,
+      );
+      workspaceRefreshTick.value += 1;
+      handlerStore.setSuccess(res.data.message);
+      return data;
+    } catch (err: any) {
+      const message =
+        err.response?.data?.message || "خطا در پذیرش دعوت‌نامه همکاری";
+      handlerStore.setError(message);
+      return null;
+    } finally {
+      state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
+    }
+  };
+
+  const rejectOrganizerInvite = async (
+    requestId: number,
+    responseNote?: string,
+  ) => {
+    const axios = useApi();
+    state.actionLoadingId.value = requestId;
+    state.actionLoadingKey.value = `ORGANIZER_INVITE-${requestId}`;
+    try {
+      const body = responseNote?.trim()
+        ? { responseNote: responseNote.trim() }
+        : {};
+      const res = await axios.post(
+        `/organizer-invites/${requestId}/reject`,
+        body,
+      );
+      const updated = res.data.data as OrganizerInviteRequestItem;
+      if (updated) {
+        const normalized: OrganizerInviteRequestItem = {
+          ...updated,
+          itemType: "ORGANIZER_INVITE",
+        };
+        state.incomingItems.value = replaceInList(
+          state.incomingItems.value,
+          normalized,
+        );
+      }
+      if (state.incomingPendingCount.value > 0) {
+        state.incomingPendingCount.value -= 1;
+      }
+      handlerStore.setSuccess(res.data.message);
+      return updated;
+    } catch (err: any) {
+      const message =
+        err.response?.data?.message || "خطا در رد دعوت‌نامه همکاری";
+      handlerStore.setError(message);
+      return null;
+    } finally {
+      state.actionLoadingId.value = null;
+      state.actionLoadingKey.value = null;
+    }
+  };
+
   const handleRealtimeNotification = (notification: UserNotificationItem) => {
     if (
       notification.entityType === "MEMBERSHIP_REQUEST" ||
-      notification.entityType === "LEAGUE_REGISTRATION_REQUEST"
+      notification.entityType === "LEAGUE_REGISTRATION_REQUEST" ||
+      notification.entityType === "ORGANIZER_MEMBER_INVITE"
     ) {
       void fetchSummary();
       state.realtimeTick.value += 1;
+    }
+    if (
+      notification.entityType === "ORGANIZER_MEMBER" ||
+      notification.entityType === "ORGANIZER"
+    ) {
+      const workspaceRefreshTick = useState<number>(
+        "organizer-workspaces-refresh-tick",
+        () => 0,
+      );
+      workspaceRefreshTick.value += 1;
     }
   };
 
@@ -527,6 +623,8 @@ export function useRequestActions(state: StateType) {
     rejectRequest,
     acceptLeagueInvite,
     rejectLeagueInvite,
+    acceptOrganizerInvite,
+    rejectOrganizerInvite,
     cancelRequest,
     cancelLeagueRegistrationRequest,
     handleRealtimeNotification,

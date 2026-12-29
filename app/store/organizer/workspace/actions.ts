@@ -2,7 +2,7 @@ import { useApi } from "~/composables/useApi";
 import {
   useOrganizerApi,
   useOrganizerGlobalApi,
-} from "~/composables/useOrganizerApi";
+} from "~/composables/organizer/useOrganizerApi";
 import { useHandlerStore } from "~/store/handler";
 import {
   clearStoredOrganizerId,

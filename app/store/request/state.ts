@@ -135,11 +135,50 @@ export interface LeagueRegistrationRequestItem {
   };
 }
 
+export interface OrganizerInviteRequestItem {
+  id: number;
+  itemType: "ORGANIZER_INVITE";
+  status: MembershipRequestStatus;
+  note: string | null;
+  responseNote: string | null;
+  expiresAt: string | null;
+  remainingDays: number | null;
+  respondedAt: string | null;
+  resultingMemberId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  organizer: {
+    id: number;
+    name: string;
+    slug: string;
+    organizerType: string;
+    verificationBadge: "NONE" | "VERIFIED" | "OFFICIAL";
+    logoUrl: string | null;
+  };
+  roles: { id: number | null; name: string }[];
+  targetUser: {
+    id: number;
+    fullName: string;
+    phone: string | null;
+    avatarUrl: string | null;
+  };
+  invitedBy: {
+    id: number;
+    fullName: string;
+    avatarUrl: string | null;
+  };
+  can: {
+    accept: boolean;
+    reject: boolean;
+    cancel: boolean;
+  };
+}
+
 export type SentRequestItem =
   | MembershipRequestItem
   | LeagueRegistrationRequestItem;
 
-export type RequestFeedItem = SentRequestItem;
+export type RequestFeedItem = SentRequestItem | OrganizerInviteRequestItem;
 
 export function useRequestState() {
   const incomingItems = ref<RequestFeedItem[]>([]);
