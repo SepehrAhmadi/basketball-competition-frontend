@@ -52,6 +52,7 @@ const canView = computed(() => hasPermission("league-series.view"));
 const canCreate = computed(() => hasPermission("league-series.create"));
 const canUpdate = computed(() => hasPermission("league-series.update"));
 const canDelete = computed(() => hasPermission("league-series.delete"));
+const canViewLeagues = computed(() => hasPermission("leagues.view"));
 
 const DEFAULT_CARD_PAGE_SIZE = 10;
 
@@ -745,6 +746,7 @@ onBeforeUnmount(() => {
               :series="item"
               :can-update="canUpdate"
               :can-delete="canDelete"
+              :can-view-leagues="canViewLeagues"
               :is-suspended="isSuspended"
               :status-label="statusLabelsMap[item.status]"
               :toggling-status="seriesStore.togglingStatusId === item.id"
@@ -768,6 +770,7 @@ onBeforeUnmount(() => {
         :loading="seriesStore.loading"
         :can-update="canUpdate"
         :can-delete="canDelete"
+        :can-view-leagues="canViewLeagues"
         :is-suspended="isSuspended"
         :status-labels="statusLabelsMap"
         :toggling-status-id="seriesStore.togglingStatusId"

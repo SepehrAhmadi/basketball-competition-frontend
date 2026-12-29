@@ -22,6 +22,7 @@ const props = withDefaults(
     loading: boolean;
     canUpdate: boolean;
     canDelete: boolean;
+    canViewLeagues?: boolean;
     isSuspended: boolean;
     statusLabels?: Record<string, string>;
     togglingStatusId?: number | null;
@@ -30,6 +31,7 @@ const props = withDefaults(
     emptyText?: string;
   }>(),
   {
+    canViewLeagues: false,
     statusLabels: () => ({}),
     togglingStatusId: null,
     loadingEditId: null,
@@ -135,7 +137,27 @@ const statusToggleTooltip = (item: OrganizerLeagueSeriesItem) => {
     </template>
 
     <template #cell-editionsCount="{ item }">
+      <Tooltip v-if="canViewLeagues">
+        <TooltipTrigger as-child>
+          <NuxtLink
+            :to="{
+              path: '/panel/organizer/leagues',
+              query: { seriesId: item.id },
+            }"
+            class="inline-flex"
+          >
+            <Badge
+              variant="secondary"
+              class="cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold transition-colors hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/25 dark:hover:text-sky-300"
+            >
+              {{ item.editionsCount ?? 0 }} دوره
+            </Badge>
+          </NuxtLink>
+        </TooltipTrigger>
+        <TooltipContent side="top">مشاهده دوره‌های این سری</TooltipContent>
+      </Tooltip>
       <Badge
+        v-else
         variant="secondary"
         class="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
       >

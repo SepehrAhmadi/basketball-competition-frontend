@@ -32,7 +32,8 @@ interface OrganizerNavItem {
     | "members"
     | "seasons"
     | "age-category-cutoffs"
-    | "league-series";
+    | "league-series"
+    | "leagues";
   to: string;
   label: string;
   icon: Component;
@@ -86,6 +87,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     label: "سری لیگ‌ها",
     icon: IconCup,
     permissions: ["league-series.view"],
+  },
+  {
+    key: "leagues",
+    to: "/panel/organizer/leagues",
+    label: "دوره‌های لیگ",
+    icon: IconCup,
+    permissions: ["leagues.view"],
   },
 ];
 

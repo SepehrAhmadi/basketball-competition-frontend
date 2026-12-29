@@ -25,6 +25,7 @@ const props = withDefaults(
     series: OrganizerLeagueSeriesItem;
     canUpdate: boolean;
     canDelete: boolean;
+    canViewLeagues?: boolean;
     isSuspended: boolean;
     statusLabel?: string;
     togglingStatus?: boolean;
@@ -32,6 +33,7 @@ const props = withDefaults(
     deleting?: boolean;
   }>(),
   {
+    canViewLeagues: false,
     statusLabel: "",
     togglingStatus: false,
     loadingEdit: false,
@@ -308,7 +310,28 @@ const dotClass = (severity: LeagueSeriesAdvisory["severity"]) => {
           </span>
         </div>
 
+        <Tooltip v-if="canViewLeagues">
+          <TooltipTrigger as-child>
+            <NuxtLink
+              :to="{
+                path: '/panel/organizer/leagues',
+                query: { seriesId: series.id },
+              }"
+              class="inline-flex"
+            >
+              <Badge
+                variant="secondary"
+                class="cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold transition-colors hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/25 dark:hover:text-sky-300"
+              >
+                {{ series.editionsCount ?? 0 }} دوره
+              </Badge>
+            </NuxtLink>
+          </TooltipTrigger>
+          <TooltipContent side="top">مشاهده دوره‌های این سری</TooltipContent>
+        </Tooltip>
+
         <Badge
+          v-else
           variant="secondary"
           class="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
         >
