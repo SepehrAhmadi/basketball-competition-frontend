@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, type Component } from "vue";
+import IconDateNumber from "~/components/icon/date-number.vue";
 import IconDate from "~/components/icon/date.vue";
 import IconSettings from "~/components/icon/settings.vue";
 import IconShieldCheck from "~/components/icon/shield-check.vue";
@@ -24,7 +25,7 @@ import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import WorkspaceSwitcher from "./WorkspaceSwitcher.vue";
 
 interface OrganizerNavItem {
-  key: "settings" | "roles" | "members" | "seasons";
+  key: "settings" | "roles" | "members" | "seasons" | "age-category-cutoffs";
   to: string;
   label: string;
   icon: Component;
@@ -64,6 +65,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     label: "مدیریت فصل‌ها",
     icon: IconDate,
     permissions: ["seasons.view"],
+  },
+  {
+    key: "age-category-cutoffs",
+    to: "/panel/organizer/age-category-cutoffs",
+    label: "حدنصاب‌های سنی",
+    icon: IconDateNumber,
+    permissions: ["age-category-cutoffs.view"],
   },
 ];
 

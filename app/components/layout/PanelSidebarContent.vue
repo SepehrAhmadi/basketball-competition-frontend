@@ -245,7 +245,7 @@ const handleLogout = () => {
           type="button"
           :disabled="authStore.loading"
           aria-label="خروج از حساب کاربری"
-          class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 group-data-[collapsible=icon]:px-0 dark:text-red-400 dark:hover:bg-red-950/40"
+          class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60 group-data-[collapsible=icon]:px-0"
           @click="logoutDialogOpen = true"
         >
           <Spinner v-if="authStore.loading" class="size-4 shrink-0" />
@@ -276,7 +276,7 @@ const handleLogout = () => {
         <AlertDialogFooter>
           <AlertDialogCancel>انصراف</AlertDialogCancel>
           <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
             :disabled="authStore.loading"
             @click="handleLogout"
           >

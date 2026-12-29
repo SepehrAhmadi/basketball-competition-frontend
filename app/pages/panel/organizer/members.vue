@@ -413,7 +413,7 @@ onBeforeUnmount(() => {
             type="button"
             variant="outline"
             size="sm"
-            class="cursor-pointer rounded-full border-destructive/30 px-5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="cursor-pointer rounded-full px-5 text-xs"
             @click="leaveDialogOpen = true"
           >
             خروج از برگزارکننده
@@ -468,7 +468,7 @@ onBeforeUnmount(() => {
               variant="outline"
               size="sm"
               :disabled="membersStore.submitting"
-              class="h-9 cursor-pointer gap-1.5 rounded-full border-destructive/30 px-4 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+              class="h-9 cursor-pointer gap-1.5 rounded-full px-4 text-xs"
               @click="leaveDialogOpen = true"
             >
               <icon-logout class="size-3.5" aria-hidden="true" />
@@ -920,7 +920,7 @@ onBeforeUnmount(() => {
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
-              class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
               :disabled="Boolean(membersStore.actionMemberId)"
               @click.prevent="confirmRemoveMember"
             >
@@ -947,7 +947,7 @@ onBeforeUnmount(() => {
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
-              class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
               :disabled="Boolean(membersStore.actionInviteId)"
               @click.prevent="confirmCancelInvite"
             >
@@ -975,7 +975,7 @@ onBeforeUnmount(() => {
             انصراف
           </AlertDialogCancel>
           <AlertDialogAction
-            class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+            class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
             :disabled="membersStore.submitting"
             @click.prevent="confirmLeave"
           >

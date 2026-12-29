@@ -183,7 +183,7 @@ const formatDate = (iso: string) => {
           variant="outline"
           size="sm"
           :disabled="canceling"
-          class="h-8 w-full cursor-pointer gap-1.5 rounded-full border-destructive/30 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+          class="h-8 w-full cursor-pointer gap-1.5 rounded-full text-xs"
           @click="emit('cancel', invite)"
         >
           <Spinner v-if="canceling" class="size-3.5" />

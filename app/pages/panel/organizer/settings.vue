@@ -217,7 +217,7 @@ watch(
             variant="outline"
             size="sm"
             :disabled="membersStore.submitting"
-            class="h-9 shrink-0 cursor-pointer gap-1.5 rounded-full border-destructive/40 px-5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="h-9 shrink-0 cursor-pointer gap-1.5 rounded-full px-5 text-xs"
             @click="leaveDialogOpen = true"
           >
             <icon-logout class="size-3.5" aria-hidden="true" />
@@ -240,7 +240,7 @@ watch(
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
-              class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
               :disabled="membersStore.submitting"
               @click.prevent="confirmLeave"
             >

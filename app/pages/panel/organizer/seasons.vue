@@ -645,7 +645,7 @@ onMounted(() => {
               انصراف
             </AlertDialogCancel>
             <AlertDialogAction
-              class="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50"
+              class="bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
               :disabled="Boolean(seasonsStore.deletingId)"
               @click.prevent="confirmDelete"
             >

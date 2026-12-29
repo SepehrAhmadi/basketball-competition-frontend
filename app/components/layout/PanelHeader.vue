@@ -33,6 +33,8 @@ const pageTitle = computed(() => {
   if (path.startsWith("/panel/organizer/roles")) return "مدیریت نقش‌ها";
   if (path.startsWith("/panel/organizer/members")) return "مدیریت همکاران";
   if (path.startsWith("/panel/organizer/seasons")) return "مدیریت فصل‌ها";
+  if (path.startsWith("/panel/organizer/age-category-cutoffs"))
+    return "حدنصاب‌های سنی";
   return "پنل کاربری";
 });
 </script>

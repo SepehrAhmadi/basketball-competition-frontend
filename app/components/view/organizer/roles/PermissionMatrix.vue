@@ -263,7 +263,7 @@ const getRequirementLabels = (perm: OrganizerPermissionCatalogEntry) =>
             type="button"
             variant="ghost"
             size="sm"
-            class="h-7 cursor-pointer rounded-full px-2.5 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="h-7 cursor-pointer rounded-full px-2.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
             @click="clearAll"
           >
             پاک کردن همه

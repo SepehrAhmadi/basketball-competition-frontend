@@ -112,13 +112,13 @@ const dotClass = (severity: SeasonAdvisory["severity"]) => {
         <!-- Warning Menu + Circular Action Buttons -->
         <div v-if="showActions" class="flex shrink-0 items-center gap-1.5">
           <!-- Warning / Dependency Menu (matching admin panel v-menu) -->
-          <DropdownMenu v-if="hasWarnings">
+          <DropdownMenu v-if="hasWarnings" dir="rtl">
             <DropdownMenuTrigger as-child>
               <Button
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                class="size-8 cursor-pointer rounded-full border-amber-300/80 text-amber-600 hover:bg-amber-50 hover:text-amber-700 dark:border-amber-800/70 dark:text-amber-400 dark:hover:bg-amber-950/40"
+                class="size-8 cursor-pointer rounded-full"
                 aria-label="هشدارها و وابستگی‌ها"
               >
                 <svg
@@ -186,7 +186,7 @@ const dotClass = (severity: SeasonAdvisory["severity"]) => {
                     variant="outline"
                     size="icon-sm"
                     disabled
-                    class="size-8 rounded-full border-destructive/30 text-destructive/60"
+                    class="size-8 rounded-full opacity-60"
                     aria-label="حذف فصل غیرفعال"
                   >
                     <icon-trash class="size-3.5" aria-hidden="true" />
@@ -205,7 +205,7 @@ const dotClass = (severity: SeasonAdvisory["severity"]) => {
                   variant="outline"
                   size="icon-sm"
                   :disabled="isSuspended || deleting || loadingEdit"
-                  class="size-8 cursor-pointer rounded-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  class="size-8 cursor-pointer rounded-full"
                   aria-label="حذف فصل"
                   @click="emit('delete', season)"
                 >

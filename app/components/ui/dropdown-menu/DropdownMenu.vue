@@ -13,6 +13,7 @@ const forwarded = useForwardPropsEmits(props, emits)
     v-slot="slotProps"
     data-slot="dropdown-menu"
     v-bind="forwarded"
+    :dir="props.dir ?? 'rtl'"
   >
     <slot v-bind="slotProps" />
   </DropdownMenuRoot>

@@ -152,7 +152,7 @@ const extraPermissionsCount = computed(() =>
                   variant="outline"
                   size="sm"
                   disabled
-                  class="h-8 gap-1 rounded-full border-destructive/30 px-3 text-xs text-destructive/60"
+                  class="h-8 gap-1 rounded-full px-3 text-xs opacity-60"
                 >
                   <icon-trash class="size-3.5" aria-hidden="true" />
                   <span>حذف</span>
@@ -170,7 +170,7 @@ const extraPermissionsCount = computed(() =>
             variant="outline"
             size="sm"
             :disabled="deleting"
-            class="h-8 cursor-pointer gap-1 rounded-full border-destructive/30 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="h-8 cursor-pointer gap-1 rounded-full px-3 text-xs"
             @click="emit('delete', role)"
           >
             <Spinner v-if="deleting" class="size-3.5" />

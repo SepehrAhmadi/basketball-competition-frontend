@@ -192,7 +192,7 @@ const showMenu = computed(
                 class="cursor-pointer gap-2 rounded-xl px-2.5 py-2 text-xs"
                 @select="emit('transfer-ownership', member)"
               >
-                <icon-shield-check class="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <icon-shield-check class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>انتقال مالکیت</span>
               </DropdownMenuItem>
 
@@ -200,7 +200,7 @@ const showMenu = computed(
 
               <DropdownMenuItem
                 v-if="canManage"
-                class="cursor-pointer gap-2 rounded-xl px-2.5 py-2 text-xs text-destructive focus:bg-destructive/10 focus:text-destructive"
+                class="cursor-pointer gap-2 rounded-xl px-2.5 py-2 text-xs"
                 @select="emit('remove', member)"
               >
                 <icon-trash class="size-3.5 shrink-0" aria-hidden="true" />
@@ -215,7 +215,7 @@ const showMenu = computed(
             variant="outline"
             size="sm"
             :disabled="busy || isSuspended"
-            class="h-8 shrink-0 cursor-pointer gap-1 rounded-full border-destructive/30 px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="h-8 shrink-0 cursor-pointer gap-1 rounded-full px-3 text-xs"
             @click="emit('leave')"
           >
             <Spinner v-if="busy" class="size-3.5" />

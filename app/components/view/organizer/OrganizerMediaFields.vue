@@ -239,7 +239,7 @@ defineExpose({ reset });
               type="button"
               variant="outline"
               size="sm"
-              class="cursor-pointer rounded-full border-red-200 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+              class="cursor-pointer rounded-full text-[11px]"
               aria-label="حذف لوگوی برگزارکننده"
               @click="clearLogo"
             >
@@ -303,7 +303,7 @@ defineExpose({ reset });
             type="button"
             variant="outline"
             size="sm"
-            class="cursor-pointer rounded-full border-red-200 text-[11px] text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+            class="cursor-pointer rounded-full text-[11px]"
             aria-label="حذف بنر کاور"
             @click="clearBanner"
           >

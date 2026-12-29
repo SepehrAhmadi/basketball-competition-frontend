@@ -154,7 +154,7 @@ const rowNumber = (index: number) => (page.value - 1) * itemsPerPage.value + ind
                   variant="outline"
                   size="icon-sm"
                   disabled
-                  class="size-8 rounded-full border-destructive/30 text-destructive/60"
+                  class="size-8 rounded-full opacity-60"
                   aria-label="حذف فصل غیرفعال"
                 >
                   <icon-trash class="size-3.5" aria-hidden="true" />
@@ -177,7 +177,7 @@ const rowNumber = (index: number) => (page.value - 1) * itemsPerPage.value + ind
                   deletingId === item.id ||
                   loadingEditId === item.id
                 "
-                class="size-8 cursor-pointer rounded-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                class="size-8 cursor-pointer rounded-full"
                 aria-label="حذف فصل"
                 @click="emit('delete', item)"
               >
