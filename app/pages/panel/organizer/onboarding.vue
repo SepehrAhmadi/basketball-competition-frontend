@@ -3,7 +3,7 @@ import { onMounted } from "vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import OrganizerForm from "~/components/organizer/OrganizerForm.vue";
+import OrganizerForm from "~/components/view/organizer/OrganizerForm.vue";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import { MAX_OWNED_ORGANIZERS } from "~/store/organizer/workspace/state";
 

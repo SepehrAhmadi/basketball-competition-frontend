@@ -10,7 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.5.1",
+    "@hugeicons/core-free-icons": "^4.5.2",
     "@hugeicons/vue": "^1.0.9",
     "@pinia/nuxt": "^1.0.1",
     "@shikijs/themes": "^4.4.3",

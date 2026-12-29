@@ -32,6 +32,7 @@ const pageTitle = computed(() => {
     return "تنظیمات برگزارکننده";
   if (path.startsWith("/panel/organizer/roles")) return "مدیریت نقش‌ها";
   if (path.startsWith("/panel/organizer/members")) return "مدیریت همکاران";
+  if (path.startsWith("/panel/organizer/seasons")) return "مدیریت فصل‌ها";
   return "پنل کاربری";
 });
 </script>

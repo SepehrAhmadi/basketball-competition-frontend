@@ -46,7 +46,7 @@ import { useRequestStore } from "~/store/request";
 import { useUserStore } from "~/store/user";
 
 const LazyPanelOrganizerSection = defineAsyncComponent(
-  () => import("~/components/organizer/PanelOrganizerSection.vue"),
+  () => import("~/components/view/organizer/PanelOrganizerSection.vue"),
 );
 
 const route = useRoute();

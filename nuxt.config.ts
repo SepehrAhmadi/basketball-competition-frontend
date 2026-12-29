@@ -27,7 +27,7 @@ export default defineNuxtConfig({
             const normalized = id.replace(/\\/g, "/");
             if (
               normalized.includes("/pages/panel/organizer") ||
-              normalized.includes("/components/organizer/") ||
+              normalized.includes("/components/view/organizer/") ||
               normalized.includes("/composables/organizer/") ||
               normalized.includes("/store/organizer/")
             ) {

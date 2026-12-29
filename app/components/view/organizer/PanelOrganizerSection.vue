@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, type Component } from "vue";
+import IconDate from "~/components/icon/date.vue";
 import IconSettings from "~/components/icon/settings.vue";
 import IconShieldCheck from "~/components/icon/shield-check.vue";
 import IconUsers from "~/components/icon/users.vue";
@@ -23,7 +24,7 @@ import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import WorkspaceSwitcher from "./WorkspaceSwitcher.vue";
 
 interface OrganizerNavItem {
-  key: "settings" | "roles" | "members";
+  key: "settings" | "roles" | "members" | "seasons";
   to: string;
   label: string;
   icon: Component;
@@ -56,6 +57,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     label: "مدیریت همکاران",
     icon: IconUsers,
     permissions: ["organizer.members.view"],
+  },
+  {
+    key: "seasons",
+    to: "/panel/organizer/seasons",
+    label: "مدیریت فصل‌ها",
+    icon: IconDate,
+    permissions: ["seasons.view"],
   },
 ];
 
@@ -170,26 +178,6 @@ onMounted(() => {
                   aria-hidden="true"
                 />
                 <span>{{ item.label }}</span>
-              </NuxtLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          <SidebarMenuItem v-if="workspaceStore.canCreateMore">
-            <SidebarMenuButton
-              as-child
-              tooltip="ساخت برگزارکننده جدید"
-              :is-active="isActive('/panel/organizer/onboarding')"
-              :class="
-                cn(
-                  'rounded-xl text-xs transition-colors',
-                  isActive('/panel/organizer/onboarding') &&
-                    'bg-primary! font-semibold text-white! shadow-xs hover:bg-primary/95! hover:text-white!',
-                )
-              "
-            >
-              <NuxtLink to="/panel/organizer/onboarding" @click="closeMobile">
-                <icon-plus class="size-4 shrink-0" aria-hidden="true" />
-                <span>ساخت برگزارکننده جدید</span>
               </NuxtLink>
             </SidebarMenuButton>
           </SidebarMenuItem>

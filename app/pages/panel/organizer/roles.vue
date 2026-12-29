@@ -17,8 +17,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import RoleCard from "~/components/organizer/roles/RoleCard.vue";
-import RoleFormSheet from "~/components/organizer/roles/RoleFormSheet.vue";
+import RoleCard from "~/components/view/organizer/roles/RoleCard.vue";
+import RoleFormSheet from "~/components/view/organizer/roles/RoleFormSheet.vue";
 import {
   useOrganizerPermission,
   type OrganizerPermission,

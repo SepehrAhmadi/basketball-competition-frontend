@@ -24,11 +24,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import InviteCard from "~/components/organizer/members/InviteCard.vue";
-import InviteMemberSheet from "~/components/organizer/members/InviteMemberSheet.vue";
-import MemberAccessSheet from "~/components/organizer/members/MemberAccessSheet.vue";
-import MemberCard from "~/components/organizer/members/MemberCard.vue";
-import TransferOwnershipSheet from "~/components/organizer/members/TransferOwnershipSheet.vue";
+import InviteCard from "~/components/view/organizer/members/InviteCard.vue";
+import InviteMemberSheet from "~/components/view/organizer/members/InviteMemberSheet.vue";
+import MemberAccessSheet from "~/components/view/organizer/members/MemberAccessSheet.vue";
+import MemberCard from "~/components/view/organizer/members/MemberCard.vue";
+import TransferOwnershipSheet from "~/components/view/organizer/members/TransferOwnershipSheet.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
 import { useOrganizerMembersStore } from "~/store/organizer/members";
 import type {
