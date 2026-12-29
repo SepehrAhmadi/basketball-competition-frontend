@@ -35,6 +35,8 @@ const pageTitle = computed(() => {
   if (path.startsWith("/panel/organizer/seasons")) return "مدیریت فصل‌ها";
   if (path.startsWith("/panel/organizer/age-category-cutoffs"))
     return "حدنصاب‌های سنی";
+  if (path.startsWith("/panel/organizer/league-series"))
+    return "مدیریت سری لیگ‌ها";
   return "پنل کاربری";
 });
 </script>

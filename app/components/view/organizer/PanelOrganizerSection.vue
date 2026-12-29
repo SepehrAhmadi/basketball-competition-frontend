@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, type Component } from "vue";
+import IconCup from "~/components/icon/cup.vue";
 import IconDateNumber from "~/components/icon/date-number.vue";
 import IconDate from "~/components/icon/date.vue";
 import IconSettings from "~/components/icon/settings.vue";
@@ -25,7 +26,13 @@ import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import WorkspaceSwitcher from "./WorkspaceSwitcher.vue";
 
 interface OrganizerNavItem {
-  key: "settings" | "roles" | "members" | "seasons" | "age-category-cutoffs";
+  key:
+    | "settings"
+    | "roles"
+    | "members"
+    | "seasons"
+    | "age-category-cutoffs"
+    | "league-series";
   to: string;
   label: string;
   icon: Component;
@@ -72,6 +79,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     label: "حدنصاب‌های سنی",
     icon: IconDateNumber,
     permissions: ["age-category-cutoffs.view"],
+  },
+  {
+    key: "league-series",
+    to: "/panel/organizer/league-series",
+    label: "سری لیگ‌ها",
+    icon: IconCup,
+    permissions: ["league-series.view"],
   },
 ];
 
