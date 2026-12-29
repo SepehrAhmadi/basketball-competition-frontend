@@ -28,6 +28,7 @@ import CutoffCard from "~/components/view/organizer/cutoffs/CutoffCard.vue";
 import CutoffFormSheet from "~/components/view/organizer/cutoffs/CutoffFormSheet.vue";
 import CutoffTable from "~/components/view/organizer/cutoffs/CutoffTable.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerCutoffsStore } from "~/store/organizer/cutoffs";
 import type {
   CreateOrganizerCutoffPayload,
@@ -41,6 +42,7 @@ definePageMeta({
   middleware: ["auth", "organizer"],
 });
 
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const cutoffsStore = useOrganizerCutoffsStore();
 const { isSuspended, hasPermission } = useOrganizerPermission();
@@ -81,13 +83,15 @@ const isFiltered = computed(
 const selectedAgeCategoryLabel = computed(() => {
   if (selectedAgeCategoryId.value === "ALL") return "همه رده‌های سنی";
   return (
-    cutoffsStore.ageCategoryOptions.find(
+    dropdownStore.organizerAgeCategoryOptions.find(
       (cat) => String(cat.value) === selectedAgeCategoryId.value,
     )?.label ?? "همه رده‌های سنی"
   );
 });
 const hasNoSeasons = computed(
-  () => cutoffsStore.seasonsLoaded && cutoffsStore.seasonOptions.length === 0,
+  () =>
+    dropdownStore.organizerSeasonsLoaded &&
+    dropdownStore.organizerSeasonOptions.length === 0,
 );
 const hasMoreCards = computed(
   () =>
@@ -192,7 +196,7 @@ watch(
     nextTick(() => {
       suppressQueryWatch = false;
       if (id && canView.value) {
-        void cutoffsStore.fetchSeasonOptions(true, id);
+        void dropdownStore.fetchOrganizerSeasonOptions(true, id);
         void loadCutoffs();
       }
     });
@@ -295,8 +299,8 @@ const confirmDelete = async () => {
 onMounted(() => {
   if (!canView.value) return;
   void Promise.all([
-    cutoffsStore.fetchAgeCategoryOptions(),
-    cutoffsStore.fetchSeasonOptions(),
+    dropdownStore.fetchOrganizerAgeCategoryOptions(),
+    dropdownStore.fetchOrganizerSeasonOptions(),
     loadCutoffs(),
   ]);
 });
@@ -475,8 +479,8 @@ onMounted(() => {
         <!-- Age Category Selector (WorkspaceSwitcher-style dropdown, Read-Only Platform Categories) -->
         <Skeleton
           v-if="
-            cutoffsStore.ageCategoriesLoading &&
-            cutoffsStore.ageCategoryOptions.length === 0
+            dropdownStore.organizerAgeCategoriesLoading &&
+            dropdownStore.organizerAgeCategoryOptions.length === 0
           "
           class="h-9 w-full rounded-xl sm:h-[54px] sm:w-64 sm:rounded-2xl"
           aria-hidden="true"
@@ -535,18 +539,18 @@ onMounted(() => {
             </DropdownMenuItem>
 
             <DropdownMenuSeparator
-              v-if="cutoffsStore.ageCategoryOptions.length > 0"
+              v-if="dropdownStore.organizerAgeCategoryOptions.length > 0"
             />
 
             <div
-              v-if="cutoffsStore.ageCategoryOptions.length === 0"
+              v-if="dropdownStore.organizerAgeCategoryOptions.length === 0"
               class="px-2.5 py-2 text-[11px] text-muted-foreground"
             >
               رده سنی استانداردی ثبت نشده است.
             </div>
 
             <DropdownMenuItem
-              v-for="cat in cutoffsStore.ageCategoryOptions"
+              v-for="cat in dropdownStore.organizerAgeCategoryOptions"
               :key="cat.value"
               class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium"
               @select="selectAgeCategoryChip(String(cat.value))"
@@ -577,7 +581,7 @@ onMounted(() => {
             <SelectContent>
               <SelectItem value="ALL" class="text-xs">همه فصل‌ها</SelectItem>
               <SelectItem
-                v-for="opt in cutoffsStore.seasonOptions"
+                v-for="opt in dropdownStore.organizerSeasonOptions"
                 :key="opt.value"
                 :value="String(opt.value)"
                 class="text-xs"
@@ -822,8 +826,8 @@ onMounted(() => {
         v-model:open="sheetOpen"
         :mode="sheetMode"
         :cutoff="selectedCutoff"
-        :age-category-options="cutoffsStore.ageCategoryOptions"
-        :season-options="cutoffsStore.seasonOptions"
+        :age-category-options="dropdownStore.organizerAgeCategoryOptions"
+        :season-options="dropdownStore.organizerSeasonOptions"
         :default-age-category-id="activeAgeCategoryId"
         :default-season-id="activeSeasonId"
         :detail-loading="cutoffsStore.detailLoading"

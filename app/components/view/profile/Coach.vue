@@ -103,13 +103,13 @@ import court from "../../../assets/img/icon/basketball-court.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { usePeopleStore } from "~/store/people";
 import { useHandlerStore } from "~/store/handler";
-import { useBaseStore } from "~/store/base";
+import { useDropdownStore } from "~/store/dropdown";
 
 
 const peopleStore = usePeopleStore();
 const handlerStore = useHandlerStore();
-const baseStore = useBaseStore();
-const { coachDegree: coachDegreeList } = storeToRefs(baseStore);
+const dropdownStore = useDropdownStore();
+const { coachDegree: coachDegreeList } = storeToRefs(dropdownStore);
 const { coachProfile, loading: peopleLoading } = storeToRefs(peopleStore);
 const isCoachLoading = computed(
   () => peopleLoading.value && !coachProfile.value,
@@ -130,7 +130,7 @@ watch(coachProfile, (newValue) => {
 });
 
 onMounted(() => {
-  baseStore.getCoachDegree();
+  dropdownStore.getCoachDegree();
   if (!coachProfile.value) return;
   peopleStore.getCoachMe();
 });

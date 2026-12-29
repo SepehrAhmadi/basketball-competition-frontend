@@ -103,12 +103,12 @@ import whistle from "../../../assets/img/icon/whistle.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { usePeopleStore } from "~/store/people";
 import { useHandlerStore } from "~/store/handler";
-import { useBaseStore } from "~/store/base";
+import { useDropdownStore } from "~/store/dropdown";
 
 const peopleStore = usePeopleStore();
 const handlerStore = useHandlerStore();
-const baseStore = useBaseStore();
-const { refereeDegrees: refereeDegreeList } = storeToRefs(baseStore);
+const dropdownStore = useDropdownStore();
+const { refereeDegrees: refereeDegreeList } = storeToRefs(dropdownStore);
 const { refereeProfile, loading: peopleLoading } = storeToRefs(peopleStore);
 const isRefereeLoading = computed(
   () => peopleLoading.value && !refereeProfile.value,
@@ -129,7 +129,7 @@ watch(refereeProfile, (newValue) => {
 });
 
 onMounted(() => {
-  baseStore.getRefereeDegree();
+  dropdownStore.getRefereeDegree();
   if (!refereeProfile.value) return;
   peopleStore.getRefereeMe();
 });

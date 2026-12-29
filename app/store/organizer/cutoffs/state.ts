@@ -27,17 +27,6 @@ export interface OrganizerCutoffListMeta {
   pageSize: number;
 }
 
-export interface AgeCategoryOption {
-  value: number;
-  label: string;
-}
-
-export interface OrganizerSeasonOption {
-  value: number;
-  label: string;
-  isActive: boolean;
-}
-
 export interface CreateOrganizerCutoffPayload {
   ageCategoryId: number;
   seasonId: number;
@@ -57,33 +46,21 @@ export function useOrganizerCutoffsState() {
     pageSize: 10,
   });
   const cutoffDetail = ref<OrganizerCutoffItem | null>(null);
-  const ageCategoryOptions = ref<AgeCategoryOption[]>([]);
-  const seasonOptions = ref<OrganizerSeasonOption[]>([]);
 
   const loading = ref(false);
   const detailLoading = ref(false);
-  const ageCategoriesLoading = ref(false);
-  const seasonsLoading = ref(false);
   const submitting = ref(false);
   const deletingId = ref<number | null>(null);
   const loaded = ref(false);
-  const ageCategoriesLoaded = ref(false);
-  const seasonsLoaded = ref(false);
 
   return {
     cutoffs,
     meta,
     cutoffDetail,
-    ageCategoryOptions,
-    seasonOptions,
     loading,
     detailLoading,
-    ageCategoriesLoading,
-    seasonsLoading,
     submitting,
     deletingId,
     loaded,
-    ageCategoriesLoaded,
-    seasonsLoaded,
   };
 }

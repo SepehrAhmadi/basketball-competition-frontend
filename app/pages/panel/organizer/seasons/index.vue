@@ -20,6 +20,7 @@ import SeasonCard from "~/components/view/organizer/seasons/SeasonCard.vue";
 import SeasonFormSheet from "~/components/view/organizer/seasons/SeasonFormSheet.vue";
 import SeasonTable from "~/components/view/organizer/seasons/SeasonTable.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerSeasonsStore } from "~/store/organizer/seasons";
 import type {
   CreateOrganizerSeasonPayload,
@@ -33,6 +34,7 @@ definePageMeta({
   middleware: ["auth", "organizer"],
 });
 
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const seasonsStore = useOrganizerSeasonsStore();
 const { isSuspended, hasPermission } = useOrganizerPermission();
@@ -244,7 +246,7 @@ const confirmDelete = async () => {
 
 onMounted(() => {
   if (!canView.value) return;
-  void seasonsStore.fetchStatusOptions();
+  void dropdownStore.fetchSeasonStatusOptions();
   void loadSeasons();
 });
 </script>
@@ -343,7 +345,7 @@ onMounted(() => {
               <SelectContent>
                 <SelectItem value="ALL" class="text-xs">همه وضعیت‌ها</SelectItem>
                 <SelectItem
-                  v-for="opt in seasonsStore.statusOptions"
+                  v-for="opt in dropdownStore.seasonStatusOptions"
                   :key="opt.value"
                   :value="opt.value"
                   class="text-xs"

@@ -64,11 +64,6 @@ export interface CheckSlugResult {
   reason: "INVALID_FORMAT" | "RESERVED" | "TAKEN" | null;
 }
 
-export interface OrganizerDropdownOption<T extends string = string> {
-  value: T;
-  label: string;
-}
-
 export const MAX_OWNED_ORGANIZERS = 5;
 
 export function useOrganizerWorkspaceState() {
@@ -82,9 +77,6 @@ export function useOrganizerWorkspaceState() {
   const profileLoading = ref<boolean>(false);
   const submitting = ref<boolean>(false);
   const loaded = ref<boolean>(false);
-  const organizerTypes = ref<OrganizerDropdownOption<OrganizerType>[]>([]);
-  const entityKinds = ref<OrganizerDropdownOption<OrganizerEntityKind>[]>([]);
-  const dropdownsLoaded = ref<boolean>(false);
 
   return {
     workspaces,
@@ -94,8 +86,5 @@ export function useOrganizerWorkspaceState() {
     profileLoading,
     submitting,
     loaded,
-    organizerTypes,
-    entityKinds,
-    dropdownsLoaded,
   };
 }

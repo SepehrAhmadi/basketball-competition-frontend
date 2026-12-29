@@ -11,10 +11,7 @@ import {
 } from "~/utils/organizerStorage";
 import type {
   CheckSlugResult,
-  OrganizerDropdownOption,
-  OrganizerEntityKind,
   OrganizerProfile,
-  OrganizerType,
   OrganizerWorkspaceItem,
   useOrganizerWorkspaceState,
 } from "./state";
@@ -261,34 +258,6 @@ export function useOrganizerWorkspaceActions(state: StateType) {
     }
   };
 
-  const fetchOrganizerDropdowns = async (force = false): Promise<void> => {
-    if (state.dropdownsLoaded.value && !force) return;
-
-    const axios = useApi();
-    try {
-      const [typesRes, kindsRes] = await Promise.all([
-        axios.get<{
-          data?: { organizerTypes?: OrganizerDropdownOption<OrganizerType>[] };
-        }>("/dropdown/organizer-types"),
-        axios.get<{
-          data?: {
-            entityKinds?: OrganizerDropdownOption<OrganizerEntityKind>[];
-          };
-        }>("/dropdown/organizer-entity-kinds"),
-      ]);
-
-      const types = typesRes.data?.data?.organizerTypes;
-      const kinds = kindsRes.data?.data?.entityKinds;
-      state.organizerTypes.value = Array.isArray(types) ? types : [];
-      state.entityKinds.value = Array.isArray(kinds) ? kinds : [];
-      state.dropdownsLoaded.value = true;
-    } catch (err: any) {
-      const message =
-        err?.response?.data?.message || "خطا در دریافت اطلاعات پایه برگزارکننده";
-      handlerStore.setError(message);
-    }
-  };
-
   const reset = () => {
     state.workspaces.value = [];
     state.currentProfile.value = null;
@@ -304,7 +273,6 @@ export function useOrganizerWorkspaceActions(state: StateType) {
     createOrganizer,
     updateCurrentProfile,
     checkSlug,
-    fetchOrganizerDropdowns,
     reset,
   };
 }

@@ -29,22 +29,6 @@ export interface OrganizerLeagueSeriesListMeta {
   pageSize: number;
 }
 
-export interface AgeCategoryOption {
-  value: number;
-  label: string;
-}
-
-export interface LeagueSeriesStatusOption {
-  value: LeagueSeriesStatus;
-  label: string;
-}
-
-export const DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS: LeagueSeriesStatusOption[] =
-  [
-    { value: "ACTIVE", label: "فعال" },
-    { value: "INACTIVE", label: "غیرفعال" },
-  ];
-
 export interface CreateOrganizerLeagueSeriesPayload {
   name: string;
   ageCategoryId: number;
@@ -65,37 +49,23 @@ export function useOrganizerLeagueSeriesState() {
     pageSize: 10,
   });
   const seriesDetail = ref<OrganizerLeagueSeriesItem | null>(null);
-  const ageCategoryOptions = ref<AgeCategoryOption[]>([]);
-  const statusOptions = ref<LeagueSeriesStatusOption[]>([
-    ...DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS,
-  ]);
 
   const loading = ref(false);
   const detailLoading = ref(false);
-  const ageCategoriesLoading = ref(false);
-  const statusOptionsLoading = ref(false);
   const submitting = ref(false);
   const togglingStatusId = ref<number | null>(null);
   const deletingId = ref<number | null>(null);
   const loaded = ref(false);
-  const ageCategoriesLoaded = ref(false);
-  const statusOptionsLoaded = ref(false);
 
   return {
     seriesList,
     meta,
     seriesDetail,
-    ageCategoryOptions,
-    statusOptions,
     loading,
     detailLoading,
-    ageCategoriesLoading,
-    statusOptionsLoading,
     submitting,
     togglingStatusId,
     deletingId,
     loaded,
-    ageCategoriesLoaded,
-    statusOptionsLoaded,
   };
 }

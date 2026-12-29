@@ -13,9 +13,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import AdvisoryChip from "~/components/AdvisoryChip.vue";
+import type { DropdownOption } from "~/store/dropdown/state";
 import { useHandlerStore } from "~/store/handler";
 import type {
-  AgeCategoryOption,
   CreateOrganizerLeagueSeriesPayload,
   LeagueSeriesAdvisory,
   OrganizerLeagueSeriesItem,
@@ -30,7 +30,7 @@ const props = withDefaults(
     open: boolean;
     mode: "create" | "edit";
     series?: OrganizerLeagueSeriesItem | null;
-    ageCategoryOptions: AgeCategoryOption[];
+    ageCategoryOptions: DropdownOption<number>[];
     defaultAgeCategoryId?: number | null;
     detailLoading?: boolean;
     submitting?: boolean;

@@ -1,18 +1,12 @@
-import {
-  useOrganizerApi,
-  useOrganizerGlobalApi,
-} from "~/composables/organizer/useOrganizerApi";
+import { useOrganizerApi } from "~/composables/organizer/useOrganizerApi";
 import { useHandlerStore } from "~/store/handler";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
-import {
-  DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS,
-  type AgeCategoryOption,
-  type CreateOrganizerLeagueSeriesPayload,
-  type LeagueSeriesStatus,
-  type LeagueSeriesStatusOption,
-  type OrganizerLeagueSeriesItem,
-  type UpdateOrganizerLeagueSeriesPayload,
-  type useOrganizerLeagueSeriesState,
+import type {
+  CreateOrganizerLeagueSeriesPayload,
+  LeagueSeriesStatus,
+  OrganizerLeagueSeriesItem,
+  UpdateOrganizerLeagueSeriesPayload,
+  useOrganizerLeagueSeriesState,
 } from "./state";
 
 type StateType = ReturnType<typeof useOrganizerLeagueSeriesState>;
@@ -22,7 +16,6 @@ export function useOrganizerLeagueSeriesActions(state: StateType) {
 
   let listReqId = 0;
   let detailReqId = 0;
-  let ageCatReqId = 0;
 
   const handleForbidden = async (status?: number) => {
     if (status === 403) {
@@ -146,83 +139,6 @@ export function useOrganizerLeagueSeriesActions(state: StateType) {
       if (requestId === detailReqId) {
         state.detailLoading.value = false;
       }
-    }
-  };
-
-  const fetchAgeCategoryOptions = async (
-    force = false,
-    organizerId?: number,
-  ): Promise<AgeCategoryOption[]> => {
-    if (state.ageCategoriesLoaded.value && !force) {
-      return state.ageCategoryOptions.value;
-    }
-
-    const organizerApi = useOrganizerApi();
-    const targetId = organizerApi.resolveOrganizerId(organizerId);
-    if (!targetId) return state.ageCategoryOptions.value;
-
-    const requestId = ++ageCatReqId;
-    state.ageCategoriesLoading.value = true;
-
-    try {
-      const res = await organizerApi.get<{
-        data?: { items?: AgeCategoryOption[] };
-      }>(
-        "/organizer/dropdowns/age-categories",
-        { params: { page: 1, pageSize: 100 } },
-        targetId,
-      );
-      if (requestId !== ageCatReqId) return state.ageCategoryOptions.value;
-
-      const items = res.data?.data?.items;
-      state.ageCategoryOptions.value = Array.isArray(items) ? items : [];
-      state.ageCategoriesLoaded.value = true;
-      return state.ageCategoryOptions.value;
-    } catch (err: any) {
-      if (requestId !== ageCatReqId) return state.ageCategoryOptions.value;
-      const message =
-        err?.response?.data?.message || "خطا در دریافت لیست رده‌های سنی";
-      handlerStore.setError(message);
-      await handleForbidden(err?.response?.status);
-      return state.ageCategoryOptions.value;
-    } finally {
-      if (requestId === ageCatReqId) {
-        state.ageCategoriesLoading.value = false;
-      }
-    }
-  };
-
-  const fetchStatusOptions = async (
-    force = false,
-  ): Promise<LeagueSeriesStatusOption[]> => {
-    if (state.statusOptionsLoaded.value && !force) {
-      return state.statusOptions.value;
-    }
-
-    const globalApi = useOrganizerGlobalApi();
-    state.statusOptionsLoading.value = true;
-
-    try {
-      const res = await globalApi.get<{
-        data?:
-          | LeagueSeriesStatusOption[]
-          | { items?: LeagueSeriesStatusOption[] };
-      }>("/dropdowns/league-series-statuses");
-      const raw = res.data?.data;
-      const items = Array.isArray(raw)
-        ? raw
-        : Array.isArray(raw?.items)
-          ? raw.items
-          : [];
-      state.statusOptions.value =
-        items.length > 0 ? items : [...DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS];
-      state.statusOptionsLoaded.value = true;
-      return state.statusOptions.value;
-    } catch {
-      state.statusOptions.value = [...DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS];
-      return state.statusOptions.value;
-    } finally {
-      state.statusOptionsLoading.value = false;
     }
   };
 
@@ -407,13 +323,11 @@ export function useOrganizerLeagueSeriesActions(state: StateType) {
   const reset = () => {
     listReqId += 1;
     detailReqId += 1;
-    ageCatReqId += 1;
     state.seriesList.value = [];
     state.meta.value = { total: 0, page: 1, pageSize: 10 };
     state.seriesDetail.value = null;
     state.loading.value = false;
     state.detailLoading.value = false;
-    state.ageCategoriesLoading.value = false;
     state.submitting.value = false;
     state.togglingStatusId.value = null;
     state.deletingId.value = null;
@@ -423,8 +337,6 @@ export function useOrganizerLeagueSeriesActions(state: StateType) {
   return {
     fetchLeagueSeries,
     fetchLeagueSeriesById,
-    fetchAgeCategoryOptions,
-    fetchStatusOptions,
     createLeagueSeries,
     updateLeagueSeries,
     updateLeagueSeriesStatus,

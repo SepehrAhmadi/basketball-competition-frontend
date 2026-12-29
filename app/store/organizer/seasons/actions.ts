@@ -1,17 +1,12 @@
-import {
-  useOrganizerApi,
-  useOrganizerGlobalApi,
-} from "~/composables/organizer/useOrganizerApi";
+import { useOrganizerApi } from "~/composables/organizer/useOrganizerApi";
 import { useHandlerStore } from "~/store/handler";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
-import {
-  DEFAULT_SEASON_STATUS_OPTIONS,
-  type CreateOrganizerSeasonPayload,
-  type OrganizerSeasonItem,
-  type SeasonStatusFilter,
-  type SeasonStatusOption,
-  type UpdateOrganizerSeasonPayload,
-  type useOrganizerSeasonsState,
+import type {
+  CreateOrganizerSeasonPayload,
+  OrganizerSeasonItem,
+  SeasonStatusFilter,
+  UpdateOrganizerSeasonPayload,
+  useOrganizerSeasonsState,
 } from "./state";
 
 type StateType = ReturnType<typeof useOrganizerSeasonsState>;
@@ -134,36 +129,6 @@ export function useOrganizerSeasonsActions(state: StateType) {
     }
   };
 
-  const fetchStatusOptions = async (
-    force = false,
-  ): Promise<SeasonStatusOption[]> => {
-    if (state.statusOptionsLoaded.value && !force) {
-      return state.statusOptions.value;
-    }
-
-    const globalApi = useOrganizerGlobalApi();
-    state.statusOptionsLoading.value = true;
-
-    try {
-      const res = await globalApi.get<{ data?: SeasonStatusOption[] }>(
-        "/dropdown/season-statuses",
-      );
-      const raw = res.data?.data;
-      if (Array.isArray(raw) && raw.length > 0) {
-        state.statusOptions.value = raw;
-      } else {
-        state.statusOptions.value = [...DEFAULT_SEASON_STATUS_OPTIONS];
-      }
-      state.statusOptionsLoaded.value = true;
-      return state.statusOptions.value;
-    } catch {
-      state.statusOptions.value = [...DEFAULT_SEASON_STATUS_OPTIONS];
-      return state.statusOptions.value;
-    } finally {
-      state.statusOptionsLoading.value = false;
-    }
-  };
-
   const createSeason = async (
     payload: CreateOrganizerSeasonPayload,
     organizerId?: number,
@@ -277,7 +242,6 @@ export function useOrganizerSeasonsActions(state: StateType) {
   return {
     fetchSeasons,
     fetchSeasonById,
-    fetchStatusOptions,
     createSeason,
     updateSeason,
     deleteSeason,

@@ -17,11 +17,6 @@ export type LeagueRegistrationDirection = "CLUB_REQUEST" | "ORGANIZER_INVITE";
 
 export type TeamMemberRoleValue = "COACH" | "PLAYER";
 
-export interface DropdownOption<T = number> {
-  value: T;
-  label: string;
-}
-
 export interface ListMeta {
   total: number;
   page: number;
@@ -144,12 +139,6 @@ export interface RegisterOrInviteResult {
   request?: OrganizerLeagueInviteItem;
 }
 
-export const DEFAULT_TEAM_MEMBER_ROLE_OPTIONS: DropdownOption<TeamMemberRoleValue>[] =
-  [
-    { value: "PLAYER", label: "بازیکن" },
-    { value: "COACH", label: "مربی" },
-  ];
-
 export function useOrganizerLeagueTeamsState() {
   const editionDetail = ref<OrganizerLeagueEditionItem | null>(null);
   const editionLoading = ref(false);
@@ -183,13 +172,6 @@ export function useOrganizerLeagueTeamsState() {
   const rosterLock = ref<LeagueTeamAdvisory | null>(null);
   const addPlayersLock = ref<LeagueTeamAdvisory | null>(null);
 
-  const organizationOptions = ref<DropdownOption<number>[]>([]);
-  const teamMemberRoleOptions = ref<DropdownOption<TeamMemberRoleValue>[]>([
-    ...DEFAULT_TEAM_MEMBER_ROLE_OPTIONS,
-  ]);
-  const organizationsLoaded = ref(false);
-  const rolesLoaded = ref(false);
-
   const addingTeamId = ref<number | null>(null);
   const removingLeagueTeamId = ref<number | null>(null);
   const cancelingInviteId = ref<number | null>(null);
@@ -222,10 +204,6 @@ export function useOrganizerLeagueTeamsState() {
     rosterIssues,
     rosterLock,
     addPlayersLock,
-    organizationOptions,
-    teamMemberRoleOptions,
-    organizationsLoaded,
-    rolesLoaded,
     addingTeamId,
     removingLeagueTeamId,
     cancelingInviteId,

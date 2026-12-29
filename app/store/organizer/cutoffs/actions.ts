@@ -2,10 +2,8 @@ import { useOrganizerApi } from "~/composables/organizer/useOrganizerApi";
 import { useHandlerStore } from "~/store/handler";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import type {
-  AgeCategoryOption,
   CreateOrganizerCutoffPayload,
   OrganizerCutoffItem,
-  OrganizerSeasonOption,
   UpdateOrganizerCutoffPayload,
   useOrganizerCutoffsState,
 } from "./state";
@@ -17,8 +15,6 @@ export function useOrganizerCutoffsActions(state: StateType) {
 
   let listReqId = 0;
   let detailReqId = 0;
-  let ageCatReqId = 0;
-  let seasonsReqId = 0;
 
   const handleForbidden = async (status?: number) => {
     if (status === 403) {
@@ -135,96 +131,6 @@ export function useOrganizerCutoffsActions(state: StateType) {
     } finally {
       if (requestId === detailReqId) {
         state.detailLoading.value = false;
-      }
-    }
-  };
-
-  const fetchAgeCategoryOptions = async (
-    force = false,
-    organizerId?: number,
-  ): Promise<AgeCategoryOption[]> => {
-    if (state.ageCategoriesLoaded.value && !force) {
-      return state.ageCategoryOptions.value;
-    }
-
-    const organizerApi = useOrganizerApi();
-    const targetId = organizerApi.resolveOrganizerId(organizerId);
-    if (!targetId) return state.ageCategoryOptions.value;
-
-    const requestId = ++ageCatReqId;
-    state.ageCategoriesLoading.value = true;
-
-    try {
-      const res = await organizerApi.get<{
-        data?: { items?: AgeCategoryOption[] };
-      }>(
-        "/organizer/dropdowns/age-categories",
-        { params: { page: 1, pageSize: 100 } },
-        targetId,
-      );
-      if (requestId !== ageCatReqId) return state.ageCategoryOptions.value;
-
-      const items = res.data?.data?.items;
-      state.ageCategoryOptions.value = Array.isArray(items) ? items : [];
-      state.ageCategoriesLoaded.value = true;
-      return state.ageCategoryOptions.value;
-    } catch (err: any) {
-      if (requestId !== ageCatReqId) return state.ageCategoryOptions.value;
-      const message =
-        err?.response?.data?.message || "خطا در دریافت لیست رده‌های سنی";
-      handlerStore.setError(message);
-      await handleForbidden(err?.response?.status);
-      return state.ageCategoryOptions.value;
-    } finally {
-      if (requestId === ageCatReqId) {
-        state.ageCategoriesLoading.value = false;
-      }
-    }
-  };
-
-  const fetchSeasonOptions = async (
-    force = false,
-    organizerId?: number,
-  ): Promise<OrganizerSeasonOption[]> => {
-    if (state.seasonsLoaded.value && !force) {
-      return state.seasonOptions.value;
-    }
-
-    const organizerApi = useOrganizerApi();
-    const targetId = organizerApi.resolveOrganizerId(organizerId);
-    if (!targetId) {
-      state.seasonOptions.value = [];
-      state.seasonsLoaded.value = false;
-      return [];
-    }
-
-    const requestId = ++seasonsReqId;
-    state.seasonsLoading.value = true;
-
-    try {
-      const res = await organizerApi.get<{
-        data?: { items?: OrganizerSeasonOption[] };
-      }>(
-        "/organizer/dropdowns/seasons",
-        { params: { page: 1, pageSize: 100 } },
-        targetId,
-      );
-      if (requestId !== seasonsReqId) return state.seasonOptions.value;
-
-      const items = res.data?.data?.items;
-      state.seasonOptions.value = Array.isArray(items) ? items : [];
-      state.seasonsLoaded.value = true;
-      return state.seasonOptions.value;
-    } catch (err: any) {
-      if (requestId !== seasonsReqId) return state.seasonOptions.value;
-      const message =
-        err?.response?.data?.message || "خطا در دریافت لیست فصل‌ها";
-      handlerStore.setError(message);
-      await handleForbidden(err?.response?.status);
-      return state.seasonOptions.value;
-    } finally {
-      if (requestId === seasonsReqId) {
-        state.seasonsLoading.value = false;
       }
     }
   };
@@ -349,15 +255,11 @@ export function useOrganizerCutoffsActions(state: StateType) {
   const reset = () => {
     listReqId += 1;
     detailReqId += 1;
-    seasonsReqId += 1;
     state.cutoffs.value = [];
     state.meta.value = { total: 0, page: 1, pageSize: 10 };
     state.cutoffDetail.value = null;
-    state.seasonOptions.value = [];
-    state.seasonsLoaded.value = false;
     state.loading.value = false;
     state.detailLoading.value = false;
-    state.seasonsLoading.value = false;
     state.submitting.value = false;
     state.deletingId.value = null;
     state.loaded.value = false;
@@ -366,8 +268,6 @@ export function useOrganizerCutoffsActions(state: StateType) {
   return {
     fetchCutoffs,
     fetchCutoffById,
-    fetchAgeCategoryOptions,
-    fetchSeasonOptions,
     createCutoff,
     updateCutoff,
     deleteCutoff,

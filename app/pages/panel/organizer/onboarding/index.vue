@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import OrganizerForm from "~/components/view/organizer/OrganizerForm.vue";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import { MAX_OWNED_ORGANIZERS } from "~/store/organizer/workspace/state";
 
@@ -12,6 +13,7 @@ definePageMeta({
   middleware: ["auth", "organizer"],
 });
 
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 
 const handleCreate = async (formData: FormData) => {
@@ -23,7 +25,7 @@ const handleCreate = async (formData: FormData) => {
 
 onMounted(() => {
   void Promise.all([
-    workspaceStore.fetchOrganizerDropdowns(),
+    dropdownStore.fetchOrganizerMetaDropdowns(),
     workspaceStore.fetchMyWorkspaces(),
   ]);
 });

@@ -1,39 +1,21 @@
-import {
-  useOrganizerApi,
-  useOrganizerGlobalApi,
-} from "~/composables/organizer/useOrganizerApi";
+import { useOrganizerApi } from "~/composables/organizer/useOrganizerApi";
 import { useHandlerStore } from "~/store/handler";
 import type { OrganizerLeagueEditionItem } from "~/store/organizer/leagues/state";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
-import {
-  DEFAULT_TEAM_MEMBER_ROLE_OPTIONS,
-  type DropdownOption,
-  type LeagueInviteStatus,
-  type LeagueTeamAdvisory,
-  type OrganizerEligibleTeamItem,
-  type OrganizerLeagueInviteItem,
-  type OrganizerLeagueTeamItem,
-  type RegisterOrInviteResult,
-  type RosterCandidateItem,
-  type RosterSnapshotMemberItem,
-  type TeamMemberRoleValue,
-  type useOrganizerLeagueTeamsState,
+import type {
+  LeagueInviteStatus,
+  LeagueTeamAdvisory,
+  OrganizerEligibleTeamItem,
+  OrganizerLeagueInviteItem,
+  OrganizerLeagueTeamItem,
+  RegisterOrInviteResult,
+  RosterCandidateItem,
+  RosterSnapshotMemberItem,
+  TeamMemberRoleValue,
+  useOrganizerLeagueTeamsState,
 } from "./state";
 
 type StateType = ReturnType<typeof useOrganizerLeagueTeamsState>;
-
-function extractDropdownItems<T>(raw: unknown): DropdownOption<T>[] {
-  if (Array.isArray(raw)) {
-    return raw as DropdownOption<T>[];
-  }
-  if (raw && typeof raw === "object" && "items" in raw) {
-    const items = (raw as { items?: unknown }).items;
-    if (Array.isArray(items)) {
-      return items as DropdownOption<T>[];
-    }
-  }
-  return [];
-}
 
 export function useOrganizerLeagueTeamsActions(state: StateType) {
   const handlerStore = useHandlerStore();
@@ -45,8 +27,6 @@ export function useOrganizerLeagueTeamsActions(state: StateType) {
   let invitesReqId = 0;
   let pendingCountReqId = 0;
   let rosterReqId = 0;
-  let orgDropdownReqId = 0;
-  let rolesDropdownReqId = 0;
 
   const handleForbidden = async (status?: number) => {
     if (status === 403) {
@@ -818,64 +798,6 @@ export function useOrganizerLeagueTeamsActions(state: StateType) {
     }
   };
 
-  const fetchOrganizationDropdown = async (
-    force = false,
-    organizerId?: number,
-  ): Promise<DropdownOption<number>[]> => {
-    if (state.organizationsLoaded.value && !force) {
-      return state.organizationOptions.value;
-    }
-
-    const organizerApi = useOrganizerApi();
-    const targetId = organizerApi.resolveOrganizerId(organizerId);
-    if (!targetId) return [];
-
-    const requestId = ++orgDropdownReqId;
-    try {
-      const res = await organizerApi.get<{
-        data?: { items?: DropdownOption<number>[] };
-      }>(
-        "/organizer/dropdowns/organizations",
-        { params: { page: 1, pageSize: 100 } },
-        targetId,
-      );
-      if (requestId !== orgDropdownReqId) return state.organizationOptions.value;
-      const items = extractDropdownItems<number>(res.data?.data);
-      state.organizationOptions.value = items;
-      state.organizationsLoaded.value = true;
-      return items;
-    } catch {
-      return state.organizationOptions.value;
-    }
-  };
-
-  const fetchTeamMemberRoles = async (
-    force = false,
-  ): Promise<DropdownOption<TeamMemberRoleValue>[]> => {
-    if (state.rolesLoaded.value && !force) {
-      return state.teamMemberRoleOptions.value;
-    }
-
-    const globalApi = useOrganizerGlobalApi();
-    const requestId = ++rolesDropdownReqId;
-    try {
-      const res = await globalApi.get<{ data?: unknown }>(
-        "/dropdown/team-member-roles",
-      );
-      if (requestId !== rolesDropdownReqId) {
-        return state.teamMemberRoleOptions.value;
-      }
-      const items = extractDropdownItems<TeamMemberRoleValue>(res.data?.data);
-      state.teamMemberRoleOptions.value =
-        items.length > 0 ? items : [...DEFAULT_TEAM_MEMBER_ROLE_OPTIONS];
-      state.rolesLoaded.value = true;
-      return state.teamMemberRoleOptions.value;
-    } catch {
-      state.teamMemberRoleOptions.value = [...DEFAULT_TEAM_MEMBER_ROLE_OPTIONS];
-      return state.teamMemberRoleOptions.value;
-    }
-  };
-
   const resetRoster = () => {
     rosterReqId += 1;
     state.rosterItems.value = [];
@@ -897,8 +819,6 @@ export function useOrganizerLeagueTeamsActions(state: StateType) {
     eligibleReqId += 1;
     invitesReqId += 1;
     pendingCountReqId += 1;
-    orgDropdownReqId += 1;
-    rolesDropdownReqId += 1;
 
     state.editionDetail.value = null;
     state.editionLoading.value = false;
@@ -917,8 +837,6 @@ export function useOrganizerLeagueTeamsActions(state: StateType) {
     state.inviteMeta.value = { total: 0, page: 1, pageSize: 12 };
     state.inviteLoading.value = false;
     state.pendingInvitesCount.value = 0;
-    state.organizationOptions.value = [];
-    state.organizationsLoaded.value = false;
     state.addingTeamId.value = null;
     state.removingLeagueTeamId.value = null;
     state.cancelingInviteId.value = null;
@@ -939,8 +857,6 @@ export function useOrganizerLeagueTeamsActions(state: StateType) {
     fetchRosterMembersSnapshot,
     addRosterMember,
     removeRosterMember,
-    fetchOrganizationDropdown,
-    fetchTeamMemberRoles,
     resetRoster,
     reset,
   };

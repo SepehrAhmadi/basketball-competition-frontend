@@ -46,6 +46,7 @@ import TeamActionConfirmDialog, {
   type TeamActionConfirmType,
 } from "~/components/view/organizer/league-teams/TeamActionConfirmDialog.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerLeagueTeamsStore } from "~/store/organizer/league-teams";
 import type {
   LeagueInviteStatus,
@@ -61,6 +62,7 @@ definePageMeta({
 });
 
 const route = useRoute();
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const store = useOrganizerLeagueTeamsStore();
 const { isSuspended, hasPermission } = useOrganizerPermission();
@@ -142,7 +144,7 @@ interface OrgFilterOption {
 
 const orgFilterOptions = computed<OrgFilterOption[]>(() => [
   { value: "ALL", label: "همه باشگاه‌ها" },
-  ...store.organizationOptions.map((org) => ({
+  ...dropdownStore.organizerOrganizationOptions.map((org) => ({
     value: String(org.value),
     label: org.label,
   })),
@@ -343,7 +345,7 @@ const switchMode = (next: LeagueTeamsMode) => {
   page.value = 1;
 
   if (next === "add") {
-    void store.fetchOrganizationDropdown();
+    void dropdownStore.fetchOrganizerOrganizationOptions();
     void loadSidebar();
   }
   void loadMain();

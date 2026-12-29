@@ -28,6 +28,7 @@ import type {
   OrganizerLeagueSeriesItem,
   UpdateOrganizerLeagueSeriesPayload,
 } from "~/store/organizer/league-series/state";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 
 definePageMeta({
@@ -35,6 +36,7 @@ definePageMeta({
   middleware: ["auth", "organizer"],
 });
 
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const seriesStore = useOrganizerLeagueSeriesStore();
 const { isSuspended, hasPermission } = useOrganizerPermission();
@@ -84,7 +86,7 @@ const statusLabelsMap = computed<Record<string, string>>(() => {
     ACTIVE: "فعال",
     INACTIVE: "غیرفعال",
   };
-  for (const opt of seriesStore.statusOptions) {
+  for (const opt of dropdownStore.leagueSeriesStatusOptions) {
     map[opt.value] = opt.label;
   }
   return map;
@@ -249,7 +251,7 @@ watch(
       suppressQueryWatch = false;
       if (id && canView.value) {
         void Promise.all([
-          seriesStore.fetchAgeCategoryOptions(true, id),
+          dropdownStore.fetchOrganizerAgeCategoryOptions(true, id),
           loadSeries(),
         ]);
       }
@@ -371,8 +373,8 @@ const confirmDelete = async () => {
 onMounted(() => {
   if (!canView.value) return;
   void Promise.all([
-    seriesStore.fetchAgeCategoryOptions(),
-    seriesStore.fetchStatusOptions(),
+    dropdownStore.fetchOrganizerAgeCategoryOptions(),
+    dropdownStore.fetchLeagueSeriesStatusOptions(),
     loadSeries(),
   ]);
 });
@@ -588,7 +590,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه رده‌های سنی</SelectItem>
             <SelectItem
-              v-for="cat in seriesStore.ageCategoryOptions"
+              v-for="cat in dropdownStore.organizerAgeCategoryOptions"
               :key="cat.value"
               :value="String(cat.value)"
               class="text-xs"
@@ -612,7 +614,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه وضعیت‌ها</SelectItem>
             <SelectItem
-              v-for="opt in seriesStore.statusOptions"
+              v-for="opt in dropdownStore.leagueSeriesStatusOptions"
               :key="opt.value"
               :value="opt.value"
               class="text-xs"
@@ -826,7 +828,7 @@ onBeforeUnmount(() => {
         v-model:open="sheetOpen"
         :mode="sheetMode"
         :series="selectedSeries"
-        :age-category-options="seriesStore.ageCategoryOptions"
+        :age-category-options="dropdownStore.organizerAgeCategoryOptions"
         :default-age-category-id="activeAgeCategoryId"
         :detail-loading="seriesStore.detailLoading"
         :submitting="seriesStore.submitting"

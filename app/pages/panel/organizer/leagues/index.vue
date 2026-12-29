@@ -22,6 +22,7 @@ import LeagueEditionFormSheet from "~/components/view/organizer/leagues/LeagueEd
 import LeagueEditionStatusDialog from "~/components/view/organizer/leagues/LeagueEditionStatusDialog.vue";
 import LeagueEditionTable from "~/components/view/organizer/leagues/LeagueEditionTable.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerLeaguesStore } from "~/store/organizer/leagues";
 import type {
   CreateOrganizerLeagueEditionPayload,
@@ -40,6 +41,7 @@ definePageMeta({
 
 const route = useRoute();
 const router = useRouter();
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const leaguesStore = useOrganizerLeaguesStore();
 const { isSuspended, hasPermission } = useOrganizerPermission();
@@ -129,7 +131,7 @@ const statusLabelsMap = computed<Record<string, string>>(() => {
     ACTIVE: "در جریان",
     FINISHED: "تمام‌شده",
   };
-  for (const opt of leaguesStore.statusOptions) {
+  for (const opt of dropdownStore.leagueStatusOptions) {
     map[opt.value] = opt.label;
   }
   return map;
@@ -141,7 +143,7 @@ const formatLabelsMap = computed<Record<string, string>>(() => {
     SINGLE_GROUP_KNOCKOUT: "تک‌گروه + حذفی",
     KNOCKOUT_ONLY: "فقط حذفی",
   };
-  for (const opt of leaguesStore.formatOptions) {
+  for (const opt of dropdownStore.leagueFormatOptions) {
     map[opt.value] = opt.label;
   }
   return map;
@@ -152,7 +154,7 @@ const groupRoundTypeLabelsMap = computed<Record<string, string>>(() => {
     ONE_ROUND: "یک‌دوره (همه با همه)",
     DOUBLE_ROUND: "رفت و برگشت",
   };
-  for (const opt of leaguesStore.groupRoundTypeOptions) {
+  for (const opt of dropdownStore.groupRoundTypeOptions) {
     map[opt.value] = opt.label;
   }
   return map;
@@ -353,11 +355,15 @@ watch(
     deleteTarget.value = null;
 
     leaguesStore.reset();
+    dropdownStore.resetOrganizerFormLeagueSeries();
 
     nextTick(() => {
       suppressQueryWatch = false;
       if (id && canView.value) {
-        void Promise.all([leaguesStore.fetchDropdowns(true, id), loadLeagues()]);
+        void Promise.all([
+          dropdownStore.fetchOrganizerLeagueDropdowns(true, id),
+          loadLeagues(),
+        ]);
       }
     });
   },
@@ -378,7 +384,7 @@ const openCreate = () => {
   formatLoadedForId.value = null;
   leaguesStore.leagueDetail = null;
   leaguesStore.resetFormat();
-  leaguesStore.resetFormSeries();
+  dropdownStore.resetOrganizerFormLeagueSeries();
   resetCutoffPreview();
   sheetOpen.value = true;
 };
@@ -435,9 +441,9 @@ const openEdit = (edition: OrganizerLeagueEditionItem) => {
 };
 
 const handleAgeCategoryChange = async (ageCategoryId: number | null) => {
-  leaguesStore.resetFormSeries();
+  dropdownStore.resetOrganizerFormLeagueSeries();
   if (!ageCategoryId) return;
-  await leaguesStore.fetchFormSeriesByAgeCategory(ageCategoryId);
+  await dropdownStore.fetchOrganizerFormLeagueSeriesOptions(ageCategoryId);
 };
 
 const handleCutoffQueryChange = async (payload: {
@@ -609,7 +615,10 @@ onMounted(() => {
     suppressQueryWatch = false;
   });
 
-  void Promise.all([leaguesStore.fetchDropdowns(), loadLeagues()]);
+  void Promise.all([
+    dropdownStore.fetchOrganizerLeagueDropdowns(),
+    loadLeagues(),
+  ]);
 
   if (route.query.editLeagueId) {
     const editLeagueId = Number(route.query.editLeagueId);
@@ -838,7 +847,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه وضعیت‌ها</SelectItem>
             <SelectItem
-              v-for="opt in leaguesStore.statusOptions"
+              v-for="opt in dropdownStore.leagueStatusOptions"
               :key="opt.value"
               :value="opt.value"
               class="text-xs"
@@ -862,7 +871,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه فصل‌ها</SelectItem>
             <SelectItem
-              v-for="season in leaguesStore.seasonOptions"
+              v-for="season in dropdownStore.organizerSeasonOptions"
               :key="season.value"
               :value="String(season.value)"
               class="text-xs"
@@ -886,7 +895,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه سری‌های لیگ</SelectItem>
             <SelectItem
-              v-for="s in leaguesStore.filterSeriesOptions"
+              v-for="s in dropdownStore.organizerLeagueSeriesOptions"
               :key="s.value"
               :value="String(s.value)"
               class="text-xs"
@@ -912,7 +921,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه رده‌های سنی</SelectItem>
             <SelectItem
-              v-for="cat in leaguesStore.ageCategoryOptions"
+              v-for="cat in dropdownStore.organizerAgeCategoryOptions"
               :key="cat.value"
               :value="String(cat.value)"
               class="text-xs"
@@ -1147,12 +1156,12 @@ onBeforeUnmount(() => {
         :format-detail="leaguesStore.formatDetail"
         :format-loading="leaguesStore.formatLoading"
         :format-submitting="leaguesStore.formatSubmitting"
-        :age-category-options="leaguesStore.ageCategoryOptions"
-        :season-options="leaguesStore.seasonOptions"
-        :form-series-options="leaguesStore.formSeriesOptions"
-        :form-series-loading="leaguesStore.formSeriesLoading"
-        :format-options="leaguesStore.formatOptions"
-        :group-round-type-options="leaguesStore.groupRoundTypeOptions"
+        :age-category-options="dropdownStore.organizerAgeCategoryOptions"
+        :season-options="dropdownStore.organizerSeasonOptions"
+        :form-series-options="dropdownStore.organizerFormLeagueSeriesOptions"
+        :form-series-loading="dropdownStore.organizerFormLeagueSeriesLoading"
+        :format-options="dropdownStore.leagueFormatOptions"
+        :group-round-type-options="dropdownStore.groupRoundTypeOptions"
         :cutoff-preview="cutoffPreview"
         :cutoff-loading="leaguesStore.cutoffLoading"
         :cutoff-checked="cutoffChecked"

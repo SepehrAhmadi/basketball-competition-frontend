@@ -7,12 +7,12 @@ import {
 } from "~/components/ui/input-otp";
 import { useAuthStore } from "~/store/auth";
 import { useHandlerStore } from "~/store/handler";
-import { useBaseStore } from "~/store/base";
+import { useDropdownStore } from "~/store/dropdown";
 
 const authStore = useAuthStore();
 const handlerStore = useHandlerStore();
-const baseStore = useBaseStore();
-const { roles: rolesList } = storeToRefs(baseStore);
+const dropdownStore = useDropdownStore();
+const { roles: rolesList } = storeToRefs(dropdownStore);
 
 const emit = defineEmits<{ (e: "switch"): void }>();
 
@@ -157,7 +157,7 @@ const submit = async () => {
 };
 
 onMounted(() => {
-    baseStore.getRoles();
+    dropdownStore.getRoles();
 });
 </script>
 

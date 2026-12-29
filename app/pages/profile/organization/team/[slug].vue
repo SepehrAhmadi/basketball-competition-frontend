@@ -373,9 +373,9 @@ const isTeamDetailLoading = computed(
 import { useHandlerStore } from "~/store/handler";
 const handlerStore = useHandlerStore();
 
-import { useBaseStore } from "~/store/base";
-const baseStore = useBaseStore();
-const { ageCategories } = storeToRefs(baseStore);
+import { useDropdownStore } from "~/store/dropdown";
+const dropdownStore = useDropdownStore();
+const { ageCategoryOptions: ageCategories } = storeToRefs(dropdownStore);
 
 const route = useRoute();
 const teamId = computed(() => Number(route.params.slug));
@@ -571,7 +571,7 @@ onMounted(() => {
   playerRoster.value = null;
   coachRoster.value = null;
   if (!ageCategories.value?.length) {
-    baseStore.getAgeCategories();
+    dropdownStore.getAgeCategoryOptions();
   }
   teamStore.getTeamById(teamId.value);
 });

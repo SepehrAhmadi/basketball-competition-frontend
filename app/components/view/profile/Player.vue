@@ -155,14 +155,14 @@ import ball from "../../../assets/img/icon/ball.png";
 import { Skeleton } from "~/components/ui/skeleton";
 import { usePeopleStore } from "~/store/people";
 import { useHandlerStore } from "~/store/handler";
-import { useBaseStore } from "~/store/base";
+import { useDropdownStore } from "~/store/dropdown";
 
 type PositionOption = { value: string; label: string };
 
 const peopleStore = usePeopleStore();
 const handlerStore = useHandlerStore();
-const baseStore = useBaseStore();
-const { playerPositions: playerPositionList } = storeToRefs(baseStore);
+const dropdownStore = useDropdownStore();
+const { playerPositions: playerPositionList } = storeToRefs(dropdownStore);
 const { playerProfile, loading: peopleLoading } = storeToRefs(peopleStore);
 const isPlayerLoading = computed(
   () => peopleLoading.value && !playerProfile.value,
@@ -196,7 +196,7 @@ const syncPositionsFromProfile = (profile: any) => {
 const openDrawer = () => {
   open.value = true;
   if (!playerPositionList.value.length) {
-    baseStore.getPlayerPositions();
+    dropdownStore.getPlayerPositions();
   }
   peopleStore.getPlayerMe();
 };
@@ -215,7 +215,7 @@ watch(playerPositionList, () => {
 });
 
 onMounted(() => {
-  baseStore.getPlayerPositions();
+  dropdownStore.getPlayerPositions();
   if (!playerProfile.value) return;
   peopleStore.getPlayerMe();
 });

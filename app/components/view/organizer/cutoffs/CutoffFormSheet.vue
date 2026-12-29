@@ -15,10 +15,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import AdvisoryChip from "~/components/AdvisoryChip.vue";
 import type {
-  AgeCategoryOption,
+  DropdownOption,
+  OrganizerSeasonDropdownOption,
+} from "~/store/dropdown/state";
+import type {
   CreateOrganizerCutoffPayload,
   OrganizerCutoffItem,
-  OrganizerSeasonOption,
   UpdateOrganizerCutoffPayload,
 } from "~/store/organizer/cutoffs/state";
 
@@ -27,8 +29,8 @@ const props = withDefaults(
     open: boolean;
     mode: "create" | "edit";
     cutoff?: OrganizerCutoffItem | null;
-    ageCategoryOptions: AgeCategoryOption[];
-    seasonOptions: OrganizerSeasonOption[];
+    ageCategoryOptions: DropdownOption<number>[];
+    seasonOptions: OrganizerSeasonDropdownOption[];
     defaultAgeCategoryId?: number | null;
     defaultSeasonId?: number | null;
     detailLoading?: boolean;

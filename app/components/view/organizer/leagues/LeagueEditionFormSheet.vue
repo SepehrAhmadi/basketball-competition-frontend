@@ -16,10 +16,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import AdvisoryChip from "~/components/AdvisoryChip.vue";
+import type { DropdownOption } from "~/store/dropdown/state";
 import type {
   CreateOrganizerLeagueEditionPayload,
   CutoffPreviewResult,
-  DropdownOption,
   GroupRoundTypeValue,
   LeagueFormatValue,
   LeagueRegistrationMode,

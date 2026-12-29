@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerLeagueTeamsStore } from "~/store/organizer/league-teams";
 import type {
   OrganizerLeagueTeamItem,
@@ -40,6 +41,7 @@ const emit = defineEmits<{
   (e: "changed"): void;
 }>();
 
+const dropdownStore = useDropdownStore();
 const store = useOrganizerLeagueTeamsStore();
 const { hasPermission } = useOrganizerPermission();
 
@@ -106,7 +108,7 @@ watch(
       appliedSearch.value = "";
       selectedRole.value = "ALL";
       page.value = 1;
-      void store.fetchTeamMemberRoles();
+      void dropdownStore.fetchTeamMemberRoleOptions();
       void loadRoster();
     } else if (!isOpen) {
       store.resetRoster();
@@ -348,7 +350,7 @@ onBeforeUnmount(() => {
           <SelectContent>
             <SelectItem value="ALL" class="text-xs">همه نقش‌ها</SelectItem>
             <SelectItem
-              v-for="opt in store.teamMemberRoleOptions"
+              v-for="opt in dropdownStore.teamMemberRoleOptions"
               :key="opt.value"
               :value="opt.value"
               class="text-xs"

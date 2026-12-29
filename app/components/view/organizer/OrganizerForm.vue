@@ -14,6 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { useDropdownStore } from "~/store/dropdown";
 import { useHandlerStore } from "~/store/handler";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import type {
@@ -58,6 +59,7 @@ const emit = defineEmits<{
   (e: "submit", formData: FormData): void;
 }>();
 
+const dropdownStore = useDropdownStore();
 const handlerStore = useHandlerStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 
@@ -413,7 +415,7 @@ onBeforeUnmount(() => {
                 <SelectContent dir="rtl">
                   <SelectGroup>
                     <SelectItem
-                      v-for="opt in workspaceStore.organizerTypes"
+                      v-for="opt in dropdownStore.organizerTypes"
                       :key="opt.value"
                       :value="opt.value"
                     >
@@ -440,7 +442,7 @@ onBeforeUnmount(() => {
                 <SelectContent dir="rtl">
                   <SelectGroup>
                     <SelectItem
-                      v-for="opt in workspaceStore.entityKinds"
+                      v-for="opt in dropdownStore.entityKinds"
                       :key="opt.value"
                       :value="opt.value"
                     >

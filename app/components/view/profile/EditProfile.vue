@@ -466,13 +466,13 @@ import { Skeleton } from "~/components/ui/skeleton";
 import ConfirmDialog from "~/components/ConfirmDialog.vue";
 import { useHandlerStore } from "~/store/handler";
 import { useUserStore } from "~/store/user";
-import { useBaseStore } from "~/store/base";
+import { useDropdownStore } from "~/store/dropdown";
 
 const handlerStore = useHandlerStore();
 const userStore = useUserStore();
-const baseStore = useBaseStore();
+const dropdownStore = useDropdownStore();
 const { userProfile, loading: userLoading } = storeToRefs(userStore);
-const { roles: rolesList } = storeToRefs(baseStore);
+const { roles: rolesList } = storeToRefs(dropdownStore);
 const isProfileLoading = computed(
     () => userLoading.value && !userProfile.value,
 );
@@ -656,6 +656,6 @@ async function removeAvatar() {
 
 onMounted(() => {
     userStore.getUserMe();
-    baseStore.getRoles();
+    dropdownStore.getRoles();
 });
 </script>

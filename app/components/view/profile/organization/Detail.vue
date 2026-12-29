@@ -384,9 +384,9 @@ const isOrgDetailLoading = computed(
 import { useTeamStore } from "~/store/team";
 const teamStore = useTeamStore();
 
-import { useBaseStore } from "~/store/base";
-const baseStore = useBaseStore();
-const { ageCategories } = storeToRefs(baseStore);
+import { useDropdownStore } from "~/store/dropdown";
+const dropdownStore = useDropdownStore();
+const { ageCategoryOptions: ageCategories } = storeToRefs(dropdownStore);
 
 import { useHandlerStore } from "~/store/handler";
 const handlerStore = useHandlerStore();
@@ -502,7 +502,7 @@ watch(organizationDetail, (newValue) => {
 onMounted(() => {
   organizationStore.getOrganizationById(organizationId.value);
   if (!ageCategories.value?.length) {
-    baseStore.getAgeCategories();
+    dropdownStore.getAgeCategoryOptions();
   }
 });
 

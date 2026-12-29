@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import OrganizerForm from "~/components/view/organizer/OrganizerForm.vue";
 import OrganizerProfileHeaderCard from "~/components/view/organizer/OrganizerProfileHeaderCard.vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
+import { useDropdownStore } from "~/store/dropdown";
 import { useOrganizerMembersStore } from "~/store/organizer/members";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 
@@ -17,6 +18,7 @@ definePageMeta({
   middleware: ["auth", "organizer"],
 });
 
+const dropdownStore = useDropdownStore();
 const workspaceStore = useOrganizerWorkspaceStore();
 const membersStore = useOrganizerMembersStore();
 const { isOwner, hasPermission, isSuspended: isWorkspaceSuspended } =
@@ -54,19 +56,19 @@ const organizerTypeLabel = computed(() => {
   const code = profile.value?.organizerType;
   if (!code) return "";
   return (
-    workspaceStore.organizerTypes.find((o) => o.value === code)?.label ?? ""
+    dropdownStore.organizerTypes.find((o) => o.value === code)?.label ?? ""
   );
 });
 
 const entityKindLabel = computed(() => {
   const code = profile.value?.entityKind;
   if (!code) return "";
-  return workspaceStore.entityKinds.find((o) => o.value === code)?.label ?? "";
+  return dropdownStore.entityKinds.find((o) => o.value === code)?.label ?? "";
 });
 
 const loadData = async () => {
   await Promise.all([
-    workspaceStore.fetchOrganizerDropdowns(),
+    dropdownStore.fetchOrganizerMetaDropdowns(),
     workspaceStore.activeOrganizerId
       ? workspaceStore.fetchCurrentProfile(workspaceStore.activeOrganizerId)
       : Promise.resolve(null),
