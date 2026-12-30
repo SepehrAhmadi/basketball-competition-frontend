@@ -64,6 +64,13 @@ export const DEFAULT_GROUP_ROUND_TYPE_OPTIONS: DropdownOption<GroupRoundTypeValu
 
 export type GameStatusValue = "SCHEDULED" | "LIVE" | "FINISHED" | "CANCELED";
 
+export interface GameEventTypeOption {
+  value: string;
+  label: string;
+  group: string;
+  isAction: boolean;
+}
+
 export interface OrganizerLeagueTeamDropdownOption
   extends DropdownOption<number> {
   organizationName?: string | null;
@@ -169,6 +176,10 @@ export function useDropdownState() {
   ]);
   const gameStatusesLoaded = ref(false);
 
+  const gameEventTypeOptions = ref<GameEventTypeOption[]>([]);
+  const gameEventTypesLoading = ref(false);
+  const gameEventTypesLoaded = ref(false);
+
   const organizerLeagueGroupOptions = ref<DropdownOption<number>[]>([]);
   const organizerLeagueGroupsLoading = ref(false);
 
@@ -222,6 +233,9 @@ export function useDropdownState() {
     organizerOrganizationsOrganizerId,
     gameStatusOptions,
     gameStatusesLoaded,
+    gameEventTypeOptions,
+    gameEventTypesLoading,
+    gameEventTypesLoaded,
     organizerLeagueGroupOptions,
     organizerLeagueGroupsLoading,
     organizerLeagueTeamOptions,

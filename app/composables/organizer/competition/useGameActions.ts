@@ -18,6 +18,7 @@ export function useGameActions(
   gameForm: ReturnType<typeof useGameForm>,
 ) {
   const { gameStore, handlerStore, selectedLeagueId } = ctx;
+  const router = useRouter();
 
   const resultDialogOpen = ref(false);
   const resultTarget = ref<OrganizerGameItem | null>(null);
@@ -46,7 +47,15 @@ export function useGameActions(
 
   const handle = (key: GameActionKey, game: OrganizerGameItem) => {
     if (key === "scoresheet") {
-      // Scoresheet page will be added in F3.10
+      const leagueId = selectedLeagueId.value;
+      if (!leagueId) return;
+      void router.push({
+        path: `/panel/organizer/competition/games/${game.id}`,
+        query: {
+          editionId: String(leagueId),
+          from: ctx.activeView.value,
+        },
+      });
       return;
     }
     if (ctx.isSuspended.value) return;

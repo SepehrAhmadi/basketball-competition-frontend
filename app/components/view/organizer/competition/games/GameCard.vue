@@ -102,8 +102,8 @@ const actionList = computed<ActionItem[]>(() => {
     list.push({
       key: "scoresheet",
       title: game.status === "LIVE" ? "اسکورشیت زنده" : "آمار بازی",
-      lockMessage: "بخش اسکورشیت زنده در گام بعدی اضافه می‌شود.",
-      disabled: true,
+      lockMessage: null,
+      disabled: false,
     });
   }
 

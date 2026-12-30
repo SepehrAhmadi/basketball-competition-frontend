@@ -26,6 +26,7 @@ import {
   DEFAULT_SEASON_STATUS_OPTIONS,
   DEFAULT_TEAM_MEMBER_ROLE_OPTIONS,
   type DropdownOption,
+  type GameEventTypeOption,
   type GameStatusValue,
   type OrganizerLeagueEditionDropdownOption,
   type OrganizerLeagueTeamDropdownOption,
@@ -60,6 +61,7 @@ export function useDropdownActions(state: StateType) {
   let teamMemberRolesReqId = 0;
   let leagueMetaReqId = 0;
   let gameStatusesReqId = 0;
+  let gameEventTypesReqId = 0;
   let organizerLeagueGroupsReqId = 0;
   let organizerLeagueTeamsReqId = 0;
 
@@ -771,6 +773,52 @@ export function useDropdownActions(state: StateType) {
     }
   };
 
+  const fetchGameEventTypeOptions = async (
+    force = false,
+  ): Promise<GameEventTypeOption[]> => {
+    if (state.gameEventTypesLoaded.value && !force) {
+      return state.gameEventTypeOptions.value;
+    }
+
+    const globalApi = useOrganizerGlobalApi();
+    const requestId = ++gameEventTypesReqId;
+    state.gameEventTypesLoading.value = true;
+    try {
+      const res = await globalApi.get<{
+        data?: { eventTypes?: GameEventTypeOption[] } | GameEventTypeOption[];
+      }>("/dropdown/game-event-types");
+      if (requestId !== gameEventTypesReqId) {
+        return state.gameEventTypeOptions.value;
+      }
+      const rawData = res.data?.data;
+      const items =
+        rawData && !Array.isArray(rawData) && Array.isArray(rawData.eventTypes)
+          ? rawData.eventTypes
+          : Array.isArray(rawData)
+            ? rawData
+            : [];
+      state.gameEventTypeOptions.value = items;
+      if (items.length > 0) {
+        state.gameEventTypesLoaded.value = true;
+      }
+      return state.gameEventTypeOptions.value;
+    } catch (err: any) {
+      if (requestId !== gameEventTypesReqId) {
+        return state.gameEventTypeOptions.value;
+      }
+      if (state.gameEventTypeOptions.value.length === 0) {
+        const message =
+          err?.response?.data?.message || "خطا در دریافت انواع رویدادهای بازی";
+        handlerStore.setError(message);
+      }
+      return state.gameEventTypeOptions.value;
+    } finally {
+      if (requestId === gameEventTypesReqId) {
+        state.gameEventTypesLoading.value = false;
+      }
+    }
+  };
+
   const fetchOrganizerLeagueGroupOptions = async (
     leagueEditionId: number | string,
     organizerId?: number,
@@ -948,6 +996,7 @@ export function useDropdownActions(state: StateType) {
     fetchOrganizerLeagueEditionOptions,
     fetchOrganizerOrganizationOptions,
     fetchGameStatusOptions,
+    fetchGameEventTypeOptions,
     fetchOrganizerLeagueGroupOptions,
     fetchOrganizerLeagueTeamOptions,
     clearCompetitionDropdowns,

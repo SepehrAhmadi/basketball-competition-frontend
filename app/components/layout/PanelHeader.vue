@@ -43,6 +43,8 @@ const pageTitle = computed(() => {
     return "مدیریت دوره‌های لیگ";
   if (path.startsWith("/panel/organizer/registration-requests"))
     return "درخواست‌های ثبت‌نام لیگ";
+  if (/^\/panel\/organizer\/competition\/games\/[^/]+\/?$/.test(path))
+    return "اسکورشیت بازی";
   if (path.startsWith("/panel/organizer/competition"))
     return "مدیریت مسابقات";
   return "پنل کاربری";
