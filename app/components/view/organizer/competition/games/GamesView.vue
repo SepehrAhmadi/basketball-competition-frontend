@@ -6,9 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import TablePagination from "~/components/table/TablePagination.vue";
 import { useCompetition } from "~/composables/organizer/competition/useCompetitionContext";
-import GameCancelDialog from "./dialogs/GameCancelDialog.vue";
-import GameConfirmDialog from "./dialogs/GameConfirmDialog.vue";
-import GameResultDialog from "./dialogs/GameResultDialog.vue";
 import GameCard from "./GameCard.vue";
 import GameFilters from "./GameFilters.vue";
 import GameFiltersSheet from "./GameFiltersSheet.vue";
@@ -50,16 +47,6 @@ const {
   homeOptions,
   awayOptions,
 } = gameForm;
-
-const {
-  resultDialogOpen,
-  resultTarget,
-  cancelDialogOpen,
-  cancelTarget,
-  confirmOpen,
-  confirmType,
-  confirmTarget,
-} = gameActions;
 
 const filtersSheetOpen = ref(false);
 </script>
@@ -228,29 +215,6 @@ const filtersSheetOpen = ref(false);
       @group-change="gameForm.onFormGroupChange()"
       @swap-teams="gameForm.swapRescheduleTeams()"
       @submit="gameForm.submitGameForm()"
-    />
-
-    <!-- Dialogs -->
-    <GameResultDialog
-      v-model:open="resultDialogOpen"
-      :target="resultTarget"
-      :loading="gameActions.loading.value"
-      @submit="gameActions.submitResult($event)"
-    />
-
-    <GameCancelDialog
-      v-model:open="cancelDialogOpen"
-      :target="cancelTarget"
-      :loading="gameActions.loading.value"
-      @submit="gameActions.submitCancel($event)"
-    />
-
-    <GameConfirmDialog
-      v-model:open="confirmOpen"
-      :type="confirmType"
-      :target="confirmTarget"
-      :loading="gameActions.loading.value"
-      @confirm="gameActions.confirmAction()"
     />
   </div>
 </template>

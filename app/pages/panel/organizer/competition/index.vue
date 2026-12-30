@@ -9,12 +9,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import BracketView from "~/components/view/organizer/competition/bracket/BracketView.vue";
+import GameCancelDialog from "~/components/view/organizer/competition/games/dialogs/GameCancelDialog.vue";
+import GameConfirmDialog from "~/components/view/organizer/competition/games/dialogs/GameConfirmDialog.vue";
+import GameResultDialog from "~/components/view/organizer/competition/games/dialogs/GameResultDialog.vue";
 import GamesView from "~/components/view/organizer/competition/games/GamesView.vue";
 import GroupsBoard from "~/components/view/organizer/competition/groups/GroupsBoard.vue";
 import LeagueInfoCard from "~/components/view/organizer/competition/league/LeagueInfoCard.vue";
 import LeagueStatsCard from "~/components/view/organizer/competition/league/LeagueStatsCard.vue";
 import LeagueToolbar from "~/components/view/organizer/competition/league/LeagueToolbar.vue";
 import ViewSwitch from "~/components/view/organizer/competition/league/ViewSwitch.vue";
+import { useBracket } from "~/composables/organizer/competition/useBracket";
 import {
   createCompetitionContext,
   provideCompetition,
@@ -38,21 +43,26 @@ const router = useRouter();
 const ctx = createCompetitionContext();
 const games = useGamesList(ctx);
 const board = useGroupsBoard(ctx);
+const bracket = useBracket(ctx, board);
 const teamMove = useTeamMove(ctx, board);
 const dragDrop = useTeamDragDrop(ctx, teamMove);
-const gameForm = useGameForm(ctx, games, board);
+const gameForm = useGameForm(ctx, games, board, () => {
+  void bracket.refreshBracket();
+});
 const gameActions = useGameActions(ctx, games, gameForm);
 const selection = useLeagueSelection(ctx, {
   board,
   games,
   gameForm,
   gameActions,
+  bracket,
 });
 
 provideCompetition({
   ...ctx,
   games,
   board,
+  bracket,
   teamMove,
   dragDrop,
   gameForm,
@@ -81,6 +91,7 @@ const {
   canBrackets,
   groupStore,
   gameStore,
+  bracketStore,
   dropdownStore,
   workspaceStore,
   summary,
@@ -88,6 +99,15 @@ const {
 
 const { groupFormBlock } = board;
 const { gameFormBlock } = gameForm;
+const {
+  resultDialogOpen,
+  resultTarget,
+  cancelDialogOpen,
+  cancelTarget,
+  confirmOpen,
+  confirmType,
+  confirmTarget,
+} = gameActions;
 
 const statusLabelsMap = computed<Record<string, string>>(() => {
   const map: Record<string, string> = {};
@@ -102,7 +122,9 @@ const isRefreshing = computed(
     pageState.value === "loading" ||
     groupStore.loading ||
     groupStore.unassignedLoading ||
-    gameStore.loading,
+    gameStore.loading ||
+    bracketStore.loading ||
+    bracketStore.previewLoading,
 );
 
 const canShowAddGroupButton = computed(
@@ -134,6 +156,8 @@ watch(activeView, (view) => {
   if (view === "games" && selectedLeagueId.value && canGames.value) {
     void games.loadGames();
     void games.loadFilterOptions();
+  } else if (view === "bracket" && selectedLeagueId.value && canBrackets.value) {
+    void bracket.loadBracket();
   }
 });
 
@@ -416,25 +440,31 @@ onBeforeUnmount(() => {
         <!-- Games View -->
         <GamesView v-else-if="activeView === 'games' && canGames" />
 
-        <!-- Bracket View Placeholder (F3.9) -->
-        <Card
-          v-else-if="activeView === 'bracket' && canBrackets"
-          class="gap-0 rounded-3xl border border-border/70 bg-card py-0 shadow-xs!"
-        >
-          <CardContent
-            class="flex flex-col items-center justify-center gap-2.5 py-16 text-center"
-          >
-            <div
-              class="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
-            >
-              <icon-row-chart class="size-6" aria-hidden="true" />
-            </div>
-            <h3 class="text-sm font-bold text-foreground">جدول حذفی (براکت)</h3>
-            <p class="text-xs text-muted-foreground">
-              بخش جدول حذفی و سری بازی‌ها به‌زودی اضافه می‌شود.
-            </p>
-          </CardContent>
-        </Card>
+        <!-- Bracket View -->
+        <BracketView v-else-if="activeView === 'bracket' && canBrackets" />
+
+        <!-- Shared Game Action Dialogs (used by GamesView & BracketSeriesGamesSheet) -->
+        <GameResultDialog
+          v-model:open="resultDialogOpen"
+          :target="resultTarget"
+          :loading="gameActions.loading.value"
+          @submit="gameActions.submitResult($event)"
+        />
+
+        <GameCancelDialog
+          v-model:open="cancelDialogOpen"
+          :target="cancelTarget"
+          :loading="gameActions.loading.value"
+          @submit="gameActions.submitCancel($event)"
+        />
+
+        <GameConfirmDialog
+          v-model:open="confirmOpen"
+          :type="confirmType"
+          :target="confirmTarget"
+          :loading="gameActions.loading.value"
+          @confirm="gameActions.confirmAction()"
+        />
       </template>
     </template>
   </div>

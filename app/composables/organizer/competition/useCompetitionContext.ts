@@ -2,6 +2,7 @@ import { computed, inject, provide, ref } from "vue";
 import { useOrganizerPermission } from "~/composables/organizer/useOrganizerPermission";
 import { useDropdownStore } from "~/store/dropdown";
 import { useHandlerStore } from "~/store/handler";
+import { useOrganizerBracketsStore } from "~/store/organizer/brackets";
 import { useOrganizerGamesStore } from "~/store/organizer/games";
 import { useOrganizerGroupsStore } from "~/store/organizer/groups";
 import { useOrganizerLeaguesStore } from "~/store/organizer/leagues";
@@ -12,6 +13,7 @@ import type { CompetitionView, PageState } from "./types";
 export function createCompetitionContext() {
   const groupStore = useOrganizerGroupsStore();
   const gameStore = useOrganizerGamesStore();
+  const bracketStore = useOrganizerBracketsStore();
   const leaguesStore = useOrganizerLeaguesStore();
   const dropdownStore = useDropdownStore();
   const handlerStore = useHandlerStore();
@@ -157,6 +159,7 @@ export function createCompetitionContext() {
     loadToken,
     groupStore,
     gameStore,
+    bracketStore,
     leaguesStore,
     dropdownStore,
     handlerStore,

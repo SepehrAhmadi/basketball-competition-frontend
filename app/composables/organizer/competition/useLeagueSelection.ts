@@ -1,6 +1,7 @@
 import { computed, ref, watch } from "vue";
 import type { OrganizerLeagueEditionDropdownOption } from "~/store/dropdown/state";
 import type { OrganizerLeagueEditionItem } from "~/store/organizer/leagues/state";
+import type { useBracket } from "./useBracket";
 import type { CompetitionContext } from "./useCompetitionContext";
 import type { useGameActions } from "./useGameActions";
 import type { useGameForm } from "./useGameForm";
@@ -14,9 +15,10 @@ export function useLeagueSelection(
     games: ReturnType<typeof useGamesList>;
     gameForm: ReturnType<typeof useGameForm>;
     gameActions: ReturnType<typeof useGameActions>;
+    bracket: ReturnType<typeof useBracket>;
   },
 ) {
-  const { board, games, gameForm, gameActions } = deps;
+  const { board, games, gameForm, gameActions, bracket } = deps;
   const {
     groupStore,
     gameStore,
@@ -103,6 +105,7 @@ export function useLeagueSelection(
     games.resetGameFilters();
     games.resetGamePage();
     gameForm.closeFormSheet();
+    bracket.resetBracketLocal();
     ctx.mutating.value = false;
     ctx.busyTeamId.value = null;
     ctx.isDragging.value = false;
@@ -150,6 +153,8 @@ export function useLeagueSelection(
     if (ctx.activeView.value === "games" && ctx.canGames.value) {
       games.applyRouteGroupId();
       await Promise.all([games.loadGames(), games.loadFilterOptions()]);
+    } else if (ctx.activeView.value === "bracket" && ctx.canBrackets.value) {
+      await bracket.loadBracket();
     }
   };
 
@@ -160,6 +165,8 @@ export function useLeagueSelection(
     ];
     if (ctx.activeView.value === "games" && ctx.canGames.value) {
       tasks.push(games.loadGames(), games.loadFilterOptions());
+    } else if (ctx.activeView.value === "bracket" && ctx.canBrackets.value) {
+      tasks.push(bracket.refreshBracket(true));
     }
     await Promise.all(tasks);
   };
