@@ -77,10 +77,10 @@ const awayFouls = computed<number | null>(
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
+  <div class="flex flex-col gap-2">
     <!-- Row 1: Action Toolbar -->
     <div
-      class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-border/70 bg-card p-3.5 shadow-xs!"
+      class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-border/70 bg-card px-3 py-2 shadow-xs!"
     >
       <!-- Right (RTL start): Actions -->
       <div class="flex flex-wrap items-center gap-2">
@@ -178,7 +178,7 @@ const awayFouls = computed<number | null>(
 
     <!-- Row 2: Live Scoreboard & Period Controls -->
     <div
-      class="grid grid-cols-1 items-center gap-4 rounded-3xl border border-border/70 bg-card p-4 shadow-xs! sm:p-5 md:grid-cols-12"
+      class="grid grid-cols-1 items-center gap-2.5 rounded-3xl border border-border/70 bg-card px-3 py-2.5 shadow-xs! sm:px-4 sm:py-3 md:grid-cols-12"
     >
       <!-- Right (RTL first col): Quarter Selector (top-right aligned) -->
       <div
@@ -227,9 +227,9 @@ const awayFouls = computed<number | null>(
         class="flex w-full items-center justify-center gap-3 sm:gap-6 md:col-span-6"
       >
         <!-- Home Team -->
-        <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
+        <div class="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
           <div
-            class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted/40 sm:size-14"
+            class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted/40 sm:size-11"
           >
             <img
               v-if="game.homeTeam.team.logoUrl"
@@ -239,16 +239,16 @@ const awayFouls = computed<number | null>(
             />
             <icon-users
               v-else
-              class="size-6 text-muted-foreground"
+              class="size-5 text-muted-foreground"
               aria-hidden="true"
             />
           </div>
-          <span class="text-xs font-bold leading-5 text-foreground sm:text-sm">
+          <span class="text-xs font-bold leading-4 text-foreground sm:text-sm">
             {{ game.homeTeam.team.name }}
           </span>
           <span
             v-if="game.homeTeam.organization?.name"
-            class="text-[11px] leading-4 text-muted-foreground"
+            class="text-[11px] leading-3.5 text-muted-foreground"
           >
             {{ game.homeTeam.organization.name }}
           </span>
@@ -257,7 +257,7 @@ const awayFouls = computed<number | null>(
           <Tooltip>
             <TooltipTrigger as-child>
               <div
-                class="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/35 px-2.5 py-1"
+                class="mt-0.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/35 px-2 py-0.5"
               >
                 <span class="text-[10px] font-medium text-muted-foreground">
                   خطای تیمی
@@ -293,22 +293,22 @@ const awayFouls = computed<number | null>(
         <!-- Score Boxes -->
         <div class="flex shrink-0 items-center gap-2">
           <div
-            class="flex min-w-12 items-center justify-center rounded-2xl border border-border/70 bg-muted/50 px-3 py-1.5 text-xl font-extrabold text-foreground tabular-nums sm:text-2xl"
+            class="flex min-w-12 items-center justify-center rounded-2xl border border-border/70 bg-muted/50 px-3 py-1 text-xl font-extrabold text-foreground tabular-nums sm:text-2xl"
           >
             {{ game.homeScore ?? 0 }}
           </div>
           <span class="text-base font-bold text-muted-foreground">:</span>
           <div
-            class="flex min-w-12 items-center justify-center rounded-2xl border border-border/70 bg-muted/50 px-3 py-1.5 text-xl font-extrabold text-foreground tabular-nums sm:text-2xl"
+            class="flex min-w-12 items-center justify-center rounded-2xl border border-border/70 bg-muted/50 px-3 py-1 text-xl font-extrabold text-foreground tabular-nums sm:text-2xl"
           >
             {{ game.awayScore ?? 0 }}
           </div>
         </div>
 
         <!-- Away Team -->
-        <div class="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
+        <div class="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
           <div
-            class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted/40 sm:size-14"
+            class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted/40 sm:size-11"
           >
             <img
               v-if="game.awayTeam.team.logoUrl"
@@ -318,16 +318,16 @@ const awayFouls = computed<number | null>(
             />
             <icon-users
               v-else
-              class="size-6 text-muted-foreground"
+              class="size-5 text-muted-foreground"
               aria-hidden="true"
             />
           </div>
-          <span class="text-xs font-bold leading-5 text-foreground sm:text-sm">
+          <span class="text-xs font-bold leading-4 text-foreground sm:text-sm">
             {{ game.awayTeam.team.name }}
           </span>
           <span
             v-if="game.awayTeam.organization?.name"
-            class="text-[11px] leading-4 text-muted-foreground"
+            class="text-[11px] leading-3.5 text-muted-foreground"
           >
             {{ game.awayTeam.organization.name }}
           </span>
@@ -336,7 +336,7 @@ const awayFouls = computed<number | null>(
           <Tooltip>
             <TooltipTrigger as-child>
               <div
-                class="mt-1 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/35 px-2.5 py-1"
+                class="mt-0.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/35 px-2 py-0.5"
               >
                 <span class="text-[10px] font-medium text-muted-foreground">
                   خطای تیمی

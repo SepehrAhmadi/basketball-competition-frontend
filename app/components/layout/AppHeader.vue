@@ -19,11 +19,12 @@ const {
 } = useUserRealtime();
 
 const goToProfile = () => {
+  const target = isPwaStandalone.value ? "/profile" : "/panel";
   if (!isLoggedIn.value) {
-    router.push("/auth");
+    router.push({ path: "/auth", query: { redirect: target } });
     return;
   }
-  router.push(isPwaStandalone.value ? "/profile" : "/panel");
+  router.push(target);
 };
 
 onMounted(() => {

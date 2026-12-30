@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="T = any">
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -45,19 +44,11 @@ const emit = defineEmits<{
   updateOptions: [options: DataTableOptions];
 }>();
 
-const breakpoints = useBreakpoints(breakpointsTailwind, { ssrWidth: 390 });
-const isXl = breakpoints.greaterOrEqual("xl");
-const isLg = breakpoints.greaterOrEqual("lg");
-const isMd = breakpoints.greaterOrEqual("md");
+const hasExplicitHeight = computed(() => props.height !== undefined);
 
-const resolvedHeight = computed<string>(() => {
-  if (props.height !== undefined) {
-    return typeof props.height === "number" ? `${props.height}px` : props.height;
-  }
-  if (isXl.value) return "685px";
-  if (isLg.value) return "375px";
-  if (isMd.value) return "400px";
-  return "300px";
+const resolvedHeight = computed<string | undefined>(() => {
+  if (props.height === undefined) return undefined;
+  return typeof props.height === "number" ? `${props.height}px` : props.height;
 });
 
 const alignClass = (align?: DataTableHeader["align"]) => {
@@ -87,10 +78,15 @@ const onOptionsChange = (options: DataTableOptions) => {
 </script>
 
 <template>
-  <Card dir="rtl" class="gap-0 overflow-hidden rounded-xl border bg-card py-0">
+  <Card
+    dir="rtl"
+    class="gap-0 overflow-hidden rounded-xl border bg-card py-0"
+    :class="{ 'general-data-table-card--viewport': !hasExplicitHeight }"
+  >
     <div
       class="general-data-table-scroll relative w-full overflow-auto"
-      :style="{ height: resolvedHeight }"
+      :class="{ 'min-h-0 flex-1': !hasExplicitHeight }"
+      :style="hasExplicitHeight ? { height: resolvedHeight } : undefined"
     >
       <table data-slot="table" class="general-data-table w-full caption-bottom text-sm">
         <TableHeader>
@@ -177,6 +173,7 @@ const onOptionsChange = (options: DataTableOptions) => {
       v-model:items-per-page="itemsPerPage"
       :items-length="itemsLength"
       :show-meta="showMeta"
+      class="shrink-0"
       @update-options="onOptionsChange"
     >
       <template #pagination-info="slotProps">
@@ -187,6 +184,20 @@ const onOptionsChange = (options: DataTableOptions) => {
 </template>
 
 <style>
+/* Match card height (header + rows + pagination footer) to visible viewport below panel header */
+.general-data-table-card--viewport {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 88px);
+  min-height: 320px;
+}
+
+@media (min-width: 1024px) {
+  .general-data-table-card--viewport {
+    height: calc(100svh - 112px);
+  }
+}
+
 /* Fix Chromium RTL bug: sticky on <thead> freezes horizontal scroll; apply sticky to <th> instead */
 .general-data-table > thead {
   position: static;

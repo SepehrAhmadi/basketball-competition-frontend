@@ -32,7 +32,7 @@ export function useAuthActions(state: StateType) {
       });
   };
 
-  const login = (value: any, redirectTo = "/") => {
+  const login = (value: any, redirectTo = "/panel") => {
     const axios = useApi();
     state.loading.value = true;
 
@@ -129,7 +129,7 @@ export function useAuthActions(state: StateType) {
 
   const loginWithOtp = (
     payload: { phone: string; code: string },
-    redirectTo = "/",
+    redirectTo = "/panel",
   ) => {
     const axios = useApi();
     state.loading.value = true;

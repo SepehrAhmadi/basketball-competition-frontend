@@ -18,5 +18,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     } catch {
       return navigateTo({ path: "/auth", query: { redirect: to.fullPath } });
     }
+    if (!userStore.userProfile) {
+      return navigateTo({ path: "/auth", query: { redirect: to.fullPath } });
+    }
   }
 });

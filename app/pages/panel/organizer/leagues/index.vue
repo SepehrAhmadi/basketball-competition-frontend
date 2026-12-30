@@ -518,6 +518,7 @@ const handleSaveFormat = async (
     payload,
   );
   if (!saved) return;
+  sheetOpen.value = false;
   formatLoadedForId.value = selectedEdition.value.id;
   await loadLeagues();
 };

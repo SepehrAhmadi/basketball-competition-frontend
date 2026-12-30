@@ -22,10 +22,22 @@ const loginMethod = ref<"otp" | "password">("otp");
 const otpStep = ref<1 | 2>(1);
 
 // OTP state
+const OTP_LENGTH = 6;
 const phone = ref("");
 const otpCode = ref("");
+const otpContainerRef = ref<HTMLElement | null>(null);
+const isSubmittingOtp = ref(false);
+const lastAutoSubmittedCode = ref<string | null>(null);
 const countdown = ref(0);
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+const focusOtpInput = async () => {
+  await nextTick();
+  const input =
+    otpContainerRef.value?.querySelector<HTMLInputElement>("input") ??
+    (document.getElementById("login-otp-code") as HTMLInputElement | null);
+  input?.focus();
+};
 
 // Password state
 const showPassword = ref(false);
@@ -85,7 +97,9 @@ const requestLoginOtp = async () => {
   if (res.ok) {
     otpStep.value = 2;
     otpCode.value = "";
+    lastAutoSubmittedCode.value = null;
     startCountdown(res.resendAvailableInSeconds);
+    await focusOtpInput();
   }
 };
 
@@ -93,24 +107,51 @@ const editOtpPhone = () => {
   stopCountdown();
   countdown.value = 0;
   otpCode.value = "";
+  lastAutoSubmittedCode.value = null;
   otpStep.value = 1;
 };
 
-const submitOtpLogin = async () => {
-  if (authStore.loading) return;
-  if (!phone.value.trim() || !otpCode.value.trim()) {
+const submitOtpLogin = async (completedCode?: string) => {
+  if (isSubmittingOtp.value || authStore.loading) return;
+  const code = (
+    typeof completedCode === "string" ? completedCode : otpCode.value
+  ).trim();
+  if (!phone.value.trim() || !code) {
     handlerStore.setError("لطفاً کد تایید ۶ رقمی را وارد کنید");
     return;
   }
 
-  await authStore.loginWithOtp(
-    {
-      phone: phone.value.trim(),
-      code: otpCode.value.trim(),
-    },
-    safeRedirect(route.query.redirect),
-  );
+  isSubmittingOtp.value = true;
+  try {
+    await authStore.loginWithOtp(
+      {
+        phone: phone.value.trim(),
+        code,
+      },
+      safeRedirect(route.query.redirect),
+    );
+  } finally {
+    isSubmittingOtp.value = false;
+  }
 };
+
+watch(otpCode, (newCode, oldCode = "") => {
+  const trimmed = newCode.trim();
+  if (trimmed.length < OTP_LENGTH) {
+    lastAutoSubmittedCode.value = null;
+    return;
+  }
+  if (
+    otpStep.value === 2 &&
+    loginMethod.value === "otp" &&
+    trimmed.length === OTP_LENGTH &&
+    oldCode.trim().length < OTP_LENGTH &&
+    trimmed !== lastAutoSubmittedCode.value
+  ) {
+    lastAutoSubmittedCode.value = trimmed;
+    submitOtpLogin(trimmed);
+  }
+});
 
 const submitPasswordLogin = () => {
   if (authStore.loading) return;
@@ -176,17 +217,18 @@ const submitPasswordLogin = () => {
 
           <div class="flex flex-col gap-2">
             <CustomLabel label="کد تایید ۶ رقمی" :is-required="true" />
-            <div class="w-full" dir="ltr">
+            <div ref="otpContainerRef" class="w-full" dir="ltr">
               <InputOTP
                 id="login-otp-code"
                 v-model="otpCode"
-                :maxlength="6"
+                :maxlength="OTP_LENGTH"
                 :pattern="REGEXP_ONLY_DIGITS"
                 inputmode="numeric"
                 autocomplete="one-time-code"
+                autofocus
                 class="w-full"
                 :disabled="authStore.loading"
-                @keyup.enter="submitOtpLogin"
+                @keyup.enter="submitOtpLogin()"
               >
                 <InputOTPGroup class="w-full">
                   <InputOTPSlot :index="0" class="h-11 flex-1 w-auto text-base" />
@@ -284,7 +326,7 @@ const submitPasswordLogin = () => {
         v-else-if="loginMethod === 'otp' && otpStep === 2"
         :disabled="authStore.loading"
         class="w-full flex justify-center items-center gap-2"
-        @click="submitOtpLogin"
+        @click="submitOtpLogin()"
       >
         <Spinner v-if="authStore.loading" />
         <template v-else>

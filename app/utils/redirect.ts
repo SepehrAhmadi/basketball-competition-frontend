@@ -1,4 +1,4 @@
-export function safeRedirect(value: unknown, fallback = "/"): string {
+export function safeRedirect(value: unknown, fallback = "/panel"): string {
   if (typeof value !== "string" || !value.startsWith("/")) {
     return fallback;
   }

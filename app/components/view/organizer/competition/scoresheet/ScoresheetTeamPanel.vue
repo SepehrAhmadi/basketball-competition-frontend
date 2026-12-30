@@ -49,7 +49,7 @@ const onBenchClick = (memberId: number) => {
   >
     <!-- Team Header -->
     <div
-      class="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-3 pt-3 pb-2.5"
+      class="mb-2 flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-2.5 pt-2.5 pb-2"
     >
       <div class="flex min-w-0 items-center gap-2">
         <div
@@ -107,13 +107,13 @@ const onBenchClick = (memberId: number) => {
       </Button>
     </div>
 
-    <div v-else class="flex shrink-0 flex-col gap-1.5 px-3">
+    <div v-else class="flex shrink-0 flex-col gap-1 px-2.5">
       <div
         v-for="p in onCourt"
         :key="p.leagueTeamMemberId"
         role="button"
         tabindex="0"
-        class="flex cursor-pointer items-center justify-between gap-2 rounded-2xl border px-2.5 py-1.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        class="flex cursor-pointer items-center justify-between gap-1.5 rounded-xl border px-2 py-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         :class="[
           selectedMemberId === p.leagueTeamMemberId
             ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
@@ -125,9 +125,9 @@ const onBenchClick = (memberId: number) => {
         @keydown.enter.prevent="emit('select', p.leagueTeamMemberId)"
         @keydown.space.prevent="emit('select', p.leagueTeamMemberId)"
       >
-        <div class="flex min-w-0 items-center gap-2">
+        <div class="flex min-w-0 items-center gap-1.5">
           <span
-            class="flex h-8 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-sm font-extrabold text-foreground tabular-nums"
+            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-extrabold text-foreground tabular-nums"
           >
             {{ p.jerseyNumber ?? "—" }}
           </span>
@@ -256,14 +256,14 @@ const onBenchClick = (memberId: number) => {
 
       <div
         v-else
-        class="tiny-scroll flex min-h-0 max-h-72 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-3 lg:max-h-none"
+        class="tiny-scroll flex min-h-0 max-h-72 flex-1 flex-col gap-1 overflow-y-auto px-2.5 pb-2.5 lg:max-h-none"
       >
         <div
           v-for="p in bench"
           :key="p.leagueTeamMemberId"
           role="button"
           tabindex="0"
-          class="flex cursor-pointer items-center justify-between gap-2 rounded-2xl border px-2.5 py-1.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          class="flex cursor-pointer items-center justify-between gap-1.5 rounded-xl border px-2 py-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           :class="[
             swapOutMemberId !== null
               ? 'border-primary/40 bg-primary/5 hover:bg-primary/10'
@@ -275,9 +275,9 @@ const onBenchClick = (memberId: number) => {
           @keydown.enter.prevent="onBenchClick(p.leagueTeamMemberId)"
           @keydown.space.prevent="onBenchClick(p.leagueTeamMemberId)"
         >
-          <div class="flex min-w-0 items-center gap-2">
+          <div class="flex min-w-0 items-center gap-1.5">
             <span
-              class="flex h-8 w-9 shrink-0 items-center justify-center rounded-xl bg-muted/80 text-sm font-extrabold text-foreground tabular-nums"
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted/80 text-xs font-extrabold text-foreground tabular-nums"
             >
               {{ p.jerseyNumber ?? "—" }}
             </span>

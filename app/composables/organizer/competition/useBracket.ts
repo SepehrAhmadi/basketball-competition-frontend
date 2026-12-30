@@ -372,6 +372,7 @@ export function useBracket(
     });
     if (!created) return false;
 
+    seriesSheetOpen.value = false;
     seriesFormResetTick.value += 1;
     await Promise.all([
       bracketStore.fetchSeriesGames(id, seriesId),
@@ -393,6 +394,7 @@ export function useBracket(
     const ok = await gameStore.updateGameSchedule(id, gameId, payload);
     if (!ok) return false;
 
+    seriesSheetOpen.value = false;
     seriesFormResetTick.value += 1;
     await bracketStore.fetchSeriesGames(id, seriesId);
     return true;

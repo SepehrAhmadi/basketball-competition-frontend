@@ -84,7 +84,7 @@ const handleConfirm = () => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent
       dir="rtl"
-      class="gap-4 rounded-3xl p-5 sm:max-w-md"
+      class="gap-4 rounded-3xl p-2.5 sm:max-w-md"
     >
       <DialogHeader class="text-right">
         <DialogTitle class="text-sm font-bold">تغییر وضعیت دوره</DialogTitle>

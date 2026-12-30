@@ -35,7 +35,7 @@ export function useUserRealtime() {
 
   const openNotifications = () => {
     if (!isLoggedIn.value) {
-      router.push("/auth");
+      router.push({ path: "/auth", query: { redirect: route.fullPath } });
       return;
     }
     drawerOpen.value = true;

@@ -181,9 +181,13 @@ html[dir="ltr"] .vpd-input-group input::placeholder {
 
 .vpd-input-group input::placeholder {
   font-size: 10px !important;
-  color: var(--ring) !important;
+  color: color-mix(in oklab, var(--muted-foreground), transparent 50%) !important;
   text-align: start !important;
   transform: translateY(-2px) !important;
+}
+
+.dark .vpd-input-group input::placeholder {
+  color: color-mix(in oklab, var(--muted-foreground), transparent 55%) !important;
 }
 
 .vpd-icon-btn {
@@ -322,4 +326,13 @@ html[dir="ltr"] .vpd-clear-btn {
 
 .dark [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button]:hover {
   background: color-mix(in oklab, var(--primary), white 10%) !important;
+}
+
+/* ======= white icons in dark mode ======= */
+.dark svg:not([data-slot="chart"] svg):not([data-vis-xy-container] svg):not([data-vis-single-container] svg) {
+  color: #ffffff;
+}
+
+.dark .vpd-icon-btn svg {
+  fill: #ffffff !important;
 }

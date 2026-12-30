@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useUserStore } from "~/store/user";
 import { safeRedirect } from "~/utils/redirect";
 
 definePageMeta({
@@ -7,8 +8,16 @@ definePageMeta({
 });
 
 const route = useRoute();
-if (useCookie("token").value) {
-  await navigateTo(safeRedirect(route.query.redirect));
+const tokenCookie = useCookie<string | null>("token");
+const userStore = useUserStore();
+
+if (tokenCookie.value) {
+  if (!userStore.userProfile) {
+    await userStore.getUserMe();
+  }
+  if (userStore.userProfile) {
+    await navigateTo(safeRedirect(route.query.redirect));
+  }
 }
 
 const mode = ref<"login" | "register" | "forgot-password">("login");

@@ -5,6 +5,11 @@ import { useUserStore } from "~/store/user";
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();
   const handlerStore = useHandlerStore();
+  const tokenCookie = useCookie<string | null>("token");
+  const requestHeaders = import.meta.server
+    ? useRequestHeaders(["cookie"])
+    : undefined;
+  const event = import.meta.server ? useRequestEvent() : undefined;
 
   const api = axios.create({
     baseURL: config.public.API_URL,
@@ -17,7 +22,7 @@ export default defineNuxtPlugin(() => {
 
   // attach access token to every request
   api.interceptors.request.use((config) => {
-    const token = useCookie("token").value;
+    const token = tokenCookie.value;
     if (token) {
       config.headers["Authorization"] = "Bearer " + token;
     }
@@ -75,17 +80,41 @@ export default defineNuxtPlugin(() => {
 
         return new Promise(async (resolve, reject) => {
           try {
-            const { data } = await axios.post(
+            const refreshHeaders: Record<string, string> = {};
+            if (import.meta.server && requestHeaders?.cookie) {
+              refreshHeaders.cookie = requestHeaders.cookie;
+            }
+
+            const refreshResponse = await axios.post(
               `${config.public.API_URL}/auth/refresh-token`,
               {},
               {
                 withCredentials: true,
+                headers: refreshHeaders,
               },
             );
 
+            // Forward rotated HttpOnly refresh cookie from backend to browser during SSR
+            if (import.meta.server && event?.node?.res) {
+              const setCookie = refreshResponse.headers["set-cookie"];
+              if (setCookie) {
+                const existing = event.node.res.getHeader("set-cookie");
+                const next = Array.isArray(setCookie) ? setCookie : [setCookie];
+                if (!existing) {
+                  event.node.res.setHeader("set-cookie", next);
+                } else {
+                  const prev = Array.isArray(existing)
+                    ? existing.map(String)
+                    : [String(existing)];
+                  event.node.res.setHeader("set-cookie", [...prev, ...next]);
+                }
+              }
+            }
+
+            const { data } = refreshResponse;
             const newToken = data.data?.accessToken ?? data.accessToken;
 
-            useCookie("token").value = newToken;
+            tokenCookie.value = newToken;
             api.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
 
             processQueue(null, newToken);
@@ -94,7 +123,7 @@ export default defineNuxtPlugin(() => {
             resolve(api(originalRequest));
           } catch (err) {
             processQueue(err, null);
-            useCookie("token").value = null;
+            tokenCookie.value = null;
             try {
               const userStore = useUserStore();
               userStore.userProfile = null;

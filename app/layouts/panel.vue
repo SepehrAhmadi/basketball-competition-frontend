@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from "@vueuse/core";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import PanelHeader from "@/components/layout/PanelHeader.vue";
 import PanelSidebarContent from "@/components/layout/PanelSidebarContent.vue";
 import {
@@ -9,6 +9,7 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar";
 
+const route = useRoute();
 const { initTheme } = useTheme();
 // Match SIDEBAR_MOBILE_BREAKPOINT (768px) in ui/sidebar/utils.ts:
 // Sidebar.vue uses logical `start-0` for side="left" (physical RIGHT in RTL),
@@ -16,14 +17,28 @@ const { initTheme } = useTheme();
 const isMobileSidebar = useMediaQuery("(max-width: 767px)", { ssrWidth: 390 });
 const sidebarSide = computed(() => (isMobileSidebar.value ? "right" : "left"));
 
+const insetRef = ref<InstanceType<typeof SidebarInset> | null>(null);
+
+watch(
+  () => route.path,
+  () => {
+    const el = insetRef.value?.$el as HTMLElement | undefined;
+    if (el) {
+      el.scrollTop = 0;
+    }
+  },
+);
+
 onMounted(() => {
   initTheme();
 });
 </script>
 
 <template>
-  <div class="min-h-screen w-full">
-    <SidebarProvider class="relative min-h-screen bg-background">
+  <div class="h-svh w-full overflow-hidden">
+    <SidebarProvider
+      class="relative h-svh min-h-0 overflow-hidden bg-background"
+    >
       <Sidebar
         :side="sidebarSide"
         collapsible="icon"
@@ -32,7 +47,11 @@ onMounted(() => {
         <PanelSidebarContent />
       </Sidebar>
 
-      <SidebarInset class="relative min-w-0 flex-1 bg-background">
+      <SidebarInset
+        ref="insetRef"
+        dir="rtl"
+        class="relative h-svh min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-background"
+      >
         <div
           aria-hidden="true"
           class="app-ambient-backdrop pointer-events-none absolute inset-x-0 top-0 z-0 h-52"

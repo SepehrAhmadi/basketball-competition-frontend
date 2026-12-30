@@ -69,11 +69,11 @@ const eventLabel = (t: string) => labelMap.value[t] ?? t;
   <div class="flex h-full min-h-0 flex-col gap-3">
     <!-- Action Pad Card -->
     <div
-      class="shrink-0 rounded-3xl border border-border/70 bg-card p-3 shadow-xs!"
+      class="shrink-0 rounded-3xl border border-border/70 bg-card p-2.5 shadow-xs!"
     >
       <!-- Active Player Bar -->
       <div
-        class="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-border/60 bg-muted/40 px-3 py-2"
+        class="mb-2 flex items-center justify-between gap-2 rounded-2xl border border-border/60 bg-muted/40 px-2.5 py-1.5"
       >
         <span
           class="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground"
@@ -119,19 +119,19 @@ const eventLabel = (t: string) => labelMap.value[t] ?? t;
       </div>
 
       <!-- Grouped Touch-Friendly Event Buttons -->
-      <div v-else class="flex flex-col gap-2.5">
+      <div v-else class="flex flex-col gap-1.5">
         <div v-for="section in groupedActions" :key="section.key">
-          <div class="mb-1.5 text-[10.5px] font-medium text-muted-foreground">
+          <div class="mb-1 text-[10px] font-medium text-muted-foreground">
             {{ section.title }}
           </div>
-          <div class="grid gap-2" :class="section.colsClass">
+          <div class="grid gap-1.5" :class="section.colsClass">
             <Button
               v-for="item in section.items"
               :key="item.value"
               type="button"
               variant="outline"
               :disabled="btnDisabled"
-              class="h-9 cursor-pointer rounded-xl border-border/70 bg-muted/40 px-2 text-xs font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+              class="h-7 cursor-pointer rounded-lg border-border/70 bg-muted/40 px-1.5 text-[11px] font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
               @click="emit('record', item.value)"
             >
               <span class="truncate">{{ item.label }}</span>
