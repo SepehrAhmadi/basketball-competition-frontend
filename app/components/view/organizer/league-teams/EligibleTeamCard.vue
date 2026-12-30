@@ -25,10 +25,14 @@ const props = withDefaults(
     item: OrganizerEligibleTeamItem;
     registerLock: LeagueTeamAdvisory | null;
     isSuspended: boolean;
+    editionId?: number;
+    canViewRegistrations?: boolean;
     adding?: boolean;
     busy?: boolean;
   }>(),
   {
+    editionId: undefined,
+    canViewRegistrations: false,
     adding: false,
     busy: false,
   },
@@ -177,6 +181,19 @@ const dotClass = (severity: LeagueTeamAdvisory["severity"]) => {
         >
           دعوت ارسال‌شده
         </div>
+
+        <NuxtLink
+          v-else-if="
+            item.registrationStatus === 'PENDING' &&
+            item.pendingDirection === 'CLUB_REQUEST' &&
+            canViewRegistrations &&
+            editionId
+          "
+          :to="`/panel/organizer/registration-requests?editionId=${editionId}&status=PENDING&direction=CLUB_REQUEST`"
+          class="flex h-8.5 w-full items-center justify-center rounded-full bg-sky-100 px-3 text-xs font-semibold text-sky-800 underline-offset-2 transition-opacity hover:underline hover:opacity-90 dark:bg-sky-950/60 dark:text-sky-300"
+        >
+          درخواست باشگاه در انتظار تایید
+        </NuxtLink>
 
         <div
           v-else-if="

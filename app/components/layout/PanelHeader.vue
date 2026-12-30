@@ -41,13 +41,15 @@ const pageTitle = computed(() => {
     return "مدیریت تیم‌های لیگ";
   if (path.startsWith("/panel/organizer/leagues"))
     return "مدیریت دوره‌های لیگ";
+  if (path.startsWith("/panel/organizer/registration-requests"))
+    return "درخواست‌های ثبت‌نام لیگ";
   return "پنل کاربری";
 });
 </script>
 
 <template>
   <header
-    class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-white px-4 dark:border-sidebar-border dark:bg-sidebar lg:h-16 lg:px-6"
+    class="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-white px-4 dark:border-sidebar-border dark:bg-sidebar lg:h-16 lg:px-6"
   >
     <div class="flex min-w-0 items-center gap-2.5">
       <Button

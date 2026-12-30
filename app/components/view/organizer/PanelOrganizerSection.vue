@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, type Component } from "vue";
+import { computed, onMounted, watch, type Component } from "vue";
 import IconCup from "~/components/icon/cup.vue";
 import IconDateNumber from "~/components/icon/date-number.vue";
 import IconDate from "~/components/icon/date.vue";
+import IconInbox from "~/components/icon/inbox.vue";
 import IconSettings from "~/components/icon/settings.vue";
 import IconShieldCheck from "~/components/icon/shield-check.vue";
 import IconUsers from "~/components/icon/users.vue";
@@ -22,6 +23,7 @@ import {
   useOrganizerPermission,
   type OrganizerPermission,
 } from "~/composables/organizer/useOrganizerPermission";
+import { useOrganizerRegistrationRequestsStore } from "~/store/organizer/registration-requests";
 import { useOrganizerWorkspaceStore } from "~/store/organizer/workspace";
 import WorkspaceSwitcher from "./WorkspaceSwitcher.vue";
 
@@ -33,7 +35,8 @@ interface OrganizerNavItem {
     | "seasons"
     | "age-category-cutoffs"
     | "league-series"
-    | "leagues";
+    | "leagues"
+    | "registration-requests";
   to: string;
   label: string;
   icon: Component;
@@ -42,7 +45,8 @@ interface OrganizerNavItem {
 
 const route = useRoute();
 const workspaceStore = useOrganizerWorkspaceStore();
-const { hasAnyPermission } = useOrganizerPermission();
+const registrationRequestsStore = useOrganizerRegistrationRequestsStore();
+const { hasAnyPermission, hasPermission } = useOrganizerPermission();
 const { setOpenMobile } = useSidebar();
 
 const organizerNavItems: OrganizerNavItem[] = [
@@ -95,6 +99,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     icon: IconCup,
     permissions: ["leagues.view"],
   },
+  {
+    key: "registration-requests",
+    to: "/panel/organizer/registration-requests",
+    label: "درخواست‌های ثبت‌نام",
+    icon: IconInbox,
+    permissions: ["league-registrations.view"],
+  },
 ];
 
 const visibleNavItems = computed(() =>
@@ -107,6 +118,22 @@ const isActive = (to: string) =>
 const closeMobile = () => {
   setOpenMobile(false);
 };
+
+watch(
+  () => [
+    workspaceStore.activeOrganizerId,
+    hasPermission("league-registrations.view"),
+  ] as const,
+  ([organizerId, canView]) => {
+    if (organizerId && canView) {
+      void registrationRequestsStore.fetchSummary({ organizerId });
+    } else {
+      registrationRequestsStore.pendingCount = 0;
+      registrationRequestsStore.summaryOrganizerId = null;
+    }
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   if (!workspaceStore.loaded && !workspaceStore.loading) {
@@ -208,6 +235,20 @@ onMounted(() => {
                   aria-hidden="true"
                 />
                 <span>{{ item.label }}</span>
+                <span
+                  v-if="
+                    item.key === 'registration-requests' &&
+                    registrationRequestsStore.pendingCount > 0
+                  "
+                  class="mr-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none group-data-[collapsible=icon]:hidden"
+                  :class="
+                    isActive(item.to)
+                      ? 'bg-white/20 text-white'
+                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  "
+                >
+                  {{ registrationRequestsStore.pendingCount }}
+                </span>
               </NuxtLink>
             </SidebarMenuButton>
           </SidebarMenuItem>

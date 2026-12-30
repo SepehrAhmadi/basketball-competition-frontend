@@ -27,6 +27,7 @@ const props = withDefaults(
     canUpdate: boolean;
     canDelete: boolean;
     canViewTeams?: boolean;
+    canViewRegistrations?: boolean;
     isSuspended: boolean;
     statusLabels?: Record<string, string>;
     formatLabels?: Record<string, string>;
@@ -38,6 +39,7 @@ const props = withDefaults(
   }>(),
   {
     canViewTeams: false,
+    canViewRegistrations: false,
     statusLabels: () => ({}),
     formatLabels: () => ({}),
     groupRoundTypeLabels: () => ({}),
@@ -210,8 +212,15 @@ const teamsCountText = (item: OrganizerLeagueEditionItem) => {
             {{ teamsCountText(item) }}
           </span>
         </template>
+        <NuxtLink
+          v-if="(item.pendingRequestsCount ?? 0) > 0 && canViewRegistrations"
+          :to="`/panel/organizer/registration-requests?editionId=${item.id}&status=PENDING&direction=CLUB_REQUEST`"
+          class="text-[10px] font-medium text-amber-700 underline-offset-2 hover:underline dark:text-amber-300"
+        >
+          {{ item.pendingRequestsCount }} معلق
+        </NuxtLink>
         <span
-          v-if="(item.pendingRequestsCount ?? 0) > 0"
+          v-else-if="(item.pendingRequestsCount ?? 0) > 0"
           class="text-[10px] font-medium text-amber-700 dark:text-amber-300"
         >
           {{ item.pendingRequestsCount }} معلق

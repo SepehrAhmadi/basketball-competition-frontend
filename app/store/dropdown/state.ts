@@ -133,6 +133,9 @@ export function useDropdownState() {
   const organizerFormLeagueSeriesOptions = ref<DropdownOption<number>[]>([]);
   const organizerFormLeagueSeriesLoading = ref(false);
 
+  const organizerLeagueEditionOptions = ref<DropdownOption<number>[]>([]);
+  const organizerLeagueEditionsLoading = ref(false);
+
   const organizerOrganizationOptions = ref<DropdownOption<number>[]>([]);
   const organizerOrganizationsLoaded = ref(false);
   const organizerOrganizationsOrganizerId = ref<number | null>(null);
@@ -175,6 +178,8 @@ export function useDropdownState() {
     organizerLeagueSeriesOrganizerId,
     organizerFormLeagueSeriesOptions,
     organizerFormLeagueSeriesLoading,
+    organizerLeagueEditionOptions,
+    organizerLeagueEditionsLoading,
     organizerOrganizationOptions,
     organizerOrganizationsLoaded,
     organizerOrganizationsOrganizerId,

@@ -572,7 +572,6 @@ onMounted(() => {
             @update:model-value="handleSeasonFilterChange"
           >
             <SelectTrigger
-              size="sm"
               class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[156px]"
               aria-label="فیلتر فصل"
             >

@@ -336,7 +336,6 @@ onMounted(() => {
               @update:model-value="handleStatusChange"
             >
               <SelectTrigger
-                size="sm"
                 class="h-9 w-[calc(50%-0.3125rem)] min-w-0 rounded-full px-3.5 text-xs sm:w-auto sm:min-w-[136px]"
                 aria-label="فیلتر وضعیت فصل"
               >

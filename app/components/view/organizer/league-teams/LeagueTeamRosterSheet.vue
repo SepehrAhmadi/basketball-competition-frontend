@@ -341,7 +341,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleRoleChange"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3 text-xs shadow-xs sm:w-36"
             aria-label="فیلتر نقش"
           >

@@ -21,6 +21,7 @@ const props = withDefaults(
     canUpdate: boolean;
     canDelete: boolean;
     canViewTeams?: boolean;
+    canViewRegistrations?: boolean;
     isSuspended: boolean;
     statusLabel?: string;
     formatLabel?: string;
@@ -31,6 +32,7 @@ const props = withDefaults(
   }>(),
   {
     canViewTeams: false,
+    canViewRegistrations: false,
     statusLabel: "",
     formatLabel: "",
     groupRoundTypeLabel: "",
@@ -332,21 +334,45 @@ const hasFooterBadges = computed(() =>
         </div>
       </div>
 
-      <!-- Informational Footer Badges (no broken links to F3.5–F3.7) -->
+      <!-- Footer Badges (linked to registration-requests when permitted) -->
       <div
         v-if="hasFooterBadges"
         class="flex flex-wrap items-center gap-1.5 pt-0.5"
       >
+        <NuxtLink
+          v-if="(edition.pendingRequestsCount ?? 0) > 0 && canViewRegistrations"
+          :to="`/panel/organizer/registration-requests?editionId=${edition.id}&status=PENDING&direction=CLUB_REQUEST`"
+          class="inline-flex rounded-full transition-opacity hover:opacity-80"
+        >
+          <Badge
+            variant="secondary"
+            class="cursor-pointer rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[10.5px] font-semibold text-amber-800 underline-offset-2 hover:underline dark:bg-amber-950/60 dark:text-amber-300"
+          >
+            {{ edition.pendingRequestsCount }} درخواست معلق
+          </Badge>
+        </NuxtLink>
         <Badge
-          v-if="(edition.pendingRequestsCount ?? 0) > 0"
+          v-else-if="(edition.pendingRequestsCount ?? 0) > 0"
           variant="secondary"
           class="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
         >
           {{ edition.pendingRequestsCount }} درخواست معلق
         </Badge>
 
+        <NuxtLink
+          v-if="(edition.pendingInvitesCount ?? 0) > 0 && canViewRegistrations"
+          :to="`/panel/organizer/registration-requests?editionId=${edition.id}&status=PENDING&direction=ORGANIZER_INVITE`"
+          class="inline-flex rounded-full transition-opacity hover:opacity-80"
+        >
+          <Badge
+            variant="secondary"
+            class="cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold underline-offset-2 hover:underline"
+          >
+            {{ edition.pendingInvitesCount }} دعوت معلق
+          </Badge>
+        </NuxtLink>
         <Badge
-          v-if="(edition.pendingInvitesCount ?? 0) > 0"
+          v-else-if="(edition.pendingInvitesCount ?? 0) > 0"
           variant="secondary"
           class="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
         >

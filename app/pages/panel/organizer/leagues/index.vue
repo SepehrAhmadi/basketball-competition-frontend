@@ -51,6 +51,9 @@ const canCreate = computed(() => hasPermission("leagues.create"));
 const canUpdate = computed(() => hasPermission("leagues.update"));
 const canDelete = computed(() => hasPermission("leagues.delete"));
 const canViewTeams = computed(() => hasPermission("league-teams.view"));
+const canViewRegistrations = computed(() =>
+  hasPermission("league-registrations.view"),
+);
 const canManageCutoffs = computed(() =>
   hasPermission("age-category-cutoffs.view"),
 );
@@ -838,7 +841,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleStatusFilterChange"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[140px]"
             aria-label="فیلتر وضعیت دوره"
           >
@@ -862,7 +864,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleNumericFilterChange('season', $event)"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[145px]"
             aria-label="فیلتر فصل"
           >
@@ -886,7 +887,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleNumericFilterChange('series', $event)"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[155px]"
             aria-label="فیلتر سری لیگ"
           >
@@ -912,7 +912,6 @@ onBeforeUnmount(() => {
           "
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[150px]"
             aria-label="فیلتر رده سنی"
           >
@@ -1052,6 +1051,7 @@ onBeforeUnmount(() => {
               :can-update="canUpdate"
               :can-delete="canDelete"
               :can-view-teams="canViewTeams"
+              :can-view-registrations="canViewRegistrations"
               :is-suspended="isSuspended"
               :status-label="statusLabelsMap[item.status]"
               :format-label="item.format ? (formatLabelsMap[item.format] ?? item.format) : ''"
@@ -1086,6 +1086,7 @@ onBeforeUnmount(() => {
         :can-update="canUpdate"
         :can-delete="canDelete"
         :can-view-teams="canViewTeams"
+        :can-view-registrations="canViewRegistrations"
         :is-suspended="isSuspended"
         :status-labels="statusLabelsMap"
         :format-labels="formatLabelsMap"

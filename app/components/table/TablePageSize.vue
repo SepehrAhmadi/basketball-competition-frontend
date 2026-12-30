@@ -42,7 +42,7 @@ const stringModel = computed<string>({
     </span>
 
     <Select v-model="stringModel" :disabled="disabled">
-      <SelectTrigger size="sm" class="h-9 min-w-[76px] rounded-full px-3.5 text-xs">
+      <SelectTrigger class="h-9 min-w-[76px] rounded-full px-3.5 text-xs">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

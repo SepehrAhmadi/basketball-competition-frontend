@@ -51,6 +51,7 @@ export function useDropdownActions(state: StateType) {
   let organizerAgeCategoriesReqId = 0;
   let organizerSeriesReqId = 0;
   let organizerFormSeriesReqId = 0;
+  let organizerEditionsReqId = 0;
   let organizerOrganizationsReqId = 0;
   let teamMemberRolesReqId = 0;
   let leagueMetaReqId = 0;
@@ -635,6 +636,52 @@ export function useDropdownActions(state: StateType) {
     }
   };
 
+  const fetchOrganizerLeagueEditionOptions = async (options?: {
+    seasonId?: number | null;
+    seriesId?: number | null;
+    organizerId?: number;
+  }): Promise<DropdownOption<number>[]> => {
+    const organizerApi = useOrganizerApi();
+    const targetId = organizerApi.resolveOrganizerId(options?.organizerId);
+    if (!targetId) {
+      state.organizerLeagueEditionOptions.value = [];
+      return [];
+    }
+
+    const requestId = ++organizerEditionsReqId;
+    state.organizerLeagueEditionsLoading.value = true;
+
+    const params: Record<string, number> = { page: 1, pageSize: 100 };
+    if (options?.seasonId) params.seasonId = options.seasonId;
+    if (options?.seriesId) params.seriesId = options.seriesId;
+
+    try {
+      const res = await organizerApi.get<{
+        data?: { items?: DropdownOption<number>[] };
+      }>("/organizer/dropdowns/league-editions", { params }, targetId);
+      if (requestId !== organizerEditionsReqId) {
+        return state.organizerLeagueEditionOptions.value;
+      }
+
+      const items = extractDropdownItems<number>(res.data?.data);
+      state.organizerLeagueEditionOptions.value = items;
+      return items;
+    } catch (err: any) {
+      if (requestId !== organizerEditionsReqId) {
+        return state.organizerLeagueEditionOptions.value;
+      }
+      const message =
+        err?.response?.data?.message || "خطا در دریافت لیست دوره‌های لیگ";
+      handlerStore.setError(message);
+      await handleOrganizerForbidden(err?.response?.status);
+      return state.organizerLeagueEditionOptions.value;
+    } finally {
+      if (requestId === organizerEditionsReqId) {
+        state.organizerLeagueEditionsLoading.value = false;
+      }
+    }
+  };
+
   const fetchOrganizerOrganizationOptions = async (
     force = false,
     organizerId?: number,
@@ -696,6 +743,7 @@ export function useDropdownActions(state: StateType) {
     organizerAgeCategoriesReqId += 1;
     organizerSeriesReqId += 1;
     organizerFormSeriesReqId += 1;
+    organizerEditionsReqId += 1;
     organizerOrganizationsReqId += 1;
 
     state.organizerSeasonOptions.value = [];
@@ -715,6 +763,9 @@ export function useDropdownActions(state: StateType) {
 
     state.organizerFormLeagueSeriesOptions.value = [];
     state.organizerFormLeagueSeriesLoading.value = false;
+
+    state.organizerLeagueEditionOptions.value = [];
+    state.organizerLeagueEditionsLoading.value = false;
 
     state.organizerOrganizationOptions.value = [];
     state.organizerOrganizationsLoaded.value = false;
@@ -739,6 +790,7 @@ export function useDropdownActions(state: StateType) {
     fetchOrganizerAgeCategoryOptions,
     fetchOrganizerLeagueSeriesOptions,
     fetchOrganizerFormLeagueSeriesOptions,
+    fetchOrganizerLeagueEditionOptions,
     fetchOrganizerOrganizationOptions,
     fetchOrganizerLeagueDropdowns,
     resetOrganizerFormLeagueSeries,

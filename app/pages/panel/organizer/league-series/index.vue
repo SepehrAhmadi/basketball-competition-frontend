@@ -581,7 +581,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleAgeCategoryChange"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[160px]"
             aria-label="فیلتر رده سنی"
           >
@@ -605,7 +604,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleStatusChange"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[140px]"
             aria-label="فیلتر وضعیت سری لیگ"
           >

@@ -72,6 +72,9 @@ const canCreateTeams = computed(() => hasPermission("league-teams.create"));
 const canDeleteTeams = computed(() => hasPermission("league-teams.delete"));
 const canViewRoster = computed(() => hasPermission("league-roster.view"));
 const canViewEdition = computed(() => hasPermission("leagues.view"));
+const canViewRegistrations = computed(() =>
+  hasPermission("league-registrations.view"),
+);
 const canCancelInvite = computed(
   () =>
     hasPermission("league-teams.create") ||
@@ -623,7 +626,6 @@ onBeforeUnmount(() => {
           @update:model-value="handleInviteStatusChange"
         >
           <SelectTrigger
-            size="sm"
             class="h-9 w-full min-w-0 rounded-xl bg-card px-3.5 text-xs shadow-xs sm:w-auto sm:min-w-[150px]"
             aria-label="وضعیت دعوت"
           >
@@ -653,7 +655,6 @@ onBeforeUnmount(() => {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 class="h-9 w-full min-w-0 cursor-pointer justify-between gap-2 rounded-xl bg-card px-3.5 text-xs font-normal shadow-xs sm:w-auto sm:min-w-[175px] sm:max-w-[240px]"
                 aria-label="فیلتر باشگاه / سازمان"
               >
@@ -1015,6 +1016,8 @@ onBeforeUnmount(() => {
                 :item="item"
                 :register-lock="store.registerLock"
                 :is-suspended="isSuspended"
+                :edition-id="leagueId"
+                :can-view-registrations="canViewRegistrations"
                 :adding="store.addingTeamId === item.team.id"
                 :busy="isActionBusy"
                 @add="openAddConfirm"
