@@ -21,6 +21,14 @@ export interface OrganizerSeasonDropdownOption extends DropdownOption<number> {
   isActive?: boolean;
 }
 
+export interface OrganizerLeagueEditionDropdownOption
+  extends DropdownOption<number> {
+  status?: LeagueEditionStatus;
+  seasonId?: number;
+  ageCategoryId?: number;
+  seriesId?: number;
+}
+
 export const DEFAULT_SEASON_STATUS_OPTIONS: DropdownOption<SeasonStatusFilter>[] =
   [
     { value: "ACTIVE", label: "فعال" },
@@ -133,7 +141,9 @@ export function useDropdownState() {
   const organizerFormLeagueSeriesOptions = ref<DropdownOption<number>[]>([]);
   const organizerFormLeagueSeriesLoading = ref(false);
 
-  const organizerLeagueEditionOptions = ref<DropdownOption<number>[]>([]);
+  const organizerLeagueEditionOptions = ref<
+    OrganizerLeagueEditionDropdownOption[]
+  >([]);
   const organizerLeagueEditionsLoading = ref(false);
 
   const organizerOrganizationOptions = ref<DropdownOption<number>[]>([]);

@@ -28,6 +28,7 @@ const props = withDefaults(
     canDelete: boolean;
     canViewTeams?: boolean;
     canViewRegistrations?: boolean;
+    canViewCompetition?: boolean;
     isSuspended: boolean;
     statusLabels?: Record<string, string>;
     formatLabels?: Record<string, string>;
@@ -40,6 +41,7 @@ const props = withDefaults(
   {
     canViewTeams: false,
     canViewRegistrations: false,
+    canViewCompetition: false,
     statusLabels: () => ({}),
     formatLabels: () => ({}),
     groupRoundTypeLabels: () => ({}),
@@ -70,7 +72,7 @@ const headers = computed<DataTableHeader[]>(() => [
   { title: "بازه برگزاری", key: "dates", align: "start", minWidth: 165 },
   { title: "ساختار", key: "format", align: "center", width: 130 },
   { title: "وضعیت", key: "status", align: "center", width: 125 },
-  { title: "عملیات", key: "actions", align: "center", width: 220 },
+  { title: "عملیات", key: "actions", align: "center", width: 256 },
 ]);
 
 const rowNumber = (index: number) =>
@@ -290,6 +292,25 @@ const teamsCountText = (item: OrganizerLeagueEditionItem) => {
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top">مدیریت تیم‌ها</TooltipContent>
+        </Tooltip>
+
+        <Tooltip v-if="canViewCompetition">
+          <TooltipTrigger as-child>
+            <Button
+              as-child
+              variant="outline"
+              size="icon-sm"
+              class="size-8 cursor-pointer rounded-full"
+            >
+              <NuxtLink
+                :to="`/panel/organizer/competition?leagueId=${item.id}`"
+                aria-label="مدیریت مسابقات"
+              >
+                <icon-row-chart class="size-3.5" aria-hidden="true" />
+              </NuxtLink>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">مدیریت مسابقات</TooltipContent>
         </Tooltip>
 
         <Tooltip v-if="canUpdate">

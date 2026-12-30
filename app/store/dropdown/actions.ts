@@ -25,6 +25,7 @@ import {
   DEFAULT_SEASON_STATUS_OPTIONS,
   DEFAULT_TEAM_MEMBER_ROLE_OPTIONS,
   type DropdownOption,
+  type OrganizerLeagueEditionDropdownOption,
   type OrganizerSeasonDropdownOption,
   type useDropdownState,
 } from "./state";
@@ -637,10 +638,13 @@ export function useDropdownActions(state: StateType) {
   };
 
   const fetchOrganizerLeagueEditionOptions = async (options?: {
+    search?: string;
     seasonId?: number | null;
     seriesId?: number | null;
+    page?: number;
+    pageSize?: number;
     organizerId?: number;
-  }): Promise<DropdownOption<number>[]> => {
+  }): Promise<OrganizerLeagueEditionDropdownOption[]> => {
     const organizerApi = useOrganizerApi();
     const targetId = organizerApi.resolveOrganizerId(options?.organizerId);
     if (!targetId) {
@@ -651,19 +655,25 @@ export function useDropdownActions(state: StateType) {
     const requestId = ++organizerEditionsReqId;
     state.organizerLeagueEditionsLoading.value = true;
 
-    const params: Record<string, number> = { page: 1, pageSize: 100 };
+    const params: Record<string, string | number> = {
+      page: options?.page ?? 1,
+      pageSize: options?.pageSize ?? 100,
+    };
+    const trimmedSearch = options?.search?.trim();
+    if (trimmedSearch) params.search = trimmedSearch;
     if (options?.seasonId) params.seasonId = options.seasonId;
     if (options?.seriesId) params.seriesId = options.seriesId;
 
     try {
       const res = await organizerApi.get<{
-        data?: { items?: DropdownOption<number>[] };
+        data?: { items?: OrganizerLeagueEditionDropdownOption[] };
       }>("/organizer/dropdowns/league-editions", { params }, targetId);
       if (requestId !== organizerEditionsReqId) {
         return state.organizerLeagueEditionOptions.value;
       }
 
-      const items = extractDropdownItems<number>(res.data?.data);
+      const raw = res.data?.data?.items;
+      const items = Array.isArray(raw) ? raw : [];
       state.organizerLeagueEditionOptions.value = items;
       return items;
     } catch (err: any) {

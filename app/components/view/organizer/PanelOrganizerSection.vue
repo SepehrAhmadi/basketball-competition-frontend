@@ -4,6 +4,7 @@ import IconCup from "~/components/icon/cup.vue";
 import IconDateNumber from "~/components/icon/date-number.vue";
 import IconDate from "~/components/icon/date.vue";
 import IconInbox from "~/components/icon/inbox.vue";
+import IconRowChart from "~/components/icon/row-chart.vue";
 import IconSettings from "~/components/icon/settings.vue";
 import IconShieldCheck from "~/components/icon/shield-check.vue";
 import IconUsers from "~/components/icon/users.vue";
@@ -36,7 +37,8 @@ interface OrganizerNavItem {
     | "age-category-cutoffs"
     | "league-series"
     | "leagues"
-    | "registration-requests";
+    | "registration-requests"
+    | "competition";
   to: string;
   label: string;
   icon: Component;
@@ -105,6 +107,13 @@ const organizerNavItems: OrganizerNavItem[] = [
     label: "درخواست‌های ثبت‌نام",
     icon: IconInbox,
     permissions: ["league-registrations.view"],
+  },
+  {
+    key: "competition",
+    to: "/panel/organizer/competition",
+    label: "مدیریت مسابقات",
+    icon: IconRowChart,
+    permissions: ["competition.view"],
   },
 ];
 

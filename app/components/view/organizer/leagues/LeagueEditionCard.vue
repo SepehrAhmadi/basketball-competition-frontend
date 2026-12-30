@@ -22,6 +22,7 @@ const props = withDefaults(
     canDelete: boolean;
     canViewTeams?: boolean;
     canViewRegistrations?: boolean;
+    canViewCompetition?: boolean;
     isSuspended: boolean;
     statusLabel?: string;
     formatLabel?: string;
@@ -33,6 +34,7 @@ const props = withDefaults(
   {
     canViewTeams: false,
     canViewRegistrations: false,
+    canViewCompetition: false,
     statusLabel: "",
     formatLabel: "",
     groupRoundTypeLabel: "",
@@ -183,6 +185,26 @@ const hasFooterBadges = computed(() =>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top">مدیریت تیم‌ها</TooltipContent>
+          </Tooltip>
+
+          <!-- Manage Competition Link -->
+          <Tooltip v-if="canViewCompetition">
+            <TooltipTrigger as-child>
+              <Button
+                as-child
+                variant="outline"
+                size="icon-sm"
+                class="size-8 cursor-pointer rounded-full"
+              >
+                <NuxtLink
+                  :to="`/panel/organizer/competition?leagueId=${edition.id}`"
+                  aria-label="مدیریت مسابقات"
+                >
+                  <icon-row-chart class="size-3.5" aria-hidden="true" />
+                </NuxtLink>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">مدیریت مسابقات</TooltipContent>
           </Tooltip>
 
           <!-- Status Change Button -->

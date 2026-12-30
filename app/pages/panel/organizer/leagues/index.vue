@@ -51,6 +51,7 @@ const canCreate = computed(() => hasPermission("leagues.create"));
 const canUpdate = computed(() => hasPermission("leagues.update"));
 const canDelete = computed(() => hasPermission("leagues.delete"));
 const canViewTeams = computed(() => hasPermission("league-teams.view"));
+const canViewCompetition = computed(() => hasPermission("competition.view"));
 const canViewRegistrations = computed(() =>
   hasPermission("league-registrations.view"),
 );
@@ -1051,6 +1052,7 @@ onBeforeUnmount(() => {
               :can-update="canUpdate"
               :can-delete="canDelete"
               :can-view-teams="canViewTeams"
+              :can-view-competition="canViewCompetition"
               :can-view-registrations="canViewRegistrations"
               :is-suspended="isSuspended"
               :status-label="statusLabelsMap[item.status]"
@@ -1086,6 +1088,7 @@ onBeforeUnmount(() => {
         :can-update="canUpdate"
         :can-delete="canDelete"
         :can-view-teams="canViewTeams"
+        :can-view-competition="canViewCompetition"
         :can-view-registrations="canViewRegistrations"
         :is-suspended="isSuspended"
         :status-labels="statusLabelsMap"
