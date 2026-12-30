@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import GamesView from "~/components/view/organizer/competition/games/GamesView.vue";
 import GroupsBoard from "~/components/view/organizer/competition/groups/GroupsBoard.vue";
 import LeagueInfoCard from "~/components/view/organizer/competition/league/LeagueInfoCard.vue";
 import LeagueStatsCard from "~/components/view/organizer/competition/league/LeagueStatsCard.vue";
@@ -18,6 +19,9 @@ import {
   createCompetitionContext,
   provideCompetition,
 } from "~/composables/organizer/competition/useCompetitionContext";
+import { useGameActions } from "~/composables/organizer/competition/useGameActions";
+import { useGameForm } from "~/composables/organizer/competition/useGameForm";
+import { useGamesList } from "~/composables/organizer/competition/useGamesList";
 import { useGroupsBoard } from "~/composables/organizer/competition/useGroupsBoard";
 import { useLeagueSelection } from "~/composables/organizer/competition/useLeagueSelection";
 import { useTeamDragDrop } from "~/composables/organizer/competition/useTeamDragDrop";
@@ -32,16 +36,27 @@ const route = useRoute();
 const router = useRouter();
 
 const ctx = createCompetitionContext();
+const games = useGamesList(ctx);
 const board = useGroupsBoard(ctx);
 const teamMove = useTeamMove(ctx, board);
 const dragDrop = useTeamDragDrop(ctx, teamMove);
-const selection = useLeagueSelection(ctx, { board });
+const gameForm = useGameForm(ctx, games, board);
+const gameActions = useGameActions(ctx, games, gameForm);
+const selection = useLeagueSelection(ctx, {
+  board,
+  games,
+  gameForm,
+  gameActions,
+});
 
 provideCompetition({
   ...ctx,
+  games,
   board,
   teamMove,
   dragDrop,
+  gameForm,
+  gameActions,
   selection,
 });
 
@@ -65,12 +80,14 @@ const {
   canGames,
   canBrackets,
   groupStore,
+  gameStore,
   dropdownStore,
   workspaceStore,
   summary,
 } = ctx;
 
 const { groupFormBlock } = board;
+const { gameFormBlock } = gameForm;
 
 const statusLabelsMap = computed<Record<string, string>>(() => {
   const map: Record<string, string> = {};
@@ -84,30 +101,25 @@ const isRefreshing = computed(
   () =>
     pageState.value === "loading" ||
     groupStore.loading ||
-    groupStore.unassignedLoading,
+    groupStore.unassignedLoading ||
+    gameStore.loading,
 );
 
 const canShowAddGroupButton = computed(
   () => activeView.value === "groups" && perms.value.groupsCreate,
 );
 
+const canShowAddGameButton = computed(
+  () => activeView.value === "games" && perms.value.gamesCreate,
+);
+
 const handleOpenGamesForGroup = (groupId: number) => {
-  if (!canGames.value) return;
-  activeView.value = "games";
-  void router.replace({
-    query: {
-      ...route.query,
-      ...(selectedLeagueId.value
-        ? { leagueId: String(selectedLeagueId.value) }
-        : {}),
-      view: "games",
-      groupId: String(groupId),
-    },
-  });
+  games.openForGroup(groupId);
 };
 
 watch(activeView, (view) => {
   board.closeFormSheet();
+  gameForm.closeFormSheet();
   if (route.query.view !== view) {
     const nextQuery: Record<string, string> = {};
     if (selectedLeagueId.value) {
@@ -118,6 +130,10 @@ watch(activeView, (view) => {
       nextQuery.groupId = route.query.groupId;
     }
     void router.replace({ query: nextQuery });
+  }
+  if (view === "games" && selectedLeagueId.value && canGames.value) {
+    void games.loadGames();
+    void games.loadFilterOptions();
   }
 });
 
@@ -136,6 +152,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   board.dispose();
+  games.dispose();
   selection.dispose();
 });
 </script>
@@ -171,8 +188,8 @@ onBeforeUnmount(() => {
           برگزارکننده در حالت تعلیق است
         </AlertTitle>
         <AlertDescription class="text-[11.5px] leading-5">
-          امکان مشاهده اطلاعات وجود دارد اما ایجاد، ویرایش، حذف گروه و جابه‌جایی
-          تیم‌ها موقتاً غیرفعال است.
+          امکان مشاهده اطلاعات وجود دارد اما تغییرات گروه‌ها، جابه‌جایی تیم‌ها،
+          ثبت و ویرایش بازی‌ها و نتایج موقتاً غیرفعال است.
         </AlertDescription>
       </Alert>
 
@@ -334,6 +351,38 @@ onBeforeUnmount(() => {
                     <span>افزودن گروه</span>
                   </Button>
                 </template>
+
+                <template v-else-if="canShowAddGameButton">
+                  <Tooltip v-if="gameFormBlock">
+                    <TooltipTrigger as-child>
+                      <span class="inline-flex">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled
+                          class="h-8 gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-white opacity-55"
+                        >
+                          <icon-plus class="size-3.5" aria-hidden="true" />
+                          <span>افزودن بازی</span>
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      {{ gameFormBlock.text }}
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Button
+                    v-else
+                    type="button"
+                    size="sm"
+                    class="h-8 cursor-pointer gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary/90"
+                    @click="gameForm.openCreateSheet()"
+                  >
+                    <icon-plus class="size-3.5" aria-hidden="true" />
+                    <span>افزودن بازی</span>
+                  </Button>
+                </template>
               </template>
             </LeagueStatsCard>
           </div>
@@ -364,25 +413,8 @@ onBeforeUnmount(() => {
           @open-games="handleOpenGamesForGroup"
         />
 
-        <!-- Games View Placeholder (F3.8) -->
-        <Card
-          v-else-if="activeView === 'games' && canGames"
-          class="gap-0 rounded-3xl border border-border/70 bg-card py-0 shadow-xs!"
-        >
-          <CardContent
-            class="flex flex-col items-center justify-center gap-2.5 py-16 text-center"
-          >
-            <div
-              class="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
-            >
-              <icon-cup class="size-6" aria-hidden="true" />
-            </div>
-            <h3 class="text-sm font-bold text-foreground">مدیریت بازی‌ها</h3>
-            <p class="text-xs text-muted-foreground">
-              بخش مدیریت بازی‌ها، زمان‌بندی و ثبت نتیجه به‌زودی اضافه می‌شود.
-            </p>
-          </CardContent>
-        </Card>
+        <!-- Games View -->
+        <GamesView v-else-if="activeView === 'games' && canGames" />
 
         <!-- Bracket View Placeholder (F3.9) -->
         <Card

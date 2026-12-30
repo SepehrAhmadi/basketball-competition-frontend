@@ -18,6 +18,7 @@ import type {
 } from "../organizer/leagues/state";
 import type { TeamMemberRoleValue } from "../organizer/league-teams/state";
 import {
+  DEFAULT_GAME_STATUS_OPTIONS,
   DEFAULT_GROUP_ROUND_TYPE_OPTIONS,
   DEFAULT_LEAGUE_FORMAT_OPTIONS,
   DEFAULT_LEAGUE_SERIES_STATUS_OPTIONS,
@@ -25,7 +26,9 @@ import {
   DEFAULT_SEASON_STATUS_OPTIONS,
   DEFAULT_TEAM_MEMBER_ROLE_OPTIONS,
   type DropdownOption,
+  type GameStatusValue,
   type OrganizerLeagueEditionDropdownOption,
+  type OrganizerLeagueTeamDropdownOption,
   type OrganizerSeasonDropdownOption,
   type useDropdownState,
 } from "./state";
@@ -56,6 +59,9 @@ export function useDropdownActions(state: StateType) {
   let organizerOrganizationsReqId = 0;
   let teamMemberRolesReqId = 0;
   let leagueMetaReqId = 0;
+  let gameStatusesReqId = 0;
+  let organizerLeagueGroupsReqId = 0;
+  let organizerLeagueTeamsReqId = 0;
 
   const handleOrganizerForbidden = async (status?: number) => {
     if (status === 403) {
@@ -730,6 +736,143 @@ export function useDropdownActions(state: StateType) {
     }
   };
 
+  const fetchGameStatusOptions = async (
+    force = false,
+  ): Promise<DropdownOption<GameStatusValue>[]> => {
+    if (state.gameStatusesLoaded.value && !force) {
+      return state.gameStatusOptions.value;
+    }
+
+    const globalApi = useOrganizerGlobalApi();
+    const requestId = ++gameStatusesReqId;
+    try {
+      const res = await globalApi.get<{
+        data?:
+          | { statuses?: DropdownOption<GameStatusValue>[] }
+          | DropdownOption<GameStatusValue>[];
+      }>("/dropdown/game-statuses");
+      if (requestId !== gameStatusesReqId) {
+        return state.gameStatusOptions.value;
+      }
+      const rawData = res.data?.data;
+      const items =
+        rawData && !Array.isArray(rawData) && Array.isArray(rawData.statuses)
+          ? rawData.statuses
+          : extractDropdownItems<GameStatusValue>(rawData);
+      state.gameStatusOptions.value =
+        items.length > 0 ? items : [...DEFAULT_GAME_STATUS_OPTIONS];
+      state.gameStatusesLoaded.value = true;
+      return state.gameStatusOptions.value;
+    } catch {
+      if (requestId === gameStatusesReqId) {
+        state.gameStatusOptions.value = [...DEFAULT_GAME_STATUS_OPTIONS];
+      }
+      return state.gameStatusOptions.value;
+    }
+  };
+
+  const fetchOrganizerLeagueGroupOptions = async (
+    leagueEditionId: number | string,
+    organizerId?: number,
+  ): Promise<DropdownOption<number>[]> => {
+    const organizerApi = useOrganizerApi();
+    const targetId = organizerApi.resolveOrganizerId(organizerId);
+    if (!targetId) {
+      state.organizerLeagueGroupOptions.value = [];
+      return [];
+    }
+
+    const requestId = ++organizerLeagueGroupsReqId;
+    state.organizerLeagueGroupsLoading.value = true;
+    try {
+      const res = await organizerApi.get<{
+        data?: { items?: DropdownOption<number>[] };
+      }>(
+        "/organizer/dropdowns/league-groups",
+        {
+          params: { leagueEditionId, page: 1, pageSize: 100 },
+        },
+        targetId,
+      );
+      if (requestId !== organizerLeagueGroupsReqId) {
+        return state.organizerLeagueGroupOptions.value;
+      }
+      const items = extractDropdownItems<number>(res.data?.data);
+      state.organizerLeagueGroupOptions.value = items;
+      return items;
+    } catch (err: any) {
+      if (requestId !== organizerLeagueGroupsReqId) {
+        return state.organizerLeagueGroupOptions.value;
+      }
+      state.organizerLeagueGroupOptions.value = [];
+      await handleOrganizerForbidden(err?.response?.status);
+      return [];
+    } finally {
+      if (requestId === organizerLeagueGroupsReqId) {
+        state.organizerLeagueGroupsLoading.value = false;
+      }
+    }
+  };
+
+  const fetchOrganizerLeagueTeamOptions = async (
+    leagueEditionId: number | string,
+    groupId?: number | null,
+    organizerId?: number,
+  ): Promise<OrganizerLeagueTeamDropdownOption[]> => {
+    const organizerApi = useOrganizerApi();
+    const targetId = organizerApi.resolveOrganizerId(organizerId);
+    if (!targetId) {
+      state.organizerLeagueTeamOptions.value = [];
+      return [];
+    }
+
+    const requestId = ++organizerLeagueTeamsReqId;
+    state.organizerLeagueTeamsLoading.value = true;
+    try {
+      const res = await organizerApi.get<{
+        data?: { items?: OrganizerLeagueTeamDropdownOption[] };
+      }>(
+        "/organizer/dropdowns/league-teams",
+        {
+          params: {
+            leagueEditionId,
+            page: 1,
+            pageSize: 100,
+            ...(groupId ? { groupId } : {}),
+          },
+        },
+        targetId,
+      );
+      if (requestId !== organizerLeagueTeamsReqId) {
+        return state.organizerLeagueTeamOptions.value;
+      }
+      const raw = res.data?.data?.items;
+      const items = Array.isArray(raw) ? raw : [];
+      state.organizerLeagueTeamOptions.value = items;
+      return items;
+    } catch (err: any) {
+      if (requestId !== organizerLeagueTeamsReqId) {
+        return state.organizerLeagueTeamOptions.value;
+      }
+      state.organizerLeagueTeamOptions.value = [];
+      await handleOrganizerForbidden(err?.response?.status);
+      return [];
+    } finally {
+      if (requestId === organizerLeagueTeamsReqId) {
+        state.organizerLeagueTeamsLoading.value = false;
+      }
+    }
+  };
+
+  const clearCompetitionDropdowns = () => {
+    organizerLeagueGroupsReqId += 1;
+    organizerLeagueTeamsReqId += 1;
+    state.organizerLeagueGroupOptions.value = [];
+    state.organizerLeagueGroupsLoading.value = false;
+    state.organizerLeagueTeamOptions.value = [];
+    state.organizerLeagueTeamsLoading.value = false;
+  };
+
   const fetchOrganizerLeagueDropdowns = async (
     force = false,
     organizerId?: number,
@@ -780,6 +923,8 @@ export function useDropdownActions(state: StateType) {
     state.organizerOrganizationOptions.value = [];
     state.organizerOrganizationsLoaded.value = false;
     state.organizerOrganizationsOrganizerId.value = null;
+
+    clearCompetitionDropdowns();
   };
 
   return {
@@ -802,6 +947,10 @@ export function useDropdownActions(state: StateType) {
     fetchOrganizerFormLeagueSeriesOptions,
     fetchOrganizerLeagueEditionOptions,
     fetchOrganizerOrganizationOptions,
+    fetchGameStatusOptions,
+    fetchOrganizerLeagueGroupOptions,
+    fetchOrganizerLeagueTeamOptions,
+    clearCompetitionDropdowns,
     fetchOrganizerLeagueDropdowns,
     resetOrganizerFormLeagueSeries,
     resetOrganizerDropdowns,

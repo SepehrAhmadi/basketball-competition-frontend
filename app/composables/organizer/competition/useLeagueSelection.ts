@@ -2,17 +2,24 @@ import { computed, ref, watch } from "vue";
 import type { OrganizerLeagueEditionDropdownOption } from "~/store/dropdown/state";
 import type { OrganizerLeagueEditionItem } from "~/store/organizer/leagues/state";
 import type { CompetitionContext } from "./useCompetitionContext";
+import type { useGameActions } from "./useGameActions";
+import type { useGameForm } from "./useGameForm";
+import type { useGamesList } from "./useGamesList";
 import type { useGroupsBoard } from "./useGroupsBoard";
 
 export function useLeagueSelection(
   ctx: CompetitionContext,
   deps: {
     board: ReturnType<typeof useGroupsBoard>;
+    games: ReturnType<typeof useGamesList>;
+    gameForm: ReturnType<typeof useGameForm>;
+    gameActions: ReturnType<typeof useGameActions>;
   },
 ) {
-  const { board } = deps;
+  const { board, games, gameForm, gameActions } = deps;
   const {
     groupStore,
+    gameStore,
     leaguesStore,
     dropdownStore,
     selectedLeagueId,
@@ -90,6 +97,12 @@ export function useLeagueSelection(
     league.value = null;
     groupStore.reset();
     board.resetBoard();
+    gameActions.closeAll();
+    gameStore.reset();
+    dropdownStore.clearCompetitionDropdowns();
+    games.resetGameFilters();
+    games.resetGamePage();
+    gameForm.closeFormSheet();
     ctx.mutating.value = false;
     ctx.busyTeamId.value = null;
     ctx.isDragging.value = false;
@@ -134,10 +147,21 @@ export function useLeagueSelection(
     if (ctx.canGroups.value && ctx.isGroupedFormat.value) {
       await board.loadUnassigned();
     }
+    if (ctx.activeView.value === "games" && ctx.canGames.value) {
+      games.applyRouteGroupId();
+      await Promise.all([games.loadGames(), games.loadFilterOptions()]);
+    }
   };
 
   const onRefresh = async () => {
-    await Promise.all([loadLeagueOptions(), board.refreshData(true)]);
+    const tasks: Promise<unknown>[] = [
+      loadLeagueOptions(),
+      board.refreshData(true),
+    ];
+    if (ctx.activeView.value === "games" && ctx.canGames.value) {
+      tasks.push(games.loadGames(), games.loadFilterOptions());
+    }
+    await Promise.all(tasks);
   };
 
   const goEditStructure = () => {
@@ -172,6 +196,9 @@ export function useLeagueSelection(
   const init = () => {
     if (!ctx.perms.value.competitionView) return;
     void dropdownStore.fetchLeagueMetaDropdowns();
+    if (ctx.canGames.value) {
+      void dropdownStore.fetchGameStatusOptions();
+    }
     void loadLeagueOptions();
     if (routeLeagueId.value) {
       void loadLeague(routeLeagueId.value);

@@ -62,6 +62,20 @@ export const DEFAULT_GROUP_ROUND_TYPE_OPTIONS: DropdownOption<GroupRoundTypeValu
     { value: "DOUBLE_ROUND", label: "رفت و برگشت" },
   ];
 
+export type GameStatusValue = "SCHEDULED" | "LIVE" | "FINISHED" | "CANCELED";
+
+export interface OrganizerLeagueTeamDropdownOption
+  extends DropdownOption<number> {
+  organizationName?: string | null;
+}
+
+export const DEFAULT_GAME_STATUS_OPTIONS: DropdownOption<GameStatusValue>[] = [
+  { value: "SCHEDULED", label: "برنامه‌ریزی‌شده" },
+  { value: "LIVE", label: "در حال برگزاری" },
+  { value: "FINISHED", label: "تمام‌شده" },
+  { value: "CANCELED", label: "لغوشده" },
+];
+
 export const DEFAULT_TEAM_MEMBER_ROLE_OPTIONS: DropdownOption<TeamMemberRoleValue>[] =
   [
     { value: "PLAYER", label: "بازیکن" },
@@ -150,6 +164,19 @@ export function useDropdownState() {
   const organizerOrganizationsLoaded = ref(false);
   const organizerOrganizationsOrganizerId = ref<number | null>(null);
 
+  const gameStatusOptions = ref<DropdownOption<GameStatusValue>[]>([
+    ...DEFAULT_GAME_STATUS_OPTIONS,
+  ]);
+  const gameStatusesLoaded = ref(false);
+
+  const organizerLeagueGroupOptions = ref<DropdownOption<number>[]>([]);
+  const organizerLeagueGroupsLoading = ref(false);
+
+  const organizerLeagueTeamOptions = ref<OrganizerLeagueTeamDropdownOption[]>(
+    [],
+  );
+  const organizerLeagueTeamsLoading = ref(false);
+
   return {
     seasonOptions,
     ageCategoryOptions,
@@ -193,5 +220,11 @@ export function useDropdownState() {
     organizerOrganizationOptions,
     organizerOrganizationsLoaded,
     organizerOrganizationsOrganizerId,
+    gameStatusOptions,
+    gameStatusesLoaded,
+    organizerLeagueGroupOptions,
+    organizerLeagueGroupsLoading,
+    organizerLeagueTeamOptions,
+    organizerLeagueTeamsLoading,
   };
 }
