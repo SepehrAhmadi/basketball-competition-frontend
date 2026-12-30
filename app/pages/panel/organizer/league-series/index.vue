@@ -471,17 +471,17 @@ onBeforeUnmount(() => {
 
             <!-- View Mode Switcher (Card Default / Table) -->
             <div
-              class="inline-flex items-center rounded-full border border-border bg-muted/50 p-0.5"
+              class="inline-flex items-center gap-0.5 rounded-full border border-border/80 bg-muted p-1"
               role="group"
               aria-label="نحوه نمایش"
             >
               <button
                 type="button"
-                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
+                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-all"
                 :class="
                   viewMode === 'card'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                    : 'font-medium text-foreground/70 hover:bg-background/70 hover:text-foreground'
                 "
                 :aria-pressed="viewMode === 'card'"
                 @click="viewMode = 'card'"
@@ -506,11 +506,11 @@ onBeforeUnmount(() => {
 
               <button
                 type="button"
-                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
+                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs transition-all"
                 :class="
                   viewMode === 'table'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                    : 'font-medium text-foreground/70 hover:bg-background/70 hover:text-foreground'
                 "
                 :aria-pressed="viewMode === 'table'"
                 @click="viewMode = 'table'"

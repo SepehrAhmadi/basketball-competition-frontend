@@ -216,7 +216,7 @@ const isAddDisabled = computed(
       >
         <template v-if="mode !== 'add'">
           <div
-            class="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-muted/50 p-0.5"
+            class="inline-flex flex-wrap items-center gap-1 rounded-full border border-border/80 bg-muted p-1"
             role="tablist"
             aria-label="بخش‌های مدیریت تیم"
           >
@@ -224,11 +224,11 @@ const isAddDisabled = computed(
               type="button"
               role="tab"
               :aria-selected="mode === 'list'"
-              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors"
+              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs transition-all"
               :class="
                 mode === 'list'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                  : 'font-medium text-foreground/70 hover:bg-background/70 hover:text-foreground'
               "
               @click="emit('switchMode', 'list')"
             >
@@ -236,7 +236,12 @@ const isAddDisabled = computed(
               <span>تیم‌های لیگ</span>
               <span
                 v-if="teamsTotal > 0"
-                class="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold leading-none text-foreground/80"
+                class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none transition-colors"
+                :class="
+                  mode === 'list'
+                    ? 'bg-white/20 text-primary-foreground'
+                    : 'bg-background text-foreground/80'
+                "
               >
                 {{ teamsTotal }}
               </span>
@@ -246,11 +251,11 @@ const isAddDisabled = computed(
               type="button"
               role="tab"
               :aria-selected="mode === 'invites'"
-              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors"
+              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs transition-all"
               :class="
                 mode === 'invites'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                  : 'font-medium text-foreground/70 hover:bg-background/70 hover:text-foreground'
               "
               @click="emit('switchMode', 'invites')"
             >
